@@ -286,9 +286,9 @@ namespace ShowTimes
                     entry.Movie = movie;
                     entries.Add(entry);
 
-                    GUIListItem item = new GUIListItem(movie.Name);
+                    GUIListItem item = new GUIListItem((day.Day ?? string.Empty) + "  -  " + movie.Name);
                     item.ItemId = entries.Count - 1;
-                    item.Label2 = day.Day;
+                    item.Label2 = string.Empty;
                     item.Label3 = string.Empty;
                     AddScheduleItem(item);
                     addedItems.Add(item);

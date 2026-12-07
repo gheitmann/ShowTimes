@@ -25,7 +25,8 @@ repository and does not add anything to the Backdrop skin repository.
   cache lives under the user temp folder and avoids a new SerpApi search after
   a client restart.
 - Retry/backoff for `Checking browser...`, HTTP 429 and 5xx responses.
-- `listcontrol` schedule with day, movie and showtime columns.
+- `listcontrol` schedule with one row per movie; the localized day is part of
+  the row text (`Heute - Movie`), so it cannot collide with long titles.
 - The schedule control also accepts a legacy `facadeview` on id 50, so old
   ShowTimes skins can render the same items.
 - Legacy id 24 (cover image) and id 46 (hidden showtimes label) are used as
@@ -92,6 +93,9 @@ repository and does not add anything to the Backdrop skin repository.
   without a new SerpApi search.
 - `Tests/run-schedule-cache-test.ps1`: PASS; fresh load, day/movie/time,
   expiry, error schedules not cached and missing cache.
+- Layout check: the separate right-aligned `Heute` column overlapped long
+  titles; the day is now part of the row text and the list is clean in the
+  Backdrop layout.
 - Multi-skin test:
   - DefaultWideHD: new layout, header/status clear, list selection and details
     in sync, poster/fanart/plot/trailer rendered.

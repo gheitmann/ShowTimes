@@ -4,7 +4,7 @@ Window ID: **7111992**
 
 | Control | Type | Purpose |
 |---:|---|---|
-| 50 | listcontrol | Movie/schedule list |
+| 50 | listcontrol | Movie/schedule list; row text is `Day - Movie` |
 | 51 | label | Cinema header |
 | 52 | textboxscrollup | Selected movie details and showtimes |
 | 53 | label | Status/error line |
@@ -65,6 +65,8 @@ URLs. `#st_trailer` is a YouTube watch URL.
   included in the plugin repository, not in the Backdrop skin repository.
 - The new layouts set `<disabletopbar>yes</disabletopbar>` so the header is not
   covered by the standard top bar.
+- The list uses label 1 for `Day - Movie`; label 2/3 are not required and can
+  stay empty. This avoids a separate day column overlapping long titles.
 - Tested: DefaultWideHD (new layout), Titan (generic fallback), Apollo/Darkness
   (installed legacy theme through the facade path).
 - Schedule data is cached in memory and in `%TEMP%\ShowTimes\cache`; skins do

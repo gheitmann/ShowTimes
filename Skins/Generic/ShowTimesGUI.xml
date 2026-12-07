@@ -76,12 +76,13 @@
       <font2>font12</font2>
       <textXOff>8</textXOff>
       <textYOff>4</textYOff>
-      <textXOff2>8</textXOff2>
-      <textYOff2>36</textYOff2>
+      <textXOff2>680</textXOff2>
+      <textYOff2>18</textYOff2>
+      <textalign2>right</textalign2>
       <itemWidth>48</itemWidth>
       <itemHeight>60</itemHeight>
       <textcolor>ffffffff</textcolor>
-      <textcolor2>b0ffffff</textcolor2>
+      <textcolor2>ffd8963c</textcolor2>
       <selectedColor>ffffffff</selectedColor>
       <dimColor>80ffffff</dimColor>
       <unfocusedAlpha>240</unfocusedAlpha>
