@@ -6,7 +6,7 @@ result type and does not use the old Micropolis/Nephilim binaries or the
 retired MTSA executable.
 
 Prototype prerelease:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.6-prototype>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.7-prototype>
 
 ## What it proves
 
@@ -87,6 +87,8 @@ The new layout was tested on DefaultWideHD, the generic fallback on Titan, and
 an installed Apollo/Darkness legacy ShowTimes theme through the facade
 compatibility path. Old facade skins render the facade list, poster, genre,
 theater, showtimes, plot and rating; some old facade layouts still overlap.
+Schedules are cached in memory and under the user temp folder, so a restart
+does not spend another SerpApi search while the cache is fresh.
 Both API keys are protected with Windows DPAPI; the values are per Windows user,
 so re-enter them after moving the config to another user or machine.
 

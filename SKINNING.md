@@ -67,6 +67,8 @@ URLs. `#st_trailer` is a YouTube watch URL.
   covered by the standard top bar.
 - Tested: DefaultWideHD (new layout), Titan (generic fallback), Apollo/Darkness
   (installed legacy theme through the facade path).
+- Schedule data is cached in memory and in `%TEMP%\ShowTimes\cache`; skins do
+  not need to handle that.
 - The fanart image is drawn behind a dark panel so text stays readable on bright
   artwork. A skin may remove control 56/57 if it supplies its own backdrop.
 - Old facade skins get a compatibility path: control 50 may be a `facadeview`,

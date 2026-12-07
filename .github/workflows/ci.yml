@@ -49,3 +49,8 @@ jobs:
         shell: pwsh
         run: |
           .\Tests\run-crypto-test.ps1
+
+      - name: Schedule disk cache
+        shell: pwsh
+        run: |
+          .\Tests\run-schedule-cache-test.ps1

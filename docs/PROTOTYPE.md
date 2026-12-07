@@ -20,8 +20,10 @@ repository and does not add anything to the Backdrop skin repository.
   written back on the next normal settings save.
 - Threaded fetch with a timer-based UI update; no network call on the render
   thread.
-- In-memory cache per cinema, valid for the configured refresh interval, plus
-  a refresh timer; manual refresh forces a new search.
+- In-memory and on-disk cache per cinema, valid for the configured refresh
+  interval, plus a refresh timer; manual refresh forces a new search. The disk
+  cache lives under the user temp folder and avoids a new SerpApi search after
+  a client restart.
 - Retry/backoff for `Checking browser...`, HTTP 429 and 5xx responses.
 - `listcontrol` schedule with day, movie and showtime columns.
 - The schedule control also accepts a legacy `facadeview` on id 50, so old
@@ -85,6 +87,11 @@ repository and does not add anything to the Backdrop skin repository.
 - TMDB detail test now covers runtime, genres, director and cast.
 - Selection change: moving from movie 0 to movie 1 issued exactly one TMDB
   request and applied the matching metadata; duplicate requests are gone.
+- Disk cache: first client start wrote one cache file and fetched the schedule;
+  a second start logged `using disk cache` and loaded the same 76 entries
+  without a new SerpApi search.
+- `Tests/run-schedule-cache-test.ps1`: PASS; fresh load, day/movie/time,
+  expiry, error schedules not cached and missing cache.
 - Multi-skin test:
   - DefaultWideHD: new layout, header/status clear, list selection and details
     in sync, poster/fanart/plot/trailer rendered.

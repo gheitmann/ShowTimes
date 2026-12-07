@@ -153,15 +153,24 @@ namespace ShowTimes
                 return;
             }
             CinemaConfig cinema = settings.Cinemas[activeCinemaIndex];
+            int maxAge = Math.Max(15, settings.RefreshMinutes);
             CinemaSchedule cached;
             if (!force && cache.TryGetValue(cinema.Name ?? string.Empty, out cached))
             {
                 TimeSpan age = DateTime.Now - cached.FetchedAt;
-                if (age.TotalMinutes < Math.Max(15, settings.RefreshMinutes) && string.IsNullOrEmpty(cached.Error))
+                if (age.TotalMinutes < maxAge && string.IsNullOrEmpty(cached.Error))
                 {
                     ApplySchedule(cached);
                     return;
                 }
+            }
+            CinemaSchedule diskCached;
+            if (!force && ScheduleStore.TryLoadFresh(cinema, maxAge, ScheduleStore.DefaultFolder, out diskCached))
+            {
+                Log.Info("ShowTimes: using disk cache for {0}", cinema.DisplayName);
+                cache[cinema.Name ?? string.Empty] = diskCached;
+                ApplySchedule(diskCached);
+                return;
             }
             string apiKey = settings.ApiKey;
             loading = true;
@@ -243,6 +252,7 @@ namespace ShowTimes
             if (schedule.Cinema != null && !string.IsNullOrEmpty(schedule.Cinema.Name) && string.IsNullOrEmpty(schedule.Error))
             {
                 cache[schedule.Cinema.Name] = schedule;
+                ScheduleStore.Save(schedule, ScheduleStore.DefaultFolder);
             }
             buildingSchedule = true;
             pendingSelectionIndex = -1;
