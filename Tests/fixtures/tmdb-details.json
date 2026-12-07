@@ -1,6 +1,22 @@
 {
   "id": 1300968,
   "title": "Die Tribute von Panem: Sunrise on the Reaping",
+  "runtime": 142,
+  "genres": [
+    { "id": 878, "name": "Science Fiction" },
+    { "id": 12, "name": "Abenteuer" }
+  ],
+  "credits": {
+    "cast": [
+      { "name": "Schauspieler Eins" },
+      { "name": "Schauspieler Zwei" },
+      { "name": "Schauspieler Drei" }
+    ],
+    "crew": [
+      { "job": "Director", "name": "Regisseurin Test" },
+      { "job": "Writer", "name": "Autor Test" }
+    ]
+  },
   "videos": {
     "results": [
       {

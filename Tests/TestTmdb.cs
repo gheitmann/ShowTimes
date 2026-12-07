@@ -37,6 +37,10 @@ internal static class TestTmdb
         client.ParseDetails(detailsJson, info);
         Check(info != null && info.TrailerKey == "Lk9nOAKNxgE", "German trailer selected");
         Check(info != null && info.TrailerUrl == "https://www.youtube.com/watch?v=Lk9nOAKNxgE", "trailer URL");
+        Check(info != null && info.Runtime == 142, "runtime");
+        Check(info != null && info.Genres == "Science Fiction, Abenteuer", "genres");
+        Check(info != null && info.Director == "Regisseurin Test", "director");
+        Check(info != null && info.Cast == "Schauspieler Eins, Schauspieler Zwei, Schauspieler Drei", "cast");
 
         Check(TmdbClient.LanguageCode("DE", "de") == "de-DE", "de-DE language code");
         Check(TmdbClient.LanguageCode("US", "en") == "en-US", "en-US language code");

@@ -41,7 +41,7 @@ namespace ShowTimes
                 return null;
             }
 
-            LoadTrailer(info, lang, apiKey);
+            LoadDetails(info, lang, apiKey);
             return info;
         }
 
@@ -168,6 +168,79 @@ namespace ShowTimes
             try
             {
                 JObject root = JObject.Parse(json);
+
+                JToken runtime = root["runtime"];
+                if (runtime != null && runtime.Type != JTokenType.Null)
+                {
+                    info.Runtime = (int)runtime;
+                }
+
+                JArray genres = root["genres"] as JArray;
+                if (genres != null)
+                {
+                    StringBuilder genreText = new StringBuilder();
+                    foreach (JObject genre in genres)
+                    {
+                        string name = (string)genre["name"];
+                        if (string.IsNullOrEmpty(name))
+                        {
+                            continue;
+                        }
+                        if (genreText.Length > 0)
+                        {
+                            genreText.Append(", ");
+                        }
+                        genreText.Append(name);
+                    }
+                    info.Genres = genreText.ToString();
+                }
+
+                JToken credits = root["credits"];
+                if (credits != null)
+                {
+                    JArray crew = credits["crew"] as JArray;
+                    if (crew != null)
+                    {
+                        foreach (JObject member in crew)
+                        {
+                            string job = (string)member["job"];
+                            string name = (string)member["name"];
+                            if (!string.IsNullOrEmpty(name) &&
+                                string.Equals(job, "Director", StringComparison.OrdinalIgnoreCase))
+                            {
+                                info.Director = name;
+                                break;
+                            }
+                        }
+                    }
+
+                    JArray cast = credits["cast"] as JArray;
+                    if (cast != null)
+                    {
+                        StringBuilder castText = new StringBuilder();
+                        int count = 0;
+                        foreach (JObject member in cast)
+                        {
+                            if (count >= 6)
+                            {
+                                break;
+                            }
+                            string name = (string)member["name"];
+                            if (string.IsNullOrEmpty(name))
+                            {
+                                continue;
+                            }
+                            if (castText.Length > 0)
+                            {
+                                castText.Append(", ");
+                            }
+                            castText.Append(name);
+                            count++;
+                        }
+                        info.Cast = castText.ToString();
+                    }
+                }
+
                 JToken videos = root["videos"];
                 JArray results = videos == null ? null : videos["results"] as JArray;
                 if (results != null)
@@ -193,12 +266,12 @@ namespace ShowTimes
             return info;
         }
 
-        private void LoadTrailer(TmdbMovieInfo info, string language, string apiKey)
+        private void LoadDetails(TmdbMovieInfo info, string language, string apiKey)
         {
             string url = ApiRoot + "/movie/" + info.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)
                 + "?api_key=" + Uri.EscapeDataString(apiKey)
                 + "&language=" + Uri.EscapeDataString(language)
-                + "&append_to_response=videos";
+                + "&append_to_response=videos,credits";
             string json = DownloadString(url);
             if (json != null)
             {

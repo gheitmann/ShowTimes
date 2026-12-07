@@ -191,5 +191,13 @@
       <texture>-</texture>
       <visible>no</visible>
     </control>
+    <control>
+      <description>legacy showtimes placeholder</description>
+      <type>fadelabel</type>
+      <id>46</id>
+      <posX>-2000</posX>
+      <posY>0</posY>
+      <visible>no</visible>
+    </control>
   </controls>
 </window>

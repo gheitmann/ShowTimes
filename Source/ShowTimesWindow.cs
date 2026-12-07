@@ -20,6 +20,7 @@ namespace ShowTimes
         [SkinControl(56)] protected GUIImage fanartImage = null;
         [SkinControl(34)] protected GUITextScrollUpControl legacyDetailsText = null;
         [SkinControl(24)] protected GUIImage legacyPosterImage = null;
+        [SkinControl(46)] protected GUIFadeLabel legacyShowtimesLabel = null;
         [SkinControl(2)] protected GUIButtonControl refreshButton = null;
         [SkinControl(3)] protected GUIButtonControl previousButton = null;
         [SkinControl(4)] protected GUIButtonControl nextButton = null;
@@ -49,10 +50,13 @@ namespace ShowTimes
         private System.Windows.Forms.Timer refreshTimer;
         private readonly Dictionary<string, CinemaSchedule> cache = new Dictionary<string, CinemaSchedule>();
         private readonly Dictionary<string, TmdbMovieInfo> metadataCache = new Dictionary<string, TmdbMovieInfo>();
+        private readonly HashSet<string> metadataInFlight = new HashSet<string>();
         private volatile bool metadataReady;
         private MetadataResult pendingMetadata;
         private int metadataRequest;
         private int currentIndex = -1;
+        private volatile int pendingSelectionIndex = -1;
+        private volatile bool buildingSchedule;
 
         public ShowTimesWindow()
         {
@@ -76,6 +80,8 @@ namespace ShowTimes
             settings = ShowTimesSettings.Load();
             Log.Info("ShowTimes: controls list={0} facade={1} details={2} legacyDetails={3} legacyPoster={4}",
                 scheduleList != null, legacySchedule != null, detailsText != null, legacyDetailsText != null, legacyPosterImage != null);
+            Log.Info("ShowTimes: keys serp={0} tmdb={1}",
+                !string.IsNullOrEmpty(settings.ApiKey), !string.IsNullOrEmpty(settings.TmdbApiKey));
             activeCinemaIndex = 0;
             entries = new List<MovieEntry>();
             currentIndex = -1;
@@ -183,6 +189,15 @@ namespace ShowTimes
 
         private void ApplyPending()
         {
+            int pending = pendingSelectionIndex;
+            if (pending >= 0)
+            {
+                pendingSelectionIndex = -1;
+                if (entries != null && pending < entries.Count && pending != currentIndex)
+                {
+                    DisplayEntry(pending);
+                }
+            }
             if (scheduleReady)
             {
                 scheduleReady = false;
@@ -197,15 +212,24 @@ namespace ShowTimes
                 metadataReady = false;
                 MetadataResult result = pendingMetadata;
                 pendingMetadata = null;
-                if (result != null && result.Request == metadataRequest && result.Index == currentIndex)
+                if (result != null)
                 {
-                    if (result.Info == null)
+                    metadataInFlight.Remove(result.Key);
+                    if (result.Info != null)
+                    {
+                        metadataCache[result.Key] = result.Info;
+                    }
+                    if (result.Request != metadataRequest || result.Index != currentIndex)
+                    {
+                        Log.Debug("ShowTimes: TMDB result dropped request={0}/{1} index={2}/{3}",
+                            result.Request, metadataRequest, result.Index, currentIndex);
+                    }
+                    else if (result.Info == null)
                     {
                         ClearMetadata();
                     }
                     else
                     {
-                        metadataCache[result.Key] = result.Info;
                         ApplyMetadata(result.Info);
                     }
                 }
@@ -219,6 +243,8 @@ namespace ShowTimes
             {
                 cache[schedule.Cinema.Name] = schedule;
             }
+            buildingSchedule = true;
+            pendingSelectionIndex = -1;
             ClearSchedule();
             if (ActiveDetails != null)
             {
@@ -232,6 +258,7 @@ namespace ShowTimes
 
             if (!string.IsNullOrEmpty(schedule.Error))
             {
+                buildingSchedule = false;
                 SetStatus("Error: " + schedule.Error);
                 Set("st_showtime_count", "0");
                 return;
@@ -263,6 +290,7 @@ namespace ShowTimes
 
             if (entries.Count == 0)
             {
+                buildingSchedule = false;
                 SetStatus("No showtimes found for " + (schedule.Cinema == null ? "this cinema" : schedule.Cinema.Name) + ".");
                 return;
             }
@@ -270,6 +298,7 @@ namespace ShowTimes
             SetStatus(entries.Count + " movie entries from " + (schedule.Cinema == null ? "the cinema" : schedule.Cinema.Name) + ".");
             SelectFirstScheduleItem();
             DisplayEntry(0);
+            buildingSchedule = false;
         }
 
         private GUIListControl scheduleList
@@ -284,7 +313,7 @@ namespace ShowTimes
 
         private GUITextScrollUpControl ActiveDetails
         {
-            get { return detailsText != null ? detailsText : legacyDetailsText; }
+            get { return detailsText; }
         }
 
         private GUIImage ActivePoster
@@ -354,9 +383,9 @@ namespace ShowTimes
 
         private void OnItemSelected(GUIListItem item, GUIControl parent)
         {
-            if (item != null)
+            if (item != null && !buildingSchedule)
             {
-                DisplayEntry(item.ItemId);
+                pendingSelectionIndex = item.ItemId;
             }
         }
 
@@ -374,6 +403,10 @@ namespace ShowTimes
             Set("st_moviedate", entry.Day.Day);
             Set("st_showtimes", movie.TimesText);
             Set("st_movie_link", movie.Link);
+            if (legacyShowtimesLabel != null)
+            {
+                legacyShowtimesLabel.Label = movie.TimesText;
+            }
 
             CinemaConfig cinema = settings == null ? null : settings.ActiveCinema(activeCinemaIndex);
             string language = TmdbClient.LanguageCode(
@@ -388,9 +421,10 @@ namespace ShowTimes
             }
 
             ClearMetadata();
+            Set("st_plot", movie.TimesText);
             RenderDetails(entry, null);
             string tmdbKey = settings == null ? string.Empty : settings.TmdbApiKey;
-            if (string.IsNullOrEmpty(tmdbKey))
+            if (string.IsNullOrEmpty(tmdbKey) || metadataInFlight.Contains(key))
             {
                 return;
             }
@@ -401,6 +435,8 @@ namespace ShowTimes
         {
             metadataRequest++;
             int request = metadataRequest;
+            metadataInFlight.Add(key);
+            Log.Debug("ShowTimes: TMDB request {0} index={1} movie={2}", request, index, movieName);
             ThreadPool.QueueUserWorkItem(delegate
             {
                 TmdbClient client = new TmdbClient();
@@ -432,6 +468,7 @@ namespace ShowTimes
                 return;
             }
 
+            Log.Debug("ShowTimes: TMDB applied id={0} title={1}", info.Id, info.Title);
             if (currentIndex >= 0 && entries != null && currentIndex < entries.Count)
             {
                 RenderDetails(entries[currentIndex], info);
@@ -443,7 +480,12 @@ namespace ShowTimes
             Set("st_movie_year", info.Year);
             Set("st_movie_rating", info.VoteAverage > 0 ? info.VoteAverage.ToString("0.0", CultureInfo.InvariantCulture) : string.Empty);
             Set("st_rating", info.VoteAverage > 0 ? info.VoteAverage.ToString("0.0", CultureInfo.InvariantCulture) : string.Empty);
+            Set("st_userrating", info.VoteAverage > 0 ? (info.VoteAverage * 10).ToString("0", CultureInfo.InvariantCulture) : string.Empty);
             Set("st_plot", info.Overview);
+            Set("st_runtime", info.Runtime > 0 ? info.Runtime.ToString(CultureInfo.InvariantCulture) + " min" : string.Empty);
+            Set("st_genre", info.Genres);
+            Set("st_director", info.Director);
+            Set("st_starring", info.Cast);
             Set("st_tmdb_id", info.Id.ToString(CultureInfo.InvariantCulture));
             Set("st_trailer", info.TrailerUrl);
             SetPoster(info.PosterFile);
@@ -461,7 +503,12 @@ namespace ShowTimes
             Set("st_movie_year", string.Empty);
             Set("st_movie_rating", string.Empty);
             Set("st_rating", string.Empty);
+            Set("st_userrating", string.Empty);
             Set("st_plot", string.Empty);
+            Set("st_runtime", string.Empty);
+            Set("st_genre", string.Empty);
+            Set("st_director", string.Empty);
+            Set("st_starring", string.Empty);
             Set("st_tmdb_id", string.Empty);
             Set("st_trailer", string.Empty);
             SetPoster(string.Empty);
@@ -548,6 +595,87 @@ namespace ShowTimes
             BeginLoad();
         }
 
+        private bool IsLegacySkin
+        {
+            get { return legacySchedule != null && detailsText == null; }
+        }
+
+        private void CycleLegacyLayout()
+        {
+            if (legacySchedule == null)
+            {
+                return;
+            }
+            try
+            {
+                if (legacySchedule.CurrentLayout == GUIFacadeControl.Layout.List)
+                {
+                    legacySchedule.CurrentLayout = GUIFacadeControl.Layout.Filmstrip;
+                }
+                else if (legacySchedule.CurrentLayout == GUIFacadeControl.Layout.Filmstrip)
+                {
+                    legacySchedule.CurrentLayout = GUIFacadeControl.Layout.CoverFlow;
+                }
+                else
+                {
+                    legacySchedule.CurrentLayout = GUIFacadeControl.Layout.List;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Info("ShowTimes: could not change facade layout: {0}", ex.GetType().Name);
+            }
+        }
+
+        private void SelectCinema()
+        {
+            if (settings == null || settings.Cinemas.Count == 0)
+            {
+                return;
+            }
+            GUIDialogSelect dialog = (GUIDialogSelect)GUIWindowManager.GetWindow(
+                (int)GUIWindow.Window.WINDOW_DIALOG_SELECT);
+            if (dialog == null)
+            {
+                return;
+            }
+            dialog.Reset();
+            dialog.SetHeading("Cinema");
+            foreach (CinemaConfig cinema in settings.Cinemas)
+            {
+                dialog.Add(cinema.DisplayName);
+            }
+            dialog.EnableButton(true);
+            dialog.DoModal(GetID);
+            string selected = dialog.SelectedLabelText;
+            if (string.IsNullOrEmpty(selected))
+            {
+                return;
+            }
+            for (int i = 0; i < settings.Cinemas.Count; i++)
+            {
+                if (settings.Cinemas[i].DisplayName == selected)
+                {
+                    activeCinemaIndex = i;
+                    BeginLoad();
+                    return;
+                }
+            }
+        }
+
+        private void ShowMessage(string heading, string line)
+        {
+            GUIDialogOK dialog = (GUIDialogOK)GUIWindowManager.GetWindow(
+                (int)GUIWindow.Window.WINDOW_DIALOG_OK);
+            if (dialog == null)
+            {
+                return;
+            }
+            dialog.SetHeading(heading);
+            dialog.SetLine(1, line);
+            dialog.DoModal(GetID);
+        }
+
         private void ShowSetup()
         {
             using (ShowTimesSetupForm form = new ShowTimesSetupForm(settings))
@@ -598,17 +726,38 @@ namespace ShowTimes
         {
             if (controlId == 2)
             {
-                BeginLoad(true);
+                if (IsLegacySkin)
+                {
+                    CycleLegacyLayout();
+                }
+                else
+                {
+                    BeginLoad(true);
+                }
                 return;
             }
             if (controlId == 3)
             {
-                ChangeCinema(-1);
+                if (IsLegacySkin)
+                {
+                    SelectCinema();
+                }
+                else
+                {
+                    ChangeCinema(-1);
+                }
                 return;
             }
             if (controlId == 4)
             {
-                ChangeCinema(1);
+                if (IsLegacySkin)
+                {
+                    ShowMessage("ShowTimes", "Box office data is not available in this prototype.");
+                }
+                else
+                {
+                    ChangeCinema(1);
+                }
                 return;
             }
             base.OnClicked(controlId, control, actionType);

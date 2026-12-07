@@ -127,6 +127,10 @@ namespace ShowTimes
         public string BackdropPath { get; set; }
         public string TrailerKey { get; set; }
         public double VoteAverage { get; set; }
+        public int Runtime { get; set; }
+        public string Genres { get; set; }
+        public string Director { get; set; }
+        public string Cast { get; set; }
         public string PosterFile { get; set; }
         public string BackdropFile { get; set; }
 
@@ -139,6 +143,9 @@ namespace ShowTimes
             PosterPath = string.Empty;
             BackdropPath = string.Empty;
             TrailerKey = string.Empty;
+            Genres = string.Empty;
+            Director = string.Empty;
+            Cast = string.Empty;
             PosterFile = string.Empty;
             BackdropFile = string.Empty;
         }

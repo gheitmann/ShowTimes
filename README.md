@@ -6,7 +6,7 @@ result type and does not use the old Micropolis/Nephilim binaries or the
 retired MTSA executable.
 
 Prototype prerelease:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.3-prototype>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.4-prototype>
 
 ## What it proves
 
@@ -83,15 +83,15 @@ the TMDB poster/fanart/trailer lookup were tested in the running client. An
 MPE1 is built and verified structurally, installed and uninstalled in an
 isolated target.
 
-Current limitations: old ShowTimes facade skins render basic data through a
-compatibility path, but their legacy tabs and Change View/Theaters/Box Office
-buttons are not remapped. Both API keys are protected with Windows DPAPI; the
-values are per Windows user, so re-enter them after moving the config to
-another user or machine.
+Old ShowTimes facade skins render the facade list, poster, genre, theater,
+showtimes, plot and rating, and their Change View / Show Theaters buttons are
+wired. Some old facade layouts still overlap; per-skin polish may be needed.
+Both API keys are protected with Windows DPAPI; the values are per Windows user,
+so re-enter them after moving the config to another user or machine.
 
 ## Next step
 
-- map or hide the legacy facade tabs/buttons per old skin;
+- polish the old facade layouts and test Show Box Office interactively;
 - add more UI tests on Titan/Apollo/PureVisionHD.
 
 ## Licence

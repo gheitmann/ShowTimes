@@ -11,8 +11,9 @@ repository and does not add anything to the Backdrop skin repository.
 - `ISetupForm` setup dialog for the SerpApi key, optional TMDB key, cinema
   list and refresh interval.
 - `SerpApiClient` using the verified Google Showtimes result type.
-- `TmdbClient` for localized title, year, rating, overview, poster, fanart and
-  YouTube trailer. Images are cached under the user temp folder.
+- `TmdbClient` for localized title, year, rating, overview, runtime, genres,
+  director, cast, poster, fanart and YouTube trailer. Images are cached under
+  the user temp folder.
 - Both API keys are protected with Windows DPAPI (`CurrentUser`) and stored
   with a `dpapi:` prefix. Existing plain-text values are migrated on load and
   written back on the next normal settings save.
@@ -24,8 +25,11 @@ repository and does not add anything to the Backdrop skin repository.
 - `listcontrol` schedule with day, movie and showtime columns.
 - The schedule control also accepts a legacy `facadeview` on id 50, so old
   ShowTimes skins can render the same items.
-- Legacy id 34 (`textboxscrollup`) and id 24 (cover image) are used as
-  fallbacks when the new detail/poster controls are absent.
+- Legacy id 24 (cover image) and id 46 (hidden showtimes label) are used as
+  fallbacks when the new controls are absent. The old Summary/Details tabs keep
+  working through their skin focus conditions and the old property set.
+- Legacy buttons: Change View cycles the facade layout, Show Theaters opens a
+  cinema selector and Show Box Office shows a not-available notice.
 - Detail pane with localized metadata, overview, trailer link, showtime types
   and times.
 - Poster and fanart image controls with a dark content panel for readability.
@@ -37,9 +41,11 @@ repository and does not add anything to the Backdrop skin repository.
 - TMDB properties: `#st_movie_poster`, `#st_movie_fanart`,
   `#st_movie_overview`, `#st_movie_year`, `#st_movie_rating`,
   `#st_tmdb_id`, `#st_trailer`.
-- Legacy metadata properties: `#st_plot` and `#st_rating` from TMDB; empty
-  `#st_genre`, `#st_director`, `#st_starring`, `#st_runtime` and
-  `#st_userrating` instead of literal property names.
+- Legacy metadata properties from TMDB: `#st_plot`, `#st_rating`,
+  `#st_userrating`, `#st_runtime`, `#st_genre`, `#st_director` and
+  `#st_starring`.
+- Duplicate TMDB lookups are suppressed per movie/language, and selection
+  events are marshalled to the UI thread before the detail pane changes.
 - DefaultWideHD, Backdrop and generic skin layouts.
 - POC and plugin parser fixture tests.
 
@@ -69,7 +75,11 @@ repository and does not add anything to the Backdrop skin repository.
   year/rating and trailer link rendered in the detail pane.
 - Legacy facade skin: the old `ShowTimesGUI.xml` and
   `common.facade.showtimes.xml` were loaded in the x64 client; the facade list,
-  legacy detail textbox and legacy cover image rendered the live Berlin data.
+  poster, genre, theater, showtimes, plot and star rating rendered the live
+  Berlin data. The old Summary/Details tabs use the skin's focus conditions.
+- TMDB detail test now covers runtime, genres, director and cast.
+- Selection change: moving from movie 0 to movie 1 issued exactly one TMDB
+  request and applied the matching metadata; duplicate requests are gone.
 - DPAPI migration: plain-text keys in the runtime `MediaPortal.xml` were
   replaced with `dpapi:` values after a normal client exit; the next start read
   them back, loaded the Berlin schedule (76 entries) and did not migrate again.
@@ -84,10 +94,10 @@ repository and does not add anything to the Backdrop skin repository.
 
 ## Not yet verified
 
-- Full legacy facade behaviour: the old skins' Summary/Details tabs and
-  Change View/Theaters/Box Office buttons are not mapped to new actions.
 - Legacy facade layout polish; the old facade positions can overlap on some
   skins.
+- The legacy Change View / Show Theaters / Show Box Office buttons are wired,
+  but not all were clicked through in the x64 client.
 - The TMDB test used a locally available key; no key is committed.
 - DPAPI is per Windows user; copying `MediaPortal.xml` to another user or
   machine invalidates the stored keys and requires re-entering them.
