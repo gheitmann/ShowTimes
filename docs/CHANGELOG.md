@@ -1,0 +1,95 @@
+# Changelog
+
+## 0.1.15 (prototype)
+
+- Added cache maintenance: schedule and TMDB image files older than 30 days
+  are removed when the window opens.
+- In-flight schedule requests are invalidated when the window closes, so a
+  late response cannot update a closed window.
+- Added `docs/USER-GUIDE.md`, `docs/FAQ.md` and this changelog.
+- Added a cache-maintenance test and CI step.
+
+## 0.1.14 (prototype)
+
+- Added an Apollo-specific new layout and installed it into the Apollo root and
+  the Darkness/default/Fanart themes.
+- Apollo list uses font10 and no scroll label.
+- MPE1 now contains 9 files including the Apollo theme files.
+
+## 0.1.13 (prototype)
+
+- Added a skin-independent context menu on F9/MENU:
+  Refresh, Select cinema, Setup, and legacy Change view / Box office info.
+- Covered the Configuration `ShowPlugin()` path in the setup-form test.
+
+## 0.1.12 (prototype)
+
+- Added the editable location combo box with English place suggestions.
+- Local country names are normalized on save (`Deutschland` -> `Germany`).
+- The HTTP 400 location fallback remains as a safety net.
+
+## 0.1.11 (prototype)
+
+- Retry without `location` when SerpApi returns HTTP 400
+  (`Unsupported ... location`).
+- Set `#showtimes_nextupdate` to `--` on errors.
+- Verified KINOPOLIS Main-Taunus / Deutschland: 3 days, 39 movies.
+
+## 0.1.10 (prototype)
+
+- Replaced `WebClient` with `HttpWebRequest` and a 20-second timeout.
+- Added stale-cache fallback when a refresh fails.
+- Added `ScheduleStore.TryLoadAny` and tests.
+
+## 0.1.9 (prototype)
+
+- DefaultWideHD/Backdrop list uses font11 for long titles.
+- Next-update label moved under the detail pane.
+
+## 0.1.8 (prototype)
+
+- Day is part of the list row text (`Heute - Movie`) instead of a separate
+  column.
+
+## 0.1.7 (prototype)
+
+- Added the on-disk schedule cache under `%TEMP%\ShowTimes\cache`.
+- A fresh cache avoids a new SerpApi search after a client restart.
+
+## 0.1.6 (prototype)
+
+- Disabled the top bar in the new layout.
+- Fixed list/detail desync by attaching selection handlers after the list is
+  built.
+- Cleared `#st_extra` and other old placeholders.
+- Tested DefaultWideHD, Titan and Apollo.
+
+## 0.1.5 (prototype)
+
+- Fixed the MediaPortal Configuration NullReferenceException in the setup
+  dialog.
+- Added the null-settings construction test.
+
+## 0.1.4 (prototype)
+
+- Added TMDB runtime, genres, director and cast.
+- Legacy facade poster, genre, theater, showtimes, plot and rating.
+- Fixed duplicate TMDB lookups.
+
+## 0.1.3 (prototype)
+
+- DPAPI protection and plain-text migration for both API keys.
+
+## 0.1.2 (prototype)
+
+- Basic compatibility with old ShowTimes facade skins.
+
+## 0.1.1 (prototype)
+
+- Optional TMDB metadata: poster, fanart, overview and trailer.
+- Verified manual refresh and cinema switching.
+
+## 0.1.0 (prototype)
+
+- First MP1 window plugin with SerpApi Google Showtimes.
+- Setup dialog, schedule list, detail pane, cache and MPE1.

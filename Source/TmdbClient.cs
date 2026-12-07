@@ -12,6 +12,11 @@ namespace ShowTimes
         private const string ApiRoot = "https://api.themoviedb.org/3";
 
         public string LastError { get; private set; }
+
+        public static string ImageCacheFolder
+        {
+            get { return Path.Combine(Path.GetTempPath(), "ShowTimes", "tmdb"); }
+        }
         private const string PosterRoot = "https://image.tmdb.org/t/p/w500";
         private const string BackdropRoot = "https://image.tmdb.org/t/p/w1280";
 
@@ -107,7 +112,7 @@ namespace ShowTimes
             try
             {
                 LastError = string.Empty;
-                string folder = Path.Combine(Path.GetTempPath(), "ShowTimes", "tmdb");
+                string folder = ImageCacheFolder;
                 Directory.CreateDirectory(folder);
                 string extension = Path.GetExtension(url);
                 if (string.IsNullOrEmpty(extension) || extension.Length > 5)

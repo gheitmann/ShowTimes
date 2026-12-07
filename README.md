@@ -6,7 +6,7 @@ result type and does not use the old Micropolis/Nephilim binaries or the
 retired MTSA executable.
 
 Prototype prerelease:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.14-prototype>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.15-prototype>
 
 ## What it proves
 
@@ -102,6 +102,14 @@ so re-enter them after moving the config to another user or machine.
 
 - polish the old facade layouts and test Show Box Office interactively;
 - add more UI tests on Titan/Apollo/PureVisionHD.
+
+## Documentation
+
+- `docs/USER-GUIDE.md` – installation, setup, navigation, cache
+- `docs/FAQ.md` – common errors and fixes
+- `docs/CHANGELOG.md` – version history
+- `SKINNING.md` – controls, properties and skin notes
+- `docs/PROTOTYPE.md` – verification and open items
 
 ## Licence
 

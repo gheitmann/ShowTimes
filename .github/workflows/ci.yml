@@ -54,3 +54,8 @@ jobs:
         shell: pwsh
         run: |
           .\Tests\run-schedule-cache-test.ps1
+
+      - name: Cache maintenance
+        shell: pwsh
+        run: |
+          .\Tests\run-cache-maintenance-test.ps1

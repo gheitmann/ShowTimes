@@ -35,6 +35,10 @@ repository and does not add anything to the Backdrop skin repository.
   literal `#showtimes_nextupdate` in the skin.
 - HTTP requests use a 20-second timeout so a dead connection cannot hang the
   worker thread.
+- Cache maintenance removes schedule/TMDB files older than 30 days and leftover
+  `*.tmp` files when the window opens.
+- In-flight schedule requests are invalidated when the window closes, so a late
+  response cannot update a closed window.
 - If a refresh fails and an older disk cache exists, the plugin shows the
   cached schedule with a `Cached data; refresh failed: ...` status instead of
   an empty screen.
@@ -124,6 +128,10 @@ repository and does not add anything to the Backdrop skin repository.
   Select cinema loaded Paris (71 entries), Refresh reloaded Berlin.
 - `Tests/run-schedule-cache-test.ps1`: PASS; fresh load, day/movie/time,
   expiry, error schedules not cached and missing cache.
+- `Tests/run-cache-maintenance-test.ps1`: PASS; old JSON/tmp removed, fresh
+  file kept, missing folder handled.
+- User documentation added: `docs/USER-GUIDE.md`, `docs/FAQ.md`,
+  `docs/CHANGELOG.md`.
 - Layout check: the separate right-aligned `Heute` column overlapped long
   titles; the day is now part of the row text and the list is clean in the
   Backdrop layout. DefaultWideHD/Backdrop use `font11` for the list so long

@@ -46,6 +46,8 @@ namespace ShowTimes
         private volatile bool loading;
         private volatile bool scheduleReady;
         private CinemaSchedule pendingSchedule;
+        private volatile int scheduleRequest;
+        private volatile int pendingScheduleRequest;
         private System.Windows.Forms.Timer uiTimer;
         private System.Windows.Forms.Timer refreshTimer;
         private readonly Dictionary<string, CinemaSchedule> cache = new Dictionary<string, CinemaSchedule>();
@@ -101,6 +103,13 @@ namespace ShowTimes
             Set("st_extra", string.Empty);
             Set("showtimes_nextupdate", "--");
 
+            int removed = CacheMaintenance.Cleanup(ScheduleStore.DefaultFolder, "*.json", 30)
+                + CacheMaintenance.Cleanup(TmdbClient.ImageCacheFolder, "*.*", 30);
+            if (removed > 0)
+            {
+                Log.Info("ShowTimes: cache cleanup removed {0} files", removed);
+            }
+
             uiTimer = new System.Windows.Forms.Timer();
             uiTimer.Interval = 500;
             uiTimer.Tick += delegate { ApplyPending(); };
@@ -139,6 +148,7 @@ namespace ShowTimes
                 refreshTimer = null;
             }
             metadataRequest++;
+            scheduleRequest++;
             base.OnPageDestroy(newWindowId);
         }
 
@@ -174,6 +184,7 @@ namespace ShowTimes
                 return;
             }
             string apiKey = settings.ApiKey;
+            int request = ++scheduleRequest;
             loading = true;
             scheduleReady = false;
             SetStatus("Loading " + cinema.DisplayName + "...");
@@ -193,6 +204,7 @@ namespace ShowTimes
                     schedule.Error = ex.Message;
                 }
                 pendingSchedule = schedule;
+                pendingScheduleRequest = request;
                 scheduleReady = true;
                 loading = false;
             });
@@ -213,7 +225,7 @@ namespace ShowTimes
             {
                 scheduleReady = false;
                 CinemaSchedule schedule = pendingSchedule;
-                if (schedule != null)
+                if (pendingScheduleRequest == scheduleRequest && schedule != null)
                 {
                     ApplySchedule(schedule);
                 }
