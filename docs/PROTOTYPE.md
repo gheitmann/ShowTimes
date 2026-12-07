@@ -44,7 +44,11 @@ repository and does not add anything to the Backdrop skin repository.
   `#st_tmdb_id`, `#st_trailer`.
 - Legacy metadata properties from TMDB: `#st_plot`, `#st_rating`,
   `#st_userrating`, `#st_runtime`, `#st_genre`, `#st_director` and
-  `#st_starring`.
+  `#st_starring`; `#st_extra` and the other unused old properties are cleared.
+- The new skins disable the standard top bar so the header/status line is not
+  covered in DefaultWideHD.
+- List item selection handlers are attached after the schedule is built, so the
+  details pane cannot jump to a different movie than the highlighted row.
 - Duplicate TMDB lookups are suppressed per movie/language, and selection
   events are marshalled to the UI thread before the detail pane changes.
 - DefaultWideHD, Backdrop and generic skin layouts.
@@ -81,6 +85,13 @@ repository and does not add anything to the Backdrop skin repository.
 - TMDB detail test now covers runtime, genres, director and cast.
 - Selection change: moving from movie 0 to movie 1 issued exactly one TMDB
   request and applied the matching metadata; duplicate requests are gone.
+- Multi-skin test:
+  - DefaultWideHD: new layout, header/status clear, list selection and details
+    in sync, poster/fanart/plot/trailer rendered.
+  - Titan: generic fallback layout rendered the same data and poster.
+  - Apollo/Darkness: installed legacy ShowTimes theme rendered the facade list,
+    poster, menu, stars, plot, runtime, genre and cast through the compatibility
+    path.
 - `Tests/run-setup-form-test.ps1`: PASS; the setup form constructs both with a
   settings object and with null settings, covering the Configuration crash from
   the forum report.
@@ -100,6 +111,9 @@ repository and does not add anything to the Backdrop skin repository.
 
 - Legacy facade layout polish; the old facade positions can overlap on some
   skins.
+- Apollo's theme folder can override a generic file in the skin root; the
+  installed legacy theme is handled, but a theme-specific new layout is not
+  shipped.
 - The legacy Change View / Show Theaters / Show Box Office buttons are wired,
   but not all were clicked through in the x64 client.
 - The Configuration crash was fixed and covered by a construction test; the

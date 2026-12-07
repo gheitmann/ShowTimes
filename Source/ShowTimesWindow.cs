@@ -98,6 +98,7 @@ namespace ShowTimes
             Set("st_userrating", string.Empty);
             Set("st_plot", string.Empty);
             Set("st_rating", string.Empty);
+            Set("st_extra", string.Empty);
 
             uiTimer = new System.Windows.Forms.Timer();
             uiTimer.Interval = 500;
@@ -265,6 +266,7 @@ namespace ShowTimes
             }
 
             entries = new List<MovieEntry>();
+            List<GUIListItem> addedItems = new List<GUIListItem>();
             foreach (ShowtimeDay day in schedule.Days)
             {
                 foreach (ShowtimeMovie movie in day.Movies)
@@ -278,8 +280,8 @@ namespace ShowTimes
                     item.ItemId = entries.Count - 1;
                     item.Label2 = day.Day;
                     item.Label3 = string.Empty;
-                    item.OnItemSelected += OnItemSelected;
                     AddScheduleItem(item);
+                    addedItems.Add(item);
                 }
             }
 
@@ -298,6 +300,10 @@ namespace ShowTimes
             SetStatus(entries.Count + " movie entries from " + (schedule.Cinema == null ? "the cinema" : schedule.Cinema.Name) + ".");
             SelectFirstScheduleItem();
             DisplayEntry(0);
+            foreach (GUIListItem item in addedItems)
+            {
+                item.OnItemSelected += OnItemSelected;
+            }
             buildingSchedule = false;
         }
 
@@ -511,6 +517,7 @@ namespace ShowTimes
             Set("st_starring", string.Empty);
             Set("st_tmdb_id", string.Empty);
             Set("st_trailer", string.Empty);
+            Set("st_extra", string.Empty);
             SetPoster(string.Empty);
             if (fanartImage != null)
             {

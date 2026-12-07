@@ -43,6 +43,7 @@ ShowTimes layout). Both accept the same item list.
 - `#st_rating`
 - `#st_genre`, `#st_director`, `#st_starring`, `#st_runtime`,
   `#st_userrating`
+- `#st_extra` (cleared placeholder used by some old skins)
 
 The poster and fanart properties contain local cached file paths, not remote
 URLs. `#st_trailer` is a YouTube watch URL.
@@ -62,6 +63,10 @@ URLs. `#st_trailer` is a YouTube watch URL.
   A skin can style the list and text box without changing the control IDs.
 - DefaultWideHD is the primary layout. Backdrop and a generic fallback are
   included in the plugin repository, not in the Backdrop skin repository.
+- The new layouts set `<disabletopbar>yes</disabletopbar>` so the header is not
+  covered by the standard top bar.
+- Tested: DefaultWideHD (new layout), Titan (generic fallback), Apollo/Darkness
+  (installed legacy theme through the facade path).
 - The fanart image is drawn behind a dark panel so text stays readable on bright
   artwork. A skin may remove control 56/57 if it supplies its own backdrop.
 - Old facade skins get a compatibility path: control 50 may be a `facadeview`,
