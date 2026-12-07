@@ -77,9 +77,9 @@ The prototype was opened in the x64 client and fetched the Berlin schedule
 live (76 entries). An MPE1 is built and verified structurally and installed
 into an isolated target.
 
-Current limitations: cinema switching and manual refresh still need an
-interactive test, TMDB metadata is not included yet, and the old ShowTimes
-facade skins are not fully compatible with the new listcontrol layout.
+Current limitations: manual refresh still needs an interactive test, TMDB
+metadata is not included yet, and the old ShowTimes facade skins are not fully
+compatible with the new listcontrol layout.
 
 ## Next step
 

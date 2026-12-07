@@ -39,6 +39,8 @@ repository and does not add anything to the Backdrop skin repository.
   was corrected so long showtime text no longer runs into the detail pane.
 - Setup dialog opened from the running client (F9/MENU); the Berlin cinema,
   API key field, refresh interval and Save/Cancel buttons render correctly.
+- Cinema switch in the running client: the right key changed from Berlin to
+  Paris and loaded 71 entries.
 - MPE1 `ShowTimes-0.1.0.mpe1`: structurally verified (5 files, 5 unique,
   AnyCPU, MediaPortal 1.39 dependency) and installed into an isolated target
   with `installable=5`, `dependency=True`, `installed`; the generic fallback
@@ -48,7 +50,7 @@ repository and does not add anything to the Backdrop skin repository.
 
 ## Not yet verified
 
-- Switching cinemas and manual refresh from the running client.
+- Manual refresh from the running client.
 - TMDB posters/fanart/trailers.
 - Skin compatibility with the old ShowTimes facade skins.
 - The SerpApi key is stored as plain text in `MediaPortal.xml` in this
