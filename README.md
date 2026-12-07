@@ -1,8 +1,12 @@
 # ShowTimes proof of concept
 
-Console proof of concept for a clean-room MediaPortal 1 ShowTimes replacement.
-It uses the SerpApi Google Showtimes result type and does not use the old
-Micropolis/Nephilim binaries or the retired MTSA executable.
+Console proof of concept and MP1 window plugin prototype for a clean-room
+MediaPortal 1 ShowTimes replacement. It uses the SerpApi Google Showtimes
+result type and does not use the old Micropolis/Nephilim binaries or the
+retired MTSA executable.
+
+Prototype prerelease:
+<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.0-prototype>
 
 ## What it proves
 
