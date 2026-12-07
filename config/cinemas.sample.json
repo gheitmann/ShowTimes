@@ -1,0 +1,52 @@
+{
+  "cinemas": [
+    {
+      "label": "Berlin",
+      "name": "CinemaxX Berlin Potsdamer Platz",
+      "query": "CinemaxX Berlin Potsdamer Platz showtimes",
+      "location": "Berlin, Germany",
+      "gl": "de",
+      "hl": "de"
+    },
+    {
+      "label": "Paris",
+      "name": "UGC Ciné Cité Les Halles",
+      "query": "UGC Ciné Cité Les Halles showtimes",
+      "location": "Paris, France",
+      "gl": "fr",
+      "hl": "fr"
+    },
+    {
+      "label": "London",
+      "name": "Odeon Leicester Square",
+      "query": "Odeon Leicester Square showtimes",
+      "location": "London, United Kingdom",
+      "gl": "uk",
+      "hl": "en"
+    },
+    {
+      "label": "Austin",
+      "name": "Alamo Drafthouse Cinema South Lamar",
+      "query": "Alamo Drafthouse Cinema South Lamar showtimes",
+      "location": "Austin, Texas, United States",
+      "gl": "us",
+      "hl": "en"
+    },
+    {
+      "label": "Madrid",
+      "name": "Cinesa Proyecciones",
+      "query": "Cinesa Proyecciones showtimes",
+      "location": "Madrid, Spain",
+      "gl": "es",
+      "hl": "es"
+    },
+    {
+      "label": "Sydney",
+      "name": "Event Cinemas George Street",
+      "query": "Event Cinemas George Street showtimes",
+      "location": "Sydney, Australia",
+      "gl": "au",
+      "hl": "en"
+    }
+  ]
+}

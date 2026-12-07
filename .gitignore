@@ -1,0 +1,7 @@
+dist/
+*.key
+serpapi.key
+Tests/bin/
+.vs/
+*.user
+*.suo
