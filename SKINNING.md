@@ -44,6 +44,8 @@ ShowTimes layout). Both accept the same item list.
 - `#st_genre`, `#st_director`, `#st_starring`, `#st_runtime`,
   `#st_userrating`
 - `#st_extra` (cleared placeholder used by some old skins)
+- `#ShowTimes.Refresh`, `#ShowTimes.PreviousCinema`, `#ShowTimes.NextCinema`,
+  `#ShowTimes.NextUpdateLabel` (localized UI labels)
 
 The poster and fanart properties contain local cached file paths, not remote
 URLs. `#st_trailer` is a YouTube watch URL.
@@ -54,8 +56,9 @@ URLs. `#st_trailer` is a YouTube watch URL.
 - The Previous/Next cinema buttons change the cinema.
 - The Refresh button, F3 or the remote record action force a new search.
 - Channel up/down also switch cinemas.
-- F9/MENU opens the ShowTimes context menu: Refresh, Select cinema, Setup and,
-  on legacy skins, Change view and Box office info.
+- F9/MENU opens the ShowTimes context menu: Refresh, Select cinema, Play
+  trailer, Setup and, on legacy skins, Change view and Box office info.
+- Remote Play opens the trailer when one is available.
 
 ## Notes
 

@@ -1,12 +1,11 @@
-# ShowTimes proof of concept
+# ShowTimes
 
-Console proof of concept and MP1 window plugin prototype for a clean-room
-MediaPortal 1 ShowTimes replacement. It uses the SerpApi Google Showtimes
-result type and does not use the old Micropolis/Nephilim binaries or the
+Clean-room MediaPortal 1 ShowTimes plugin using the SerpApi Google Showtimes
+result type. It does not use the old Micropolis/Nephilim binaries or the
 retired MTSA executable.
 
-Prototype prerelease:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.15-prototype>
+Release:
+<https://github.com/gheitmann/ShowTimes/releases/tag/v1.0.0>
 
 ## What it proves
 
@@ -65,9 +64,9 @@ The query must name the cinema. Broad queries such as `movies`, `theaters` or
 
 The fixture test exercises the parser and needs no API key.
 
-## MP1 prototype
+## MP1 plugin
 
-The first MP1 window plugin prototype is included:
+The MP1 window plugin is included:
 
 ```powershell
 .\build-plugin.ps1 -MediaPortalPath "C:\Program Files\Team MediaPortal\MediaPortal"
@@ -77,14 +76,15 @@ It builds `dist\ShowTimes.dll` with window ID `7111992`, a setup dialog for the
 SerpApi and TMDB keys and the cinema list, a schedule list, a detail pane and
 the old `#st_*` properties. See `docs/PROTOTYPE.md` and `SKINNING.md`.
 
-The prototype was opened in the x64 client and fetched the Berlin schedule
+The plugin was opened in the x64 client and fetched the Berlin schedule
 live (76 entries). Cinema switching, the refresh button, the setup dialog and
 the TMDB poster/fanart/trailer lookup were tested in the running client. An
 MPE1 is built and verified structurally, installed and uninstalled in an
 isolated target.
 
-F9/MENU opens a ShowTimes menu with Refresh, Select cinema, Setup and, on legacy
-skins, Change view / Box office info. The new layout was tested on
+F9/MENU opens a ShowTimes menu with Refresh, Select cinema, Play trailer, Setup
+and, on legacy skins, Change view / Box office info. The main labels and status
+texts are localized for German and English. The new layout was tested on
 DefaultWideHD, the generic fallback on Titan, and Apollo. Apollo-specific files
 are installed into the skin root and the Darkness/default/Fanart themes, so the
 theme override no longer forces the old facade layout. Old facade skins render the facade list, poster, genre,

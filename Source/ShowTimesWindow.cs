@@ -59,6 +59,7 @@ namespace ShowTimes
         private int currentIndex = -1;
         private volatile int pendingSelectionIndex = -1;
         private volatile bool buildingSchedule;
+        private string currentTrailerUrl = string.Empty;
 
         public ShowTimesWindow()
         {
@@ -93,6 +94,10 @@ namespace ShowTimes
                 headerLabel.Label = "ShowTimes";
             }
             Set("st_theater", "ShowTimes");
+            Set("ShowTimes.Refresh", Localization.Refresh);
+            Set("ShowTimes.PreviousCinema", Localization.PreviousCinema);
+            Set("ShowTimes.NextCinema", Localization.NextCinema);
+            Set("ShowTimes.NextUpdateLabel", Localization.NextUpdate);
             Set("st_genre", string.Empty);
             Set("st_director", string.Empty);
             Set("st_starring", string.Empty);
@@ -122,12 +127,12 @@ namespace ShowTimes
 
             if (settings.Cinemas.Count == 0)
             {
-                SetStatus("No cinemas configured. Press MENU or use the plugin setup.");
+                SetStatus(Localization.NoCinemas);
                 return;
             }
             if (string.IsNullOrEmpty(settings.ApiKey))
             {
-                SetStatus("SerpApi key is missing. Press MENU or use the plugin setup.");
+                SetStatus(Localization.MissingKey);
                 return;
             }
             BeginLoad();
@@ -187,7 +192,7 @@ namespace ShowTimes
             int request = ++scheduleRequest;
             loading = true;
             scheduleReady = false;
-            SetStatus("Loading " + cinema.DisplayName + "...");
+            SetStatus(Localization.Loading + " " + cinema.DisplayName + "...");
             Log.Info("ShowTimes: loading {0}", cinema.DisplayName);
 
             ThreadPool.QueueUserWorkItem(delegate
@@ -268,7 +273,7 @@ namespace ShowTimes
                 {
                     Log.Info("ShowTimes: using stale cache after error: {0}", schedule.Error);
                     ApplySchedule(stale);
-                    SetStatus("Cached data; refresh failed: " + schedule.Error);
+                    SetStatus(Localization.CachedData + ": " + schedule.Error);
                     return;
                 }
             }
@@ -294,7 +299,7 @@ namespace ShowTimes
             if (!string.IsNullOrEmpty(schedule.Error))
             {
                 buildingSchedule = false;
-                SetStatus("Error: " + schedule.Error);
+                SetStatus(Localization.Error + ": " + schedule.Error);
                 Set("st_showtime_count", "0");
                 Set("showtimes_nextupdate", "--");
                 return;
@@ -328,11 +333,11 @@ namespace ShowTimes
             if (entries.Count == 0)
             {
                 buildingSchedule = false;
-                SetStatus("No showtimes found for " + (schedule.Cinema == null ? "this cinema" : schedule.Cinema.Name) + ".");
+                SetStatus(Localization.NoShowtimes + " " + (schedule.Cinema == null ? "this cinema" : schedule.Cinema.Name) + ".");
                 return;
             }
 
-            SetStatus(entries.Count + " movie entries from " + (schedule.Cinema == null ? "the cinema" : schedule.Cinema.Name) + ".");
+            SetStatus(entries.Count + " " + Localization.MovieEntries + " " + (schedule.Cinema == null ? "the cinema" : schedule.Cinema.Name) + ".");
             SelectFirstScheduleItem();
             DisplayEntry(0);
             foreach (GUIListItem item in addedItems)
@@ -529,6 +534,7 @@ namespace ShowTimes
             Set("st_starring", info.Cast);
             Set("st_tmdb_id", info.Id.ToString(CultureInfo.InvariantCulture));
             Set("st_trailer", info.TrailerUrl);
+            currentTrailerUrl = info.TrailerUrl ?? string.Empty;
             SetPoster(info.PosterFile);
             if (fanartImage != null)
             {
@@ -553,6 +559,7 @@ namespace ShowTimes
             Set("st_tmdb_id", string.Empty);
             Set("st_trailer", string.Empty);
             Set("st_extra", string.Empty);
+            currentTrailerUrl = string.Empty;
             SetPoster(string.Empty);
             if (fanartImage != null)
             {
@@ -682,7 +689,7 @@ namespace ShowTimes
                 return;
             }
             dialog.Reset();
-            dialog.SetHeading("Cinema");
+            dialog.SetHeading(Localization.Cinema);
             foreach (CinemaConfig cinema in settings.Cinemas)
             {
                 dialog.Add(cinema.DisplayName);
@@ -702,6 +709,23 @@ namespace ShowTimes
                     BeginLoad();
                     return;
                 }
+            }
+        }
+
+        private void OpenTrailer()
+        {
+            if (string.IsNullOrEmpty(currentTrailerUrl))
+            {
+                return;
+            }
+            try
+            {
+                System.Diagnostics.Process.Start(currentTrailerUrl);
+            }
+            catch (Exception ex)
+            {
+                Log.Info("ShowTimes: could not open trailer: {0}", ex.GetType().Name);
+                ShowMessage(Localization.ShowTimes, Localization.TrailerFailed);
             }
         }
 
@@ -727,15 +751,19 @@ namespace ShowTimes
                 return;
             }
             menu.Reset();
-            menu.SetHeading("ShowTimes");
-            menu.Add("Refresh");
-            menu.Add("Select cinema");
+            menu.SetHeading(Localization.ShowTimes);
+            menu.Add(Localization.Refresh);
+            menu.Add(Localization.SelectCinema);
+            if (!string.IsNullOrEmpty(currentTrailerUrl))
+            {
+                menu.Add(Localization.PlayTrailer);
+            }
             if (IsLegacySkin)
             {
-                menu.Add("Change view");
-                menu.Add("Box office info");
+                menu.Add(Localization.ChangeView);
+                menu.Add(Localization.BoxOfficeInfo);
             }
-            menu.Add("Setup");
+            menu.Add(Localization.Setup);
             menu.DoModal(GetID);
 
             string selected = menu.SelectedLabelText;
@@ -743,23 +771,27 @@ namespace ShowTimes
             {
                 return;
             }
-            if (selected == "Refresh")
+            if (selected == Localization.Refresh)
             {
                 BeginLoad(true);
             }
-            else if (selected == "Select cinema")
+            else if (selected == Localization.SelectCinema)
             {
                 SelectCinema();
             }
-            else if (selected == "Change view")
+            else if (selected == Localization.PlayTrailer)
+            {
+                OpenTrailer();
+            }
+            else if (selected == Localization.ChangeView)
             {
                 CycleLegacyLayout();
             }
-            else if (selected == "Box office info")
+            else if (selected == Localization.BoxOfficeInfo)
             {
-                ShowMessage("ShowTimes", "Box office data is not available in this prototype.");
+                ShowMessage(Localization.ShowTimes, Localization.BoxOfficeUnavailable);
             }
-            else if (selected == "Setup")
+            else if (selected == Localization.Setup)
             {
                 ShowSetup();
             }
@@ -794,6 +826,11 @@ namespace ShowTimes
                 action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_SHOW_INFO)
             {
                 BeginLoad(true);
+                return;
+            }
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_PLAY)
+            {
+                OpenTrailer();
                 return;
             }
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_CONTEXT_MENU ||

@@ -62,8 +62,13 @@ plugin retries once without the location parameter.
 - **F9 / MENU**: ShowTimes menu
   - Refresh
   - Select cinema
+  - Play trailer (when TMDB has one)
   - Setup
   - Change view / Box office info on legacy skins
+- **Play** on the remote opens the trailer when one is available.
+
+The main labels and status texts follow the MediaPortal language (German or
+English).
 
 ## Cache
 

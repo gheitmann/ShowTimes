@@ -125,7 +125,7 @@
       <posY>920</posY>
       <width>220</width>
       <height>46</height>
-      <label>Refresh</label>
+      <label>#ShowTimes.Refresh</label>
       <font>font12</font>
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>ffcccccc</textcolorNoFocus>
@@ -139,7 +139,7 @@
       <posY>920</posY>
       <width>260</width>
       <height>46</height>
-      <label>Previous cinema</label>
+      <label>#ShowTimes.PreviousCinema</label>
       <font>font12</font>
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>ffcccccc</textcolorNoFocus>
@@ -154,7 +154,7 @@
       <posY>920</posY>
       <width>260</width>
       <height>46</height>
-      <label>Next cinema</label>
+      <label>#ShowTimes.NextCinema</label>
       <font>font12</font>
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>ffcccccc</textcolorNoFocus>
@@ -171,7 +171,7 @@
       <font>font10</font>
       <textcolor>80ffffff</textcolor>
       <align>right</align>
-      <label>Next update: #showtimes_nextupdate</label>
+      <label>#ShowTimes.NextUpdateLabel: #showtimes_nextupdate</label>
     </control>
     <control>
       <description>legacy details placeholder</description>

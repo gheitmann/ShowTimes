@@ -56,8 +56,13 @@ repository and does not add anything to the Backdrop skin repository.
 - Poster and fanart image controls with a dark content panel for readability.
 - Manual refresh with F3, the remote record action, the Refresh button or the
   context menu; channel up/down also switch cinemas.
-- Context menu (F9/MENU): Refresh, Select cinema, Setup and, on legacy skins,
-  Change view and Box office info. This replaces the old facade action menu.
+- Context menu (F9/MENU): Refresh, Select cinema, Play trailer, Setup and, on
+  legacy skins, Change view and Box office info. This replaces the old facade
+  action menu.
+- Main window labels and status texts are localized (German/English) through
+  `#ShowTimes.*` properties and `Localization`.
+- Trailer playback opens the TMDB YouTube URL from the context menu or the
+  remote Play action.
 - Old property names are populated: `#st_movie_title`, `#st_moviedate`,
   `#st_showtimes`, `#st_movie_link`, `#st_theater`, `#st_showtime_count`,
   `#showtimes_nextupdate`.
@@ -126,6 +131,10 @@ repository and does not add anything to the Backdrop skin repository.
   other English places.
 - Context menu in the x64 client: F9 opened Refresh / Select cinema / Setup;
   Select cinema loaded Paris (71 entries), Refresh reloaded Berlin.
+- German language: button labels showed `Aktualisieren`, `Vorheriges Kino`,
+  `Nächstes Kino`, `Nächste Aktualisierung`; the context menu showed
+  `Aktualisieren`, `Kino auswählen`, `Trailer abspielen`, `Einstellungen`.
+- Trailer playback was invoked from the context menu without an error log.
 - `Tests/run-schedule-cache-test.ps1`: PASS; fresh load, day/movie/time,
   expiry, error schedules not cached and missing cache.
 - `Tests/run-cache-maintenance-test.ps1`: PASS; old JSON/tmp removed, fresh

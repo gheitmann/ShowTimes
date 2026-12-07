@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0
+
+- First full release.
+- German/English localization for the main window labels, status texts and
+  context menu.
+- Trailer playback from the context menu and the remote Play action.
+- `#ShowTimes.*` skin label properties.
+- All 0.1.15 stability, cache, DPAPI, skin and documentation work included.
+
 ## 0.1.15 (prototype)
 
 - Added cache maintenance: schedule and TMDB image files older than 30 days
