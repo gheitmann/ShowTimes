@@ -706,6 +706,53 @@ namespace ShowTimes
             dialog.DoModal(GetID);
         }
 
+        protected override void OnShowContextMenu()
+        {
+            GUIDialogMenu menu = (GUIDialogMenu)GUIWindowManager.GetWindow(
+                (int)GUIWindow.Window.WINDOW_DIALOG_MENU);
+            if (menu == null)
+            {
+                return;
+            }
+            menu.Reset();
+            menu.SetHeading("ShowTimes");
+            menu.Add("Refresh");
+            menu.Add("Select cinema");
+            if (IsLegacySkin)
+            {
+                menu.Add("Change view");
+                menu.Add("Box office info");
+            }
+            menu.Add("Setup");
+            menu.DoModal(GetID);
+
+            string selected = menu.SelectedLabelText;
+            if (string.IsNullOrEmpty(selected))
+            {
+                return;
+            }
+            if (selected == "Refresh")
+            {
+                BeginLoad(true);
+            }
+            else if (selected == "Select cinema")
+            {
+                SelectCinema();
+            }
+            else if (selected == "Change view")
+            {
+                CycleLegacyLayout();
+            }
+            else if (selected == "Box office info")
+            {
+                ShowMessage("ShowTimes", "Box office data is not available in this prototype.");
+            }
+            else if (selected == "Setup")
+            {
+                ShowSetup();
+            }
+        }
+
         private void ShowSetup()
         {
             ShowTimesSettings current = settings ?? ShowTimesSettings.Load();
@@ -740,14 +787,7 @@ namespace ShowTimes
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_CONTEXT_MENU ||
                 action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_SHOW_ACTIONMENU)
             {
-                if (IsLegacySkin)
-                {
-                    OnShowContextMenu();
-                }
-                else
-                {
-                    ShowSetup();
-                }
+                OnShowContextMenu();
                 return;
             }
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_PREV_CHANNEL)

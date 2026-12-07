@@ -54,6 +54,8 @@ URLs. `#st_trailer` is a YouTube watch URL.
 - The Previous/Next cinema buttons change the cinema.
 - The Refresh button, F3 or the remote record action force a new search.
 - Channel up/down also switch cinemas.
+- F9/MENU opens the ShowTimes context menu: Refresh, Select cinema, Setup and,
+  on legacy skins, Change view and Box office info.
 
 ## Notes
 

@@ -50,8 +50,10 @@ repository and does not add anything to the Backdrop skin repository.
 - Detail pane with localized metadata, overview, trailer link, showtime types
   and times.
 - Poster and fanart image controls with a dark content panel for readability.
-- Manual refresh with F3, the remote record action or the Refresh button;
-  channel up/down also switch cinemas.
+- Manual refresh with F3, the remote record action, the Refresh button or the
+  context menu; channel up/down also switch cinemas.
+- Context menu (F9/MENU): Refresh, Select cinema, Setup and, on legacy skins,
+  Change view and Box office info. This replaces the old facade action menu.
 - Old property names are populated: `#st_movie_title`, `#st_moviedate`,
   `#st_showtimes`, `#st_movie_link`, `#st_theater`, `#st_showtime_count`,
   `#showtimes_nextupdate`.
@@ -115,6 +117,8 @@ repository and does not add anything to the Backdrop skin repository.
 - Setup form rendered with the new location combo box; `Deutschland` is shown
   as the current value and the list offers `Germany`, `Berlin, Germany` and
   other English places.
+- Context menu in the x64 client: F9 opened Refresh / Select cinema / Setup;
+  Select cinema loaded Paris (71 entries), Refresh reloaded Berlin.
 - `Tests/run-schedule-cache-test.ps1`: PASS; fresh load, day/movie/time,
   expiry, error schedules not cached and missing cache.
 - Layout check: the separate right-aligned `Heute` column overlapped long
@@ -152,11 +156,9 @@ repository and does not add anything to the Backdrop skin repository.
 - Apollo's theme folder can override a generic file in the skin root; the
   installed legacy theme is handled, but a theme-specific new layout is not
   shipped.
-- The legacy Change View / Show Theaters / Show Box Office buttons are wired,
-  but not all were clicked through in the x64 client.
-- On legacy skins the context-menu action is passed to the skin action menu
-  instead of opening the setup dialog; the menu itself was not exercised in
-  the final client run.
+- The old facade skin's own Change View / Show Theaters / Show Box Office
+  buttons are not reachable through its action group in the test client; the
+  new context menu provides the equivalent actions instead.
 - The Configuration crash was fixed and covered by a construction test; the
   full Configuration dialog was not re-run interactively in this environment.
 - The location fallback covers HTTP 400 location errors; other SerpApi 400
