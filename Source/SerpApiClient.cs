@@ -41,14 +41,7 @@ namespace ShowTimes
             {
                 try
                 {
-                    string json;
-                    using (WebClient client = new WebClient())
-                    {
-                        client.Encoding = Encoding.UTF8;
-                        client.Headers.Add("User-Agent", "ShowTimes-MP1/0.1");
-                        json = client.DownloadString(url);
-                    }
-
+                    string json = DownloadString(url);
                     CinemaSchedule result = Parse(json, cinema);
                     bool retryable = !string.IsNullOrEmpty(result.Error) &&
                         (result.Error.IndexOf("Checking browser", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -88,6 +81,20 @@ namespace ShowTimes
 
             schedule.Error = "SerpApi request failed after retries.";
             return schedule;
+        }
+
+        private static string DownloadString(string url)
+        {
+            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
+            request.UserAgent = "ShowTimes-MP1/0.1";
+            request.Timeout = 20000;
+            request.ReadWriteTimeout = 20000;
+            request.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+            using (HttpWebResponse response = (HttpWebResponse)request.GetResponse())
+            using (StreamReader reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
+            {
+                return reader.ReadToEnd();
+            }
         }
 
         public CinemaSchedule Parse(string json, CinemaConfig cinema)

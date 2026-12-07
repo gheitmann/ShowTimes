@@ -25,6 +25,11 @@ repository and does not add anything to the Backdrop skin repository.
   cache lives under the user temp folder and avoids a new SerpApi search after
   a client restart.
 - Retry/backoff for `Checking browser...`, HTTP 429 and 5xx responses.
+- HTTP requests use a 20-second timeout so a dead connection cannot hang the
+  worker thread.
+- If a refresh fails and an older disk cache exists, the plugin shows the
+  cached schedule with a `Cached data; refresh failed: ...` status instead of
+  an empty screen.
 - `listcontrol` schedule with one row per movie; the localized day is part of
   the row text (`Heute - Movie`), so it cannot collide with long titles.
 - The schedule control also accepts a legacy `facadeview` on id 50, so old
@@ -91,6 +96,10 @@ repository and does not add anything to the Backdrop skin repository.
 - Disk cache: first client start wrote one cache file and fetched the schedule;
   a second start logged `using disk cache` and loaded the same 76 entries
   without a new SerpApi search.
+- Stale fallback: with an invalid SerpApi key and an aged cache, the client
+  logged `HTTP 401 Unauthorized`, then `using stale cache after error` and
+  still showed 76 entries with the cached-data status.
+- HTTP timeout rewrite: live SerpApi and TMDB tests still pass.
 - `Tests/run-schedule-cache-test.ps1`: PASS; fresh load, day/movie/time,
   expiry, error schedules not cached and missing cache.
 - Layout check: the separate right-aligned `Heute` column overlapped long
@@ -129,6 +138,9 @@ repository and does not add anything to the Backdrop skin repository.
   shipped.
 - The legacy Change View / Show Theaters / Show Box Office buttons are wired,
   but not all were clicked through in the x64 client.
+- On legacy skins the context-menu action is passed to the skin action menu
+  instead of opening the setup dialog; the menu itself was not exercised in
+  the final client run.
 - The Configuration crash was fixed and covered by a construction test; the
   full Configuration dialog was not re-run interactively in this environment.
 - The TMDB test used a locally available key; no key is committed.

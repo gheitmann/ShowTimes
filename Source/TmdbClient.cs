@@ -122,11 +122,7 @@ namespace ShowTimes
                 }
 
                 string temp = path + ".tmp";
-                using (WebClient client = new WebClient())
-                {
-                    client.Headers.Add("User-Agent", "ShowTimes-MP1/0.1");
-                    client.DownloadFile(url, temp);
-                }
+                DownloadFile(url, temp);
                 if (File.Exists(path))
                 {
                     File.Delete(path);
@@ -283,17 +279,36 @@ namespace ShowTimes
         {
             try
             {
-                using (WebClient client = new WebClient())
+                HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
+                request.UserAgent = "ShowTimes-MP1/0.1";
+                request.Timeout = 20000;
+                request.ReadWriteTimeout = 20000;
+                request.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+                using (HttpWebResponse response = (HttpWebResponse)request.GetResponse())
+                using (StreamReader reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
                 {
-                    client.Encoding = Encoding.UTF8;
-                    client.Headers.Add("User-Agent", "ShowTimes-MP1/0.1");
-                    return client.DownloadString(url);
+                    return reader.ReadToEnd();
                 }
             }
             catch (Exception ex)
             {
                 LastError = "request " + Describe(ex);
                 return null;
+            }
+        }
+
+        private static void DownloadFile(string url, string path)
+        {
+            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
+            request.UserAgent = "ShowTimes-MP1/0.1";
+            request.Timeout = 20000;
+            request.ReadWriteTimeout = 20000;
+            request.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+            using (HttpWebResponse response = (HttpWebResponse)request.GetResponse())
+            using (Stream input = response.GetResponseStream())
+            using (FileStream output = File.Create(path))
+            {
+                input.CopyTo(output);
             }
         }
 

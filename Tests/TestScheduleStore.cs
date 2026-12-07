@@ -59,6 +59,8 @@ internal static class TestScheduleStore
             ScheduleStore.Save(oldSchedule, folder);
             CinemaSchedule tooOld;
             Check(!ScheduleStore.TryLoadFresh(oldCinema, 60, folder, out tooOld), "expired cache is rejected");
+            CinemaSchedule stale;
+            Check(ScheduleStore.TryLoadAny(oldCinema, folder, out stale), "stale cache can be loaded for fallback");
 
             CinemaSchedule withError = new CinemaSchedule();
             withError.Cinema = cinema;

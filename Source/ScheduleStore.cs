@@ -15,6 +15,20 @@ namespace ShowTimes
 
         public static bool TryLoadFresh(CinemaConfig cinema, int maxAgeMinutes, string folder, out CinemaSchedule schedule)
         {
+            if (!TryLoadAny(cinema, folder, out schedule))
+            {
+                return false;
+            }
+            if (DateTime.Now - schedule.FetchedAt > TimeSpan.FromMinutes(Math.Max(1, maxAgeMinutes)))
+            {
+                schedule = null;
+                return false;
+            }
+            return true;
+        }
+
+        public static bool TryLoadAny(CinemaConfig cinema, string folder, out CinemaSchedule schedule)
+        {
             schedule = null;
             if (cinema == null || string.IsNullOrEmpty(cinema.Name))
             {
@@ -29,10 +43,6 @@ namespace ShowTimes
                 }
                 CinemaSchedule loaded = JsonConvert.DeserializeObject<CinemaSchedule>(File.ReadAllText(path, Encoding.UTF8));
                 if (loaded == null || loaded.Days == null || loaded.Days.Count == 0 || !string.IsNullOrEmpty(loaded.Error))
-                {
-                    return false;
-                }
-                if (DateTime.Now - loaded.FetchedAt > TimeSpan.FromMinutes(Math.Max(1, maxAgeMinutes)))
                 {
                     return false;
                 }

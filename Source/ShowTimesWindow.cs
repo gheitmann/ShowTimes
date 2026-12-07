@@ -248,6 +248,17 @@ namespace ShowTimes
 
         private void ApplySchedule(CinemaSchedule schedule)
         {
+            if (!string.IsNullOrEmpty(schedule.Error) && schedule.Cinema != null)
+            {
+                CinemaSchedule stale;
+                if (ScheduleStore.TryLoadAny(schedule.Cinema, ScheduleStore.DefaultFolder, out stale))
+                {
+                    Log.Info("ShowTimes: using stale cache after error: {0}", schedule.Error);
+                    ApplySchedule(stale);
+                    SetStatus("Cached data; refresh failed: " + schedule.Error);
+                    return;
+                }
+            }
             lastSchedule = schedule;
             if (schedule.Cinema != null && !string.IsNullOrEmpty(schedule.Cinema.Name) && string.IsNullOrEmpty(schedule.Error))
             {
@@ -727,7 +738,14 @@ namespace ShowTimes
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_CONTEXT_MENU ||
                 action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_SHOW_ACTIONMENU)
             {
-                ShowSetup();
+                if (IsLegacySkin)
+                {
+                    OnShowContextMenu();
+                }
+                else
+                {
+                    ShowSetup();
+                }
                 return;
             }
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_PREV_CHANNEL)
