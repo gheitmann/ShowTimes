@@ -26,9 +26,42 @@ internal static class TestSetupForm
 
         failures += CheckForm(formType, settings, "with settings");
         failures += CheckForm(formType, null, "with null settings");
+        failures += CheckShowPlugin();
 
         Console.WriteLine(failures == 0 ? "PASS: ShowTimesSetupForm" : "FAIL: ShowTimesSetupForm");
         return failures == 0 ? 0 : 1;
+    }
+
+    private static int CheckShowPlugin()
+    {
+        try
+        {
+            ShowTimesWindow window = new ShowTimesWindow();
+            Timer timer = new Timer();
+            timer.Interval = 500;
+            timer.Tick += delegate
+            {
+                foreach (Form form in Application.OpenForms)
+                {
+                    if (form != null && form.Text == "ShowTimes Settings")
+                    {
+                        form.Close();
+                    }
+                }
+                timer.Stop();
+            };
+            timer.Start();
+            window.ShowPlugin();
+            timer.Stop();
+            timer.Dispose();
+            Console.WriteLine("PASS: ShowPlugin from Configuration path");
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("FAIL: ShowPlugin from Configuration path " + ex.GetType().Name + ": " + ex.Message);
+            return 1;
+        }
     }
 
     private static int CheckForm(Type formType, ShowTimesSettings settings, string label)

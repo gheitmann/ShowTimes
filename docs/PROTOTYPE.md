@@ -130,8 +130,9 @@ repository and does not add anything to the Backdrop skin repository.
     poster, menu, stars, plot, runtime, genre and cast through the compatibility
     path.
 - `Tests/run-setup-form-test.ps1`: PASS; the setup form constructs both with a
-  settings object and with null settings, covering the Configuration crash from
-  the forum report.
+  settings object and with null settings, and `ShowPlugin()` is invoked with a
+  timer that closes the modal setup form, covering the Configuration crash path
+  from the forum report.
 - DPAPI migration: plain-text keys in the runtime `MediaPortal.xml` were
   replaced with `dpapi:` values after a normal client exit; the next start read
   them back, loaded the Berlin schedule (76 entries) and did not migrate again.
