@@ -37,3 +37,6 @@ repository and does not add anything to the Backdrop skin repository.
 - TMDB posters/fanart/trailers.
 - MPE1 packaging and install/uninstall.
 - Skin compatibility with the old ShowTimes facade skins.
+- The SerpApi key is stored as plain text in `MediaPortal.xml` in this
+  prototype. A release build should protect it with DPAPI or a credential
+  store.
