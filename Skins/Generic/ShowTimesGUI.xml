@@ -74,6 +74,7 @@
       <height>760</height>
       <font>font12</font>
       <font2>font12</font2>
+      <enableScrollLabel>no</enableScrollLabel>
       <textXOff>8</textXOff>
       <textYOff>4</textYOff>
       <textXOff2>680</textXOff2>

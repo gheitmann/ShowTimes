@@ -1,7 +1,7 @@
 {
   "name": "ShowTimes",
   "id": "7f3e2a1c-9b4d-4e6a-8c2f-5d1a3b7e9c40",
-  "version": [0, 1, 13, 0],
+  "version": [0, 1, 14, 0],
   "author": "gheitmann",
   "homepage": "https://github.com/gheitmann/ShowTimes",
   "forum_page": "https://forum.team-mediaportal.com/",
@@ -21,17 +21,33 @@
       "dest": "%Skin%\\Backdrop\\ShowTimesGUI.xml"
     },
     {
+      "local": "Skins/Apollo/ShowTimesGUI.xml",
+      "dest": "%Skin%\\Apollo\\ShowTimesGUI.xml"
+    },
+    {
+      "local": "Skins/Apollo/ShowTimesGUI.xml",
+      "dest": "%Skin%\\Apollo\\Themes\\Darkness\\ShowTimesGUI.xml"
+    },
+    {
+      "local": "Skins/Apollo/ShowTimesGUI.xml",
+      "dest": "%Skin%\\Apollo\\Themes\\default\\ShowTimesGUI.xml"
+    },
+    {
+      "local": "Skins/Apollo/ShowTimesGUI.xml",
+      "dest": "%Skin%\\Apollo\\Themes\\Fanart\\ShowTimesGUI.xml"
+    },
+    {
       "local": "Skins/Generic/ShowTimesGUI.xml",
       "dest": "%Skin%\\[DEFAULT]\\ShowTimesGUI.xml",
       "type": "GenericSkinFile",
-      "param": "DefaultWideHD,Backdrop",
+      "param": "DefaultWideHD,Backdrop,Apollo",
       "update": "NeverOverwrite"
     },
     {
       "local": "Skins/Generic/Media/ShowTimes_background.png",
       "dest": "%Skin%\\[DEFAULT]\\Media\\ShowTimes_background.png",
       "type": "GenericSkinFile",
-      "param": "DefaultWideHD,Backdrop",
+      "param": "DefaultWideHD,Backdrop,Apollo",
       "update": "NeverOverwrite"
     }
   ]

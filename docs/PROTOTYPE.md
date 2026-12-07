@@ -69,7 +69,10 @@ repository and does not add anything to the Backdrop skin repository.
   details pane cannot jump to a different movie than the highlighted row.
 - Duplicate TMDB lookups are suppressed per movie/language, and selection
   events are marshalled to the UI thread before the detail pane changes.
-- DefaultWideHD, Backdrop and generic skin layouts.
+- DefaultWideHD, Backdrop, Apollo and generic skin layouts.
+- Apollo-specific layout is installed to the skin root and the `Darkness`,
+  `default` and `Fanart` theme folders, so the theme override no longer forces
+  the old facade layout.
 - POC and plugin parser fixture tests.
 
 ## Verification
@@ -130,9 +133,12 @@ repository and does not add anything to the Backdrop skin repository.
   - DefaultWideHD: new layout, header/status clear, list selection and details
     in sync, poster/fanart/plot/trailer rendered.
   - Titan: generic fallback layout rendered the same data and poster.
-  - Apollo/Darkness: installed legacy ShowTimes theme rendered the facade list,
-    poster, menu, stars, plot, runtime, genre and cast through the compatibility
-    path.
+  - Apollo/Darkness: the installed legacy theme rendered through the
+    compatibility path; the new Apollo layout was then installed into the
+    root and all three theme folders and rendered the new list layout without
+    the theme override.
+- Apollo new layout: list font10 and scroll label disabled, so long titles stay
+  on one line and do not scroll sideways.
 - `Tests/run-setup-form-test.ps1`: PASS; the setup form constructs both with a
   settings object and with null settings, and `ShowPlugin()` is invoked with a
   timer that closes the modal setup form, covering the Configuration crash path
@@ -153,9 +159,9 @@ repository and does not add anything to the Backdrop skin repository.
 
 - Legacy facade layout polish; the old facade positions can overlap on some
   skins.
-- Apollo's theme folder can override a generic file in the skin root; the
-  installed legacy theme is handled, but a theme-specific new layout is not
-  shipped.
+- Apollo-specific layouts are installed for the known `Darkness`, `default`
+  and `Fanart` themes. A custom Apollo theme folder would still need a manual
+  copy.
 - The old facade skin's own Change View / Show Theaters / Show Box Office
   buttons are not reachable through its action group in the test client; the
   new context menu provides the equivalent actions instead.

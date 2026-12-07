@@ -72,8 +72,8 @@ URLs. `#st_trailer` is a YouTube watch URL.
 - DefaultWideHD/Backdrop use `font11` for the list so long titles fit; the
   generic fallback keeps `font12`. The next-update label is placed under the
   detail pane (x=1220, width=620) to avoid the cinema buttons.
-- Tested: DefaultWideHD (new layout), Titan (generic fallback), Apollo/Darkness
-  (installed legacy theme through the facade path).
+- Tested: DefaultWideHD (new layout), Titan (generic fallback), Apollo (new
+  layout installed into the theme folders, plus the legacy facade path).
 - Schedule data is cached in memory and in `%TEMP%\ShowTimes\cache`; skins do
   not need to handle that.
 - The fanart image is drawn behind a dark panel so text stays readable on bright
@@ -88,4 +88,5 @@ URLs. `#st_trailer` is a YouTube watch URL.
 
 - `Skins\DefaultWideHD\ShowTimesGUI.xml`
 - `Skins\Backdrop\ShowTimesGUI.xml`
+- `Skins\Apollo\ShowTimesGUI.xml` (also installed into the Darkness/default/Fanart themes)
 - `Skins\Generic\ShowTimesGUI.xml`

@@ -6,7 +6,7 @@ result type and does not use the old Micropolis/Nephilim binaries or the
 retired MTSA executable.
 
 Prototype prerelease:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.13-prototype>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.14-prototype>
 
 ## What it proves
 
@@ -85,8 +85,9 @@ isolated target.
 
 F9/MENU opens a ShowTimes menu with Refresh, Select cinema, Setup and, on legacy
 skins, Change view / Box office info. The new layout was tested on
-DefaultWideHD, the generic fallback on Titan, and an installed Apollo/Darkness
-legacy ShowTimes theme through the facade compatibility path. Old facade skins render the facade list, poster, genre,
+DefaultWideHD, the generic fallback on Titan, and Apollo. Apollo-specific files
+are installed into the skin root and the Darkness/default/Fanart themes, so the
+theme override no longer forces the old facade layout. Old facade skins render the facade list, poster, genre,
 theater, showtimes, plot and rating; some old facade layouts still overlap.
 Schedules are cached in memory and under the user temp folder, so a restart
 does not spend another SerpApi search while the cache is fresh. If a refresh
