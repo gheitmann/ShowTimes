@@ -19,6 +19,10 @@ repository and does not add anything to the Backdrop skin repository.
   a refresh timer; manual refresh forces a new search.
 - Retry/backoff for `Checking browser...`, HTTP 429 and 5xx responses.
 - `listcontrol` schedule with day, movie and showtime columns.
+- The schedule control also accepts a legacy `facadeview` on id 50, so old
+  ShowTimes skins can render the same items.
+- Legacy id 34 (`textboxscrollup`) and id 24 (cover image) are used as
+  fallbacks when the new detail/poster controls are absent.
 - Detail pane with localized metadata, overview, trailer link, showtime types
   and times.
 - Poster and fanart image controls with a dark content panel for readability.
@@ -30,6 +34,9 @@ repository and does not add anything to the Backdrop skin repository.
 - TMDB properties: `#st_movie_poster`, `#st_movie_fanart`,
   `#st_movie_overview`, `#st_movie_year`, `#st_movie_rating`,
   `#st_tmdb_id`, `#st_trailer`.
+- Legacy metadata properties: `#st_plot` and `#st_rating` from TMDB; empty
+  `#st_genre`, `#st_director`, `#st_starring`, `#st_runtime` and
+  `#st_userrating` instead of literal property names.
 - DefaultWideHD, Backdrop and generic skin layouts.
 - POC and plugin parser fixture tests.
 
@@ -57,6 +64,9 @@ repository and does not add anything to the Backdrop skin repository.
   rating, poster, backdrop and German YouTube trailer; poster download OK.
 - TMDB in the running client: poster, dimmed fanart, localized overview,
   year/rating and trailer link rendered in the detail pane.
+- Legacy facade skin: the old `ShowTimesGUI.xml` and
+  `common.facade.showtimes.xml` were loaded in the x64 client; the facade list,
+  legacy detail textbox and legacy cover image rendered the live Berlin data.
 - MPE1 `ShowTimes-0.1.0.mpe1`: structurally verified (5 files, 5 unique,
   AnyCPU, MediaPortal 1.39 dependency) and installed into an isolated target
   with `installable=5`, `dependency=True`, `installed`; the generic fallback
@@ -66,7 +76,10 @@ repository and does not add anything to the Backdrop skin repository.
 
 ## Not yet verified
 
-- Skin compatibility with the old ShowTimes facade skins.
+- Full legacy facade behaviour: the old skins' Summary/Details tabs and
+  Change View/Theaters/Box Office buttons are not mapped to new actions.
+- Legacy facade layout polish; the old facade positions can overlap on some
+  skins.
 - Both API keys are stored as plain text in `MediaPortal.xml` in this
   prototype. A release build should protect them with DPAPI or a credential
   store.

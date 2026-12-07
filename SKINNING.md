@@ -15,6 +15,11 @@ Window ID: **7111992**
 | 2 | button | Refresh |
 | 3 | button | Previous cinema |
 | 4 | button | Next cinema |
+| 34 | textboxscrollup | Legacy detail textbox fallback |
+| 24 | image | Legacy cover/poster fallback |
+
+Control 50 may be a `listcontrol` (new layout) or a `facadeview` (old
+ShowTimes layout). Both accept the same item list.
 
 ## Properties
 
@@ -33,6 +38,10 @@ Window ID: **7111992**
 - `#st_movie_rating`
 - `#st_tmdb_id`
 - `#st_trailer`
+- `#st_plot`
+- `#st_rating`
+- `#st_genre`, `#st_director`, `#st_starring`, `#st_runtime`,
+  `#st_userrating` (empty placeholders for old skins)
 
 The poster and fanart properties contain local cached file paths, not remote
 URLs. `#st_trailer` is a YouTube watch URL.
@@ -54,6 +63,10 @@ URLs. `#st_trailer` is a YouTube watch URL.
   included in the plugin repository, not in the Backdrop skin repository.
 - The fanart image is drawn behind a dark panel so text stays readable on bright
   artwork. A skin may remove control 56/57 if it supplies its own backdrop.
+- Old facade skins get a basic compatibility path: control 50 may be a
+  `facadeview`, control 34 is used for details, and control 24 for the poster.
+  The old tab and button actions are not remapped, so those skins may need
+  per-skin polish.
 
 ## Included layouts
 

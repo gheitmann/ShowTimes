@@ -170,5 +170,26 @@
       <align>right</align>
       <label>Next update: #showtimes_nextupdate</label>
     </control>
+    <control>
+      <description>legacy details placeholder</description>
+      <type>textboxscrollup</type>
+      <id>34</id>
+      <posX>0</posX>
+      <posY>0</posY>
+      <width>2</width>
+      <height>2</height>
+      <visible>no</visible>
+    </control>
+    <control>
+      <description>legacy poster placeholder</description>
+      <type>image</type>
+      <id>24</id>
+      <posX>0</posX>
+      <posY>0</posY>
+      <width>2</width>
+      <height>2</height>
+      <texture>-</texture>
+      <visible>no</visible>
+    </control>
   </controls>
 </window>

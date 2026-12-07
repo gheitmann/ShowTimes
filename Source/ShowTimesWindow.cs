@@ -12,12 +12,14 @@ namespace ShowTimes
     {
         private const int WindowId = 7111992;
 
-        [SkinControl(50)] protected GUIListControl scheduleList = null;
+        [SkinControl(50)] protected GUIControl scheduleControl = null;
         [SkinControl(51)] protected GUILabelControl headerLabel = null;
         [SkinControl(52)] protected GUITextScrollUpControl detailsText = null;
         [SkinControl(53)] protected GUILabelControl statusLabel = null;
         [SkinControl(55)] protected GUIImage posterImage = null;
         [SkinControl(56)] protected GUIImage fanartImage = null;
+        [SkinControl(34)] protected GUITextScrollUpControl legacyDetailsText = null;
+        [SkinControl(24)] protected GUIImage legacyPosterImage = null;
         [SkinControl(2)] protected GUIButtonControl refreshButton = null;
         [SkinControl(3)] protected GUIButtonControl previousButton = null;
         [SkinControl(4)] protected GUIButtonControl nextButton = null;
@@ -65,7 +67,11 @@ namespace ShowTimes
 
         public override bool Init()
         {
-            return Load(GUIGraphicsContext.Skin + @"\ShowTimesGUI.xml");
+            bool loaded = Load(GUIGraphicsContext.Skin + @"\ShowTimesGUI.xml");
+            Log.Info("ShowTimes: skin controls list={0} facade={1} details={2} legacyDetails={3} legacyPoster={4}",
+                scheduleControl is GUIListControl, scheduleControl is GUIFacadeControl,
+                detailsText != null, legacyDetailsText != null, legacyPosterImage != null);
+            return loaded;
         }
 
         protected override void OnPageLoad()
@@ -81,6 +87,13 @@ namespace ShowTimes
                 headerLabel.Label = "ShowTimes";
             }
             Set("st_theater", "ShowTimes");
+            Set("st_genre", string.Empty);
+            Set("st_director", string.Empty);
+            Set("st_starring", string.Empty);
+            Set("st_runtime", string.Empty);
+            Set("st_userrating", string.Empty);
+            Set("st_plot", string.Empty);
+            Set("st_rating", string.Empty);
 
             uiTimer = new System.Windows.Forms.Timer();
             uiTimer.Interval = 500;
@@ -208,13 +221,10 @@ namespace ShowTimes
             {
                 cache[schedule.Cinema.Name] = schedule;
             }
-            if (scheduleList != null)
+            ClearSchedule();
+            if (ActiveDetails != null)
             {
-                scheduleList.Clear();
-            }
-            if (detailsText != null)
-            {
-                detailsText.Label = string.Empty;
+                ActiveDetails.Label = string.Empty;
             }
 
             if (schedule.Cinema != null && headerLabel != null)
@@ -239,15 +249,12 @@ namespace ShowTimes
                     entry.Movie = movie;
                     entries.Add(entry);
 
-                    if (scheduleList != null)
-                    {
-                        GUIListItem item = new GUIListItem(movie.Name);
-                        item.ItemId = entries.Count - 1;
-                        item.Label2 = day.Day;
-                        item.Label3 = string.Empty;
-                        item.OnItemSelected += OnItemSelected;
-                        scheduleList.Add(item);
-                    }
+                    GUIListItem item = new GUIListItem(movie.Name);
+                    item.ItemId = entries.Count - 1;
+                    item.Label2 = day.Day;
+                    item.Label3 = string.Empty;
+                    item.OnItemSelected += OnItemSelected;
+                    AddScheduleItem(item);
                 }
             }
 
@@ -263,11 +270,88 @@ namespace ShowTimes
             }
 
             SetStatus(entries.Count + " movie entries from " + (schedule.Cinema == null ? "the cinema" : schedule.Cinema.Name) + ".");
+            SelectFirstScheduleItem();
+            DisplayEntry(0);
+        }
+
+        private GUIListControl scheduleList
+        {
+            get { return scheduleControl as GUIListControl; }
+        }
+
+        private GUIFacadeControl legacySchedule
+        {
+            get { return scheduleControl as GUIFacadeControl; }
+        }
+
+        private GUITextScrollUpControl ActiveDetails
+        {
+            get { return detailsText != null ? detailsText : legacyDetailsText; }
+        }
+
+        private GUIImage ActivePoster
+        {
+            get { return posterImage != null ? posterImage : legacyPosterImage; }
+        }
+
+        private void ClearSchedule()
+        {
+            if (legacyDetailsText != null && legacySchedule != null)
+            {
+                legacySchedule.Clear();
+                return;
+            }
+            if (scheduleList != null)
+            {
+                scheduleList.Clear();
+            }
+            else if (legacySchedule != null)
+            {
+                legacySchedule.Clear();
+            }
+        }
+
+        private void AddScheduleItem(GUIListItem item)
+        {
+            if (legacyDetailsText != null && legacySchedule != null)
+            {
+                legacySchedule.Add(item);
+                return;
+            }
+            if (scheduleList != null)
+            {
+                scheduleList.Add(item);
+            }
+            else if (legacySchedule != null)
+            {
+                legacySchedule.Add(item);
+            }
+        }
+
+        private void SelectFirstScheduleItem()
+        {
+            if (legacyDetailsText != null && legacySchedule != null)
+            {
+                legacySchedule.SelectedListItemIndex = 0;
+                return;
+            }
             if (scheduleList != null)
             {
                 scheduleList.SelectedListItemIndex = 0;
             }
-            DisplayEntry(0);
+            else if (legacySchedule != null)
+            {
+                legacySchedule.SelectedListItemIndex = 0;
+            }
+        }
+
+        private void SetPoster(string path)
+        {
+            GUIImage image = ActivePoster;
+            if (image != null)
+            {
+                image.SetFileName(string.IsNullOrEmpty(path) ? string.Empty : path);
+            }
         }
 
         private void OnItemSelected(GUIListItem item, GUIControl parent)
@@ -360,12 +444,11 @@ namespace ShowTimes
             Set("st_movie_overview", info.Overview);
             Set("st_movie_year", info.Year);
             Set("st_movie_rating", info.VoteAverage > 0 ? info.VoteAverage.ToString("0.0", CultureInfo.InvariantCulture) : string.Empty);
+            Set("st_rating", info.VoteAverage > 0 ? info.VoteAverage.ToString("0.0", CultureInfo.InvariantCulture) : string.Empty);
+            Set("st_plot", info.Overview);
             Set("st_tmdb_id", info.Id.ToString(CultureInfo.InvariantCulture));
             Set("st_trailer", info.TrailerUrl);
-            if (posterImage != null)
-            {
-                posterImage.SetFileName(string.IsNullOrEmpty(info.PosterFile) ? string.Empty : info.PosterFile);
-            }
+            SetPoster(info.PosterFile);
             if (fanartImage != null)
             {
                 fanartImage.SetFileName(string.IsNullOrEmpty(info.BackdropFile) ? string.Empty : info.BackdropFile);
@@ -379,12 +462,11 @@ namespace ShowTimes
             Set("st_movie_overview", string.Empty);
             Set("st_movie_year", string.Empty);
             Set("st_movie_rating", string.Empty);
+            Set("st_rating", string.Empty);
+            Set("st_plot", string.Empty);
             Set("st_tmdb_id", string.Empty);
             Set("st_trailer", string.Empty);
-            if (posterImage != null)
-            {
-                posterImage.SetFileName(string.Empty);
-            }
+            SetPoster(string.Empty);
             if (fanartImage != null)
             {
                 fanartImage.SetFileName(string.Empty);
@@ -393,7 +475,8 @@ namespace ShowTimes
 
         private void RenderDetails(MovieEntry entry, TmdbMovieInfo info)
         {
-            if (detailsText == null || entry == null)
+            GUITextScrollUpControl target = ActiveDetails;
+            if (target == null || entry == null)
             {
                 return;
             }
@@ -432,7 +515,7 @@ namespace ShowTimes
                 text.Append(": ");
                 text.AppendLine(string.Join(", ", showing.Times.ToArray()));
             }
-            detailsText.Label = text.ToString();
+            target.Label = text.ToString();
         }
 
         private void SetStatus(string text)
