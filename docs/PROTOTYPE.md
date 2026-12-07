@@ -9,7 +9,8 @@ repository and does not add anything to the Backdrop skin repository.
 
 - MP1 `GUIWindow` plugin with window ID **7111992** (the old ShowTimes ID).
 - `ISetupForm` setup dialog for the SerpApi key, optional TMDB key, cinema
-  list and refresh interval.
+  list and refresh interval. The dialog also works when Configuration opens it
+  without a loaded window (null settings are handled).
 - `SerpApiClient` using the verified Google Showtimes result type.
 - `TmdbClient` for localized title, year, rating, overview, runtime, genres,
   director, cast, poster, fanart and YouTube trailer. Images are cached under
@@ -80,6 +81,9 @@ repository and does not add anything to the Backdrop skin repository.
 - TMDB detail test now covers runtime, genres, director and cast.
 - Selection change: moving from movie 0 to movie 1 issued exactly one TMDB
   request and applied the matching metadata; duplicate requests are gone.
+- `Tests/run-setup-form-test.ps1`: PASS; the setup form constructs both with a
+  settings object and with null settings, covering the Configuration crash from
+  the forum report.
 - DPAPI migration: plain-text keys in the runtime `MediaPortal.xml` were
   replaced with `dpapi:` values after a normal client exit; the next start read
   them back, loaded the Berlin schedule (76 entries) and did not migrate again.
@@ -98,6 +102,8 @@ repository and does not add anything to the Backdrop skin repository.
   skins.
 - The legacy Change View / Show Theaters / Show Box Office buttons are wired,
   but not all were clicked through in the x64 client.
+- The Configuration crash was fixed and covered by a construction test; the
+  full Configuration dialog was not re-run interactively in this environment.
 - The TMDB test used a locally available key; no key is committed.
 - DPAPI is per Windows user; copying `MediaPortal.xml` to another user or
   machine invalidates the stored keys and requires re-entering them.

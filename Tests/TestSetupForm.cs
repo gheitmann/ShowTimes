@@ -22,12 +22,31 @@ internal static class TestSetupForm
 
         Assembly assembly = typeof(ShowTimesWindow).Assembly;
         Type formType = assembly.GetType("ShowTimes.ShowTimesSetupForm", true);
-        using (Form form = (Form)Activator.CreateInstance(formType,
-            BindingFlags.NonPublic | BindingFlags.Instance, null, new object[] { settings }, null))
+        int failures = 0;
+
+        failures += CheckForm(formType, settings, "with settings");
+        failures += CheckForm(formType, null, "with null settings");
+
+        Console.WriteLine(failures == 0 ? "PASS: ShowTimesSetupForm" : "FAIL: ShowTimesSetupForm");
+        return failures == 0 ? 0 : 1;
+    }
+
+    private static int CheckForm(Type formType, ShowTimesSettings settings, string label)
+    {
+        try
         {
-            Console.WriteLine("TITLE=" + form.Text);
-            Console.WriteLine("CONTROLS=" + form.Controls.Count);
-            return form.Controls.Count > 0 ? 0 : 1;
+            using (Form form = (Form)Activator.CreateInstance(formType,
+                BindingFlags.NonPublic | BindingFlags.Instance, null, new object[] { settings }, null))
+            {
+                bool ok = form.Controls.Count > 0;
+                Console.WriteLine((ok ? "PASS: " : "FAIL: ") + label + " controls=" + form.Controls.Count);
+                return ok ? 0 : 1;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("FAIL: " + label + " " + ex.GetType().Name + ": " + ex.Message);
+            return 1;
         }
     }
 }

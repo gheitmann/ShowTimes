@@ -6,7 +6,7 @@ result type and does not use the old Micropolis/Nephilim binaries or the
 retired MTSA executable.
 
 Prototype prerelease:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.4-prototype>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.5-prototype>
 
 ## What it proves
 

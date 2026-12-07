@@ -24,10 +24,10 @@ namespace ShowTimes
 
         internal ShowTimesSetupForm(ShowTimesSettings settings)
         {
-            this.settings = settings;
-            settings.Normalize();
+            this.settings = settings ?? new ShowTimesSettings();
+            this.settings.Normalize();
             cinemas = new List<CinemaConfig>();
-            foreach (CinemaConfig cinema in settings.Cinemas)
+            foreach (CinemaConfig cinema in this.settings.Cinemas)
             {
                 cinemas.Add(cinema.Clone());
             }
@@ -47,7 +47,7 @@ namespace ShowTimes
             apiKeyBox = new TextBox();
             apiKeyBox.SetBounds(108, 12, 500, 24);
             apiKeyBox.UseSystemPasswordChar = true;
-            apiKeyBox.Text = settings.ApiKey ?? string.Empty;
+            apiKeyBox.Text = this.settings.ApiKey ?? string.Empty;
             Controls.Add(apiKeyBox);
 
             Label tmdbLabel = new Label();
@@ -58,7 +58,7 @@ namespace ShowTimes
             tmdbKeyBox = new TextBox();
             tmdbKeyBox.SetBounds(108, 46, 500, 24);
             tmdbKeyBox.UseSystemPasswordChar = true;
-            tmdbKeyBox.Text = settings.TmdbApiKey ?? string.Empty;
+            tmdbKeyBox.Text = this.settings.TmdbApiKey ?? string.Empty;
             Controls.Add(tmdbKeyBox);
 
             Label tmdbHint = new Label();
@@ -75,7 +75,7 @@ namespace ShowTimes
             refreshBox.SetBounds(756, 12, 120, 24);
             refreshBox.Minimum = 15;
             refreshBox.Maximum = 10080;
-            refreshBox.Value = Math.Max(15, Math.Min(10080, settings.RefreshMinutes));
+            refreshBox.Value = Math.Max(15, Math.Min(10080, this.settings.RefreshMinutes));
             Controls.Add(refreshBox);
 
             GroupBox cinemasGroup = new GroupBox();

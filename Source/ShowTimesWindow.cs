@@ -678,14 +678,18 @@ namespace ShowTimes
 
         private void ShowSetup()
         {
-            using (ShowTimesSetupForm form = new ShowTimesSetupForm(settings))
+            ShowTimesSettings current = settings ?? ShowTimesSettings.Load();
+            using (ShowTimesSetupForm form = new ShowTimesSetupForm(current))
             {
                 if (form.ShowDialog() == DialogResult.OK)
                 {
                     settings = ShowTimesSettings.Load();
                     activeCinemaIndex = 0;
                     cache.Clear();
-                    BeginLoad(true);
+                    if (scheduleControl != null)
+                    {
+                        BeginLoad(true);
+                    }
                 }
             }
         }
