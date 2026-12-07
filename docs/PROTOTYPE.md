@@ -29,11 +29,16 @@ repository and does not add anything to the Backdrop skin repository.
 - Skin-engine probe: `INIT=True ID=7111992`.
 - `Tests/run-client-fixture.ps1`: PASS; 2 days, 3 movie entries parsed.
 - Live SerpApi tests: US, DE, FR, UK, ES and AU returned real showtimes.
+- Live client test: `Tests/run-live-client.ps1` fetched Berlin: 4 days,
+  76 movie entries, no error.
+- Interactive x64 client test: window 7111992 opened, loaded the Berlin
+  schedule and logged `ShowTimes: 76 entries, error=`. The list/detail layout
+  was corrected so long showtime text no longer runs into the detail pane.
 
 ## Not yet verified
 
-- Opening the window interactively in the x64 client and using the setup form.
-- Live fetch inside the MP client with a configured key.
+- The setup form was constructed in a test but not opened interactively.
+- Switching cinemas/refresh from the running client.
 - TMDB posters/fanart/trailers.
 - MPE1 packaging and install/uninstall.
 - Skin compatibility with the old ShowTimes facade skins.

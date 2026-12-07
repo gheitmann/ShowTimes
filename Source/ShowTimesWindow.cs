@@ -57,6 +57,11 @@ namespace ShowTimes
             settings = ShowTimesSettings.Load();
             activeCinemaIndex = 0;
             entries = new List<MovieEntry>();
+            if (headerLabel != null)
+            {
+                headerLabel.Label = "ShowTimes";
+            }
+            Set("st_theater", "ShowTimes");
 
             uiTimer = new System.Windows.Forms.Timer();
             uiTimer.Interval = 500;
@@ -98,6 +103,7 @@ namespace ShowTimes
             loading = true;
             scheduleReady = false;
             SetStatus("Loading " + cinema.DisplayName + "...");
+            Log.Info("ShowTimes: loading {0}", cinema.DisplayName);
 
             ThreadPool.QueueUserWorkItem(delegate
             {
@@ -172,13 +178,14 @@ namespace ShowTimes
                         GUIListItem item = new GUIListItem(movie.Name);
                         item.ItemId = entries.Count - 1;
                         item.Label2 = day.Day;
-                        item.Label3 = movie.TimesText;
+                        item.Label3 = string.Empty;
                         item.OnItemSelected += OnItemSelected;
                         scheduleList.Add(item);
                     }
                 }
             }
 
+            Log.Info("ShowTimes: {0} entries, error={1}", entries.Count, schedule.Error ?? string.Empty);
             Set("st_showtime_count", entries.Count.ToString(CultureInfo.InvariantCulture));
             Set("st_theater", schedule.Cinema == null ? string.Empty : schedule.Cinema.Name);
             Set("showtimes_nextupdate", DateTime.Now.AddMinutes(settings.RefreshMinutes).ToString("dd.MM. HH:mm", CultureInfo.InvariantCulture));

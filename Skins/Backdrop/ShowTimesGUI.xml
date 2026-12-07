@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <window>
   <id>7111992</id>
   <defaultcontrol>50</defaultcontrol>
@@ -25,7 +25,7 @@
       <font>font14</font>
       <textcolor>ffffffff</textcolor>
       <align>left</align>
-      <label>#st_theater</label>
+      <label>ShowTimes</label>
     </control>
     <control>
       <description>status</description>
@@ -136,3 +136,4 @@
     </control>
   </controls>
 </window>
+
