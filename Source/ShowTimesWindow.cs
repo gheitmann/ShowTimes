@@ -16,6 +16,8 @@ namespace ShowTimes
         [SkinControl(51)] protected GUILabelControl headerLabel = null;
         [SkinControl(52)] protected GUITextScrollUpControl detailsText = null;
         [SkinControl(53)] protected GUILabelControl statusLabel = null;
+        [SkinControl(55)] protected GUIImage posterImage = null;
+        [SkinControl(56)] protected GUIImage fanartImage = null;
         [SkinControl(2)] protected GUIButtonControl refreshButton = null;
         [SkinControl(3)] protected GUIButtonControl previousButton = null;
         [SkinControl(4)] protected GUIButtonControl nextButton = null;
@@ -24,6 +26,14 @@ namespace ShowTimes
         {
             public ShowtimeDay Day;
             public ShowtimeMovie Movie;
+        }
+
+        private sealed class MetadataResult
+        {
+            public int Index;
+            public int Request;
+            public string Key;
+            public TmdbMovieInfo Info;
         }
 
         private ShowTimesSettings settings;
@@ -36,6 +46,11 @@ namespace ShowTimes
         private System.Windows.Forms.Timer uiTimer;
         private System.Windows.Forms.Timer refreshTimer;
         private readonly Dictionary<string, CinemaSchedule> cache = new Dictionary<string, CinemaSchedule>();
+        private readonly Dictionary<string, TmdbMovieInfo> metadataCache = new Dictionary<string, TmdbMovieInfo>();
+        private volatile bool metadataReady;
+        private MetadataResult pendingMetadata;
+        private int metadataRequest;
+        private int currentIndex = -1;
 
         public ShowTimesWindow()
         {
@@ -59,6 +74,8 @@ namespace ShowTimes
             settings = ShowTimesSettings.Load();
             activeCinemaIndex = 0;
             entries = new List<MovieEntry>();
+            currentIndex = -1;
+            metadataRequest++;
             if (headerLabel != null)
             {
                 headerLabel.Label = "ShowTimes";
@@ -102,6 +119,7 @@ namespace ShowTimes
                 refreshTimer.Dispose();
                 refreshTimer = null;
             }
+            metadataRequest++;
             base.OnPageDestroy(newWindowId);
         }
 
@@ -154,17 +172,33 @@ namespace ShowTimes
 
         private void ApplyPending()
         {
-            if (!scheduleReady)
+            if (scheduleReady)
             {
-                return;
+                scheduleReady = false;
+                CinemaSchedule schedule = pendingSchedule;
+                if (schedule != null)
+                {
+                    ApplySchedule(schedule);
+                }
             }
-            scheduleReady = false;
-            CinemaSchedule schedule = pendingSchedule;
-            if (schedule == null)
+            if (metadataReady)
             {
-                return;
+                metadataReady = false;
+                MetadataResult result = pendingMetadata;
+                pendingMetadata = null;
+                if (result != null && result.Request == metadataRequest && result.Index == currentIndex)
+                {
+                    if (result.Info == null)
+                    {
+                        ClearMetadata();
+                    }
+                    else
+                    {
+                        metadataCache[result.Key] = result.Info;
+                        ApplyMetadata(result.Info);
+                    }
+                }
             }
-            ApplySchedule(schedule);
         }
 
         private void ApplySchedule(CinemaSchedule schedule)
@@ -250,32 +284,155 @@ namespace ShowTimes
             {
                 return;
             }
+            currentIndex = index;
             MovieEntry entry = entries[index];
             ShowtimeMovie movie = entry.Movie;
-
-            if (detailsText != null)
-            {
-                System.Text.StringBuilder text = new System.Text.StringBuilder();
-                text.AppendLine(movie.Name);
-                text.AppendLine(entry.Day.Day);
-                text.AppendLine();
-                foreach (ShowtimeShowing showing in movie.Showings)
-                {
-                    if (showing.Times.Count == 0)
-                    {
-                        continue;
-                    }
-                    text.Append(showing.Type);
-                    text.Append(": ");
-                    text.AppendLine(string.Join(", ", showing.Times.ToArray()));
-                }
-                detailsText.Label = text.ToString();
-            }
 
             Set("st_movie_title", movie.Name);
             Set("st_moviedate", entry.Day.Day);
             Set("st_showtimes", movie.TimesText);
             Set("st_movie_link", movie.Link);
+
+            CinemaConfig cinema = settings == null ? null : settings.ActiveCinema(activeCinemaIndex);
+            string language = TmdbClient.LanguageCode(
+                cinema == null ? "us" : cinema.Gl,
+                cinema == null ? "en" : cinema.Hl);
+            string key = (movie.Name ?? string.Empty) + "|" + language;
+            TmdbMovieInfo info;
+            if (metadataCache.TryGetValue(key, out info))
+            {
+                ApplyMetadata(info);
+                return;
+            }
+
+            ClearMetadata();
+            RenderDetails(entry, null);
+            string tmdbKey = settings == null ? string.Empty : settings.TmdbApiKey;
+            if (string.IsNullOrEmpty(tmdbKey))
+            {
+                return;
+            }
+            BeginMetadata(index, movie.Name, key, language, tmdbKey);
+        }
+
+        private void BeginMetadata(int index, string movieName, string key, string language, string apiKey)
+        {
+            metadataRequest++;
+            int request = metadataRequest;
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                TmdbClient client = new TmdbClient();
+                TmdbMovieInfo info = client.Resolve(movieName, language, apiKey);
+                if (info != null)
+                {
+                    info.PosterFile = client.DownloadImage(client.PosterUrl(info), "poster-" + info.Id.ToString(CultureInfo.InvariantCulture));
+                    info.BackdropFile = client.DownloadImage(client.BackdropUrl(info), "backdrop-" + info.Id.ToString(CultureInfo.InvariantCulture));
+                }
+                if (info == null)
+                {
+                    Log.Info("ShowTimes: TMDB lookup failed for {0}: {1}", movieName, client.LastError ?? "unknown");
+                }
+                MetadataResult result = new MetadataResult();
+                result.Index = index;
+                result.Request = request;
+                result.Key = key;
+                result.Info = info;
+                pendingMetadata = result;
+                metadataReady = true;
+            });
+        }
+
+        private void ApplyMetadata(TmdbMovieInfo info)
+        {
+            if (info == null)
+            {
+                ClearMetadata();
+                return;
+            }
+
+            if (currentIndex >= 0 && entries != null && currentIndex < entries.Count)
+            {
+                RenderDetails(entries[currentIndex], info);
+            }
+
+            Set("st_movie_poster", string.IsNullOrEmpty(info.PosterFile) ? string.Empty : info.PosterFile);
+            Set("st_movie_fanart", string.IsNullOrEmpty(info.BackdropFile) ? string.Empty : info.BackdropFile);
+            Set("st_movie_overview", info.Overview);
+            Set("st_movie_year", info.Year);
+            Set("st_movie_rating", info.VoteAverage > 0 ? info.VoteAverage.ToString("0.0", CultureInfo.InvariantCulture) : string.Empty);
+            Set("st_tmdb_id", info.Id.ToString(CultureInfo.InvariantCulture));
+            Set("st_trailer", info.TrailerUrl);
+            if (posterImage != null)
+            {
+                posterImage.SetFileName(string.IsNullOrEmpty(info.PosterFile) ? string.Empty : info.PosterFile);
+            }
+            if (fanartImage != null)
+            {
+                fanartImage.SetFileName(string.IsNullOrEmpty(info.BackdropFile) ? string.Empty : info.BackdropFile);
+            }
+        }
+
+        private void ClearMetadata()
+        {
+            Set("st_movie_poster", string.Empty);
+            Set("st_movie_fanart", string.Empty);
+            Set("st_movie_overview", string.Empty);
+            Set("st_movie_year", string.Empty);
+            Set("st_movie_rating", string.Empty);
+            Set("st_tmdb_id", string.Empty);
+            Set("st_trailer", string.Empty);
+            if (posterImage != null)
+            {
+                posterImage.SetFileName(string.Empty);
+            }
+            if (fanartImage != null)
+            {
+                fanartImage.SetFileName(string.Empty);
+            }
+        }
+
+        private void RenderDetails(MovieEntry entry, TmdbMovieInfo info)
+        {
+            if (detailsText == null || entry == null)
+            {
+                return;
+            }
+            ShowtimeMovie movie = entry.Movie;
+            System.Text.StringBuilder text = new System.Text.StringBuilder();
+            text.AppendLine(movie.Name);
+            text.AppendLine(entry.Day.Day);
+            if (info != null)
+            {
+                if (!string.IsNullOrEmpty(info.Year) || info.VoteAverage > 0)
+                {
+                    string rating = info.VoteAverage > 0
+                        ? info.VoteAverage.ToString("0.0", CultureInfo.InvariantCulture) + "/10"
+                        : string.Empty;
+                    text.AppendLine((info.Year + "   " + rating).Trim());
+                }
+                if (!string.IsNullOrEmpty(info.Overview))
+                {
+                    text.AppendLine();
+                    text.AppendLine(info.Overview);
+                }
+                if (!string.IsNullOrEmpty(info.TrailerUrl))
+                {
+                    text.AppendLine();
+                    text.AppendLine("Trailer: " + info.TrailerUrl);
+                }
+            }
+            text.AppendLine();
+            foreach (ShowtimeShowing showing in movie.Showings)
+            {
+                if (showing.Times.Count == 0)
+                {
+                    continue;
+                }
+                text.Append(showing.Type);
+                text.Append(": ");
+                text.AppendLine(string.Join(", ", showing.Times.ToArray()));
+            }
+            detailsText.Label = text.ToString();
         }
 
         private void SetStatus(string text)
@@ -331,7 +488,8 @@ namespace ShowTimes
                 GUIWindowManager.ShowPreviousWindow();
                 return;
             }
-            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_RECORD)
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_RECORD ||
+                action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_SHOW_INFO)
             {
                 BeginLoad(true);
                 return;
@@ -342,12 +500,12 @@ namespace ShowTimes
                 ShowSetup();
                 return;
             }
-            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_LEFT)
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_PREV_CHANNEL)
             {
                 ChangeCinema(-1);
                 return;
             }
-            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_RIGHT)
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_NEXT_CHANNEL)
             {
                 ChangeCinema(1);
                 return;

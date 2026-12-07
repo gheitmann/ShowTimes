@@ -1,0 +1,292 @@
+using System;
+using System.IO;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using Newtonsoft.Json.Linq;
+
+namespace ShowTimes
+{
+    public sealed class TmdbClient
+    {
+        private const string ApiRoot = "https://api.themoviedb.org/3";
+
+        public string LastError { get; private set; }
+        private const string PosterRoot = "https://image.tmdb.org/t/p/w500";
+        private const string BackdropRoot = "https://image.tmdb.org/t/p/w1280";
+
+        public TmdbMovieInfo Resolve(string movieName, string language, string apiKey)
+        {
+            if (string.IsNullOrEmpty(apiKey) || string.IsNullOrEmpty(movieName))
+            {
+                return null;
+            }
+
+            string lang = string.IsNullOrEmpty(language) ? "en-US" : language;
+            string searchUrl = ApiRoot + "/search/movie"
+                + "?api_key=" + Uri.EscapeDataString(apiKey)
+                + "&language=" + Uri.EscapeDataString(lang)
+                + "&include_adult=false"
+                + "&query=" + Uri.EscapeDataString(movieName);
+
+            string json = DownloadString(searchUrl);
+            if (json == null)
+            {
+                return null;
+            }
+
+            TmdbMovieInfo info = ParseSearch(json);
+            if (info == null)
+            {
+                return null;
+            }
+
+            LoadTrailer(info, lang, apiKey);
+            return info;
+        }
+
+        public TmdbMovieInfo ParseSearch(string json)
+        {
+            try
+            {
+                JObject root = JObject.Parse(json);
+                JArray results = root["results"] as JArray;
+                if (results == null || results.Count == 0)
+                {
+                    LastError = "no search results";
+                    return null;
+                }
+
+                JObject best = null;
+                foreach (JObject candidate in results)
+                {
+                    if (candidate["poster_path"] != null && candidate["poster_path"].Type != JTokenType.Null)
+                    {
+                        best = candidate;
+                        break;
+                    }
+                    if (best == null)
+                    {
+                        best = candidate;
+                    }
+                }
+                if (best == null)
+                {
+                    return null;
+                }
+
+                TmdbMovieInfo info = new TmdbMovieInfo();
+                info.Id = (int)best["id"];
+                info.Title = (string)best["title"];
+                info.OriginalTitle = (string)best["original_title"];
+                info.Overview = (string)best["overview"];
+                info.ReleaseDate = (string)best["release_date"];
+                info.PosterPath = (string)best["poster_path"];
+                info.BackdropPath = (string)best["backdrop_path"];
+                JToken vote = best["vote_average"];
+                if (vote != null && vote.Type != JTokenType.Null)
+                {
+                    info.VoteAverage = (double)vote;
+                }
+                return info;
+            }
+            catch (Exception ex)
+            {
+                LastError = "parse " + ex.GetType().Name;
+                return null;
+            }
+        }
+
+        public string DownloadImage(string url, string cacheKey)
+        {
+            if (string.IsNullOrEmpty(url))
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                LastError = string.Empty;
+                string folder = Path.Combine(Path.GetTempPath(), "ShowTimes", "tmdb");
+                Directory.CreateDirectory(folder);
+                string extension = Path.GetExtension(url);
+                if (string.IsNullOrEmpty(extension) || extension.Length > 5)
+                {
+                    extension = ".jpg";
+                }
+                string fileName = Hash(cacheKey + "|" + url) + extension;
+                string path = Path.Combine(folder, fileName);
+                if (File.Exists(path) && new FileInfo(path).Length > 0)
+                {
+                    return path;
+                }
+
+                string temp = path + ".tmp";
+                using (WebClient client = new WebClient())
+                {
+                    client.Headers.Add("User-Agent", "ShowTimes-MP1/0.1");
+                    client.DownloadFile(url, temp);
+                }
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+                File.Move(temp, path);
+                return path;
+            }
+            catch (Exception ex)
+            {
+                LastError = "image " + Describe(ex);
+                return string.Empty;
+            }
+        }
+
+        public string PosterUrl(TmdbMovieInfo info)
+        {
+            if (info == null || string.IsNullOrEmpty(info.PosterPath))
+            {
+                return string.Empty;
+            }
+            return PosterRoot + info.PosterPath;
+        }
+
+        public string BackdropUrl(TmdbMovieInfo info)
+        {
+            if (info == null || string.IsNullOrEmpty(info.BackdropPath))
+            {
+                return string.Empty;
+            }
+            return BackdropRoot + info.BackdropPath;
+        }
+
+        public TmdbMovieInfo ParseDetails(string json, TmdbMovieInfo info)
+        {
+            if (info == null || string.IsNullOrEmpty(json))
+            {
+                return info;
+            }
+            try
+            {
+                JObject root = JObject.Parse(json);
+                JToken videos = root["videos"];
+                JArray results = videos == null ? null : videos["results"] as JArray;
+                if (results != null)
+                {
+                    foreach (JObject video in results)
+                    {
+                        string site = (string)video["site"];
+                        string type = (string)video["type"];
+                        string key = (string)video["key"];
+                        if (!string.IsNullOrEmpty(key) &&
+                            string.Equals(site, "YouTube", StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(type, "Trailer", StringComparison.OrdinalIgnoreCase))
+                        {
+                            info.TrailerKey = key;
+                            break;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return info;
+        }
+
+        private void LoadTrailer(TmdbMovieInfo info, string language, string apiKey)
+        {
+            string url = ApiRoot + "/movie/" + info.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                + "?api_key=" + Uri.EscapeDataString(apiKey)
+                + "&language=" + Uri.EscapeDataString(language)
+                + "&append_to_response=videos";
+            string json = DownloadString(url);
+            if (json != null)
+            {
+                ParseDetails(json, info);
+            }
+        }
+
+        private string DownloadString(string url)
+        {
+            try
+            {
+                using (WebClient client = new WebClient())
+                {
+                    client.Encoding = Encoding.UTF8;
+                    client.Headers.Add("User-Agent", "ShowTimes-MP1/0.1");
+                    return client.DownloadString(url);
+                }
+            }
+            catch (Exception ex)
+            {
+                LastError = "request " + Describe(ex);
+                return null;
+            }
+        }
+
+        private static string Describe(Exception ex)
+        {
+            WebException web = ex as WebException;
+            if (web != null)
+            {
+                HttpWebResponse response = web.Response as HttpWebResponse;
+                if (response != null)
+                {
+                    return ((int)response.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture)
+                        + " " + response.StatusDescription;
+                }
+                return web.Status.ToString();
+            }
+            return ex.GetType().Name;
+        }
+
+        private static string Hash(string value)
+        {
+            using (SHA1 sha = SHA1.Create())
+            {
+                byte[] bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(value ?? string.Empty));
+                StringBuilder builder = new StringBuilder(bytes.Length * 2);
+                foreach (byte b in bytes)
+                {
+                    builder.Append(b.ToString("x2"));
+                }
+                return builder.ToString();
+            }
+        }
+
+        public static string LanguageCode(string gl, string hl)
+        {
+            string language = string.IsNullOrEmpty(hl) ? "en" : hl.ToLowerInvariant();
+            string country = string.IsNullOrEmpty(gl) ? "us" : gl.ToUpperInvariant();
+            if (language == "de" && country == "DE")
+            {
+                return "de-DE";
+            }
+            if (language == "fr" && country == "FR")
+            {
+                return "fr-FR";
+            }
+            if (language == "es" && country == "ES")
+            {
+                return "es-ES";
+            }
+            if (language == "it" && country == "IT")
+            {
+                return "it-IT";
+            }
+            if (language == "pt" && country == "BR")
+            {
+                return "pt-BR";
+            }
+            if (language == "en" && country == "GB")
+            {
+                return "en-GB";
+            }
+            if (language == "en")
+            {
+                return "en-US";
+            }
+            return language + "-" + country;
+        }
+    }
+}

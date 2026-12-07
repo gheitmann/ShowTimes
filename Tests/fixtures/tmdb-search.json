@@ -1,0 +1,21 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "adult": false,
+      "backdrop_path": "/aqFZcr2dxSZ2UwWSo1WC6C0rwDf.jpg",
+      "genre_ids": [878, 12],
+      "id": 1300968,
+      "original_title": "The Hunger Games: Sunrise on the Reaping",
+      "overview": "Return to the world of Panem 24 years before the events of The Hunger Games.",
+      "popularity": 812.4,
+      "poster_path": "/xiCHNyV8SmZ3tm8JqZp1lQOBj5Q.jpg",
+      "release_date": "2026-11-18",
+      "title": "Die Tribute von Panem: Sunrise on the Reaping",
+      "vote_average": 7.4,
+      "vote_count": 512
+    }
+  ],
+  "total_pages": 1,
+  "total_results": 1
+}

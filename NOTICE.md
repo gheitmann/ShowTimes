@@ -5,10 +5,13 @@ This repository contains a clean-room MediaPortal 1 ShowTimes prototype.
 - No old ShowTimes or MTSA code or binaries are used.
 - Showtime data is retrieved through the SerpApi Google Showtimes result type.
   Users need their own SerpApi key and must follow SerpApi's and Google's terms.
+- Optional movie metadata and images come from TMDB. Users need their own TMDB
+  key and must follow TMDB's terms. This product uses the TMDB API but is not
+  endorsed or certified by TMDB.
 - The Google result also links to third-party movie pages. The plugin does not
   redistribute those pages.
-- No API key is stored in this repository. The prototype stores the key in
-  `MediaPortal.xml`; a release build should protect it with DPAPI.
+- No API key is stored in this repository. The prototype stores both keys in
+  `MediaPortal.xml`; a release build should protect them with DPAPI.
 - The skin layouts are original layouts for this plugin. DefaultWideHD is the
   primary skin; Backdrop support is optional.
 

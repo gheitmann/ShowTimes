@@ -11,6 +11,7 @@ namespace ShowTimes
         private readonly List<CinemaConfig> cinemas;
         private readonly ListBox cinemaList;
         private readonly TextBox apiKeyBox;
+        private readonly TextBox tmdbKeyBox;
         private readonly TextBox labelBox;
         private readonly TextBox nameBox;
         private readonly TextBox queryBox;
@@ -49,6 +50,22 @@ namespace ShowTimes
             apiKeyBox.Text = settings.ApiKey ?? string.Empty;
             Controls.Add(apiKeyBox);
 
+            Label tmdbLabel = new Label();
+            tmdbLabel.Text = "TMDB key:";
+            tmdbLabel.SetBounds(14, 48, 90, 22);
+            Controls.Add(tmdbLabel);
+
+            tmdbKeyBox = new TextBox();
+            tmdbKeyBox.SetBounds(108, 46, 500, 24);
+            tmdbKeyBox.UseSystemPasswordChar = true;
+            tmdbKeyBox.Text = settings.TmdbApiKey ?? string.Empty;
+            Controls.Add(tmdbKeyBox);
+
+            Label tmdbHint = new Label();
+            tmdbHint.Text = "Optional: enables poster,\nfanart and trailer.";
+            tmdbHint.SetBounds(630, 44, 250, 40);
+            Controls.Add(tmdbHint);
+
             Label refreshLabel = new Label();
             refreshLabel.Text = "Refresh (minutes):";
             refreshLabel.SetBounds(630, 14, 120, 22);
@@ -63,35 +80,35 @@ namespace ShowTimes
 
             GroupBox cinemasGroup = new GroupBox();
             cinemasGroup.Text = "Cinemas";
-            cinemasGroup.SetBounds(14, 50, 250, 520);
+            cinemasGroup.SetBounds(14, 82, 250, 480);
             Controls.Add(cinemasGroup);
 
             cinemaList = new ListBox();
-            cinemaList.SetBounds(12, 24, 226, 430);
+            cinemaList.SetBounds(12, 24, 226, 392);
             cinemaList.SelectedIndexChanged += delegate { OnCinemaSelected(); };
             cinemasGroup.Controls.Add(cinemaList);
 
             Button addButton = new Button();
             addButton.Text = "Add";
-            addButton.SetBounds(12, 464, 70, 28);
+            addButton.SetBounds(12, 432, 70, 28);
             addButton.Click += delegate { AddCinema(); };
             cinemasGroup.Controls.Add(addButton);
 
             Button removeButton = new Button();
             removeButton.Text = "Remove";
-            removeButton.SetBounds(88, 464, 70, 28);
+            removeButton.SetBounds(88, 432, 70, 28);
             removeButton.Click += delegate { RemoveCinema(); };
             cinemasGroup.Controls.Add(removeButton);
 
             Button updateButton = new Button();
             updateButton.Text = "Apply";
-            updateButton.SetBounds(164, 464, 74, 28);
+            updateButton.SetBounds(164, 432, 74, 28);
             updateButton.Click += delegate { ApplyFields(); };
             cinemasGroup.Controls.Add(updateButton);
 
             GroupBox editorGroup = new GroupBox();
             editorGroup.Text = "Selected cinema";
-            editorGroup.SetBounds(280, 50, 606, 520);
+            editorGroup.SetBounds(280, 82, 606, 480);
             Controls.Add(editorGroup);
 
             int y = 30;
@@ -231,6 +248,7 @@ namespace ShowTimes
         {
             ApplyFields();
             settings.ApiKey = apiKeyBox.Text.Trim();
+            settings.TmdbApiKey = tmdbKeyBox.Text.Trim();
             settings.RefreshMinutes = (int)refreshBox.Value;
             settings.Cinemas = cinemas;
             settings.Save();

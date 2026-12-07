@@ -10,16 +10,19 @@ namespace ShowTimes
     {
         private const string Section = "ShowTimes";
         private const string ApiKeyName = "apiKey";
+        private const string TmdbKeyName = "tmdbApiKey";
         private const string CinemasName = "cinemas";
         private const string RefreshName = "refreshMinutes";
 
         public string ApiKey { get; set; }
+        public string TmdbApiKey { get; set; }
         public int RefreshMinutes { get; set; }
         public List<CinemaConfig> Cinemas { get; set; }
 
         public ShowTimesSettings()
         {
             ApiKey = string.Empty;
+            TmdbApiKey = string.Empty;
             RefreshMinutes = 720;
             Cinemas = new List<CinemaConfig>();
         }
@@ -32,6 +35,7 @@ namespace ShowTimes
                 using (Settings reader = new MPSettings())
                 {
                     settings.ApiKey = reader.GetValueAsString(Section, ApiKeyName, string.Empty);
+                    settings.TmdbApiKey = reader.GetValueAsString(Section, TmdbKeyName, string.Empty);
                     settings.RefreshMinutes = reader.GetValueAsInt(Section, RefreshName, 720);
                     string json = reader.GetValueAsString(Section, CinemasName, string.Empty);
                     if (!string.IsNullOrEmpty(json))
@@ -57,6 +61,7 @@ namespace ShowTimes
             using (Settings writer = new MPSettings())
             {
                 writer.SetValue(Section, ApiKeyName, ApiKey ?? string.Empty);
+                writer.SetValue(Section, TmdbKeyName, TmdbApiKey ?? string.Empty);
                 writer.SetValue(Section, RefreshName, RefreshMinutes.ToString(CultureInfo.InvariantCulture));
                 writer.SetValue(Section, CinemasName, JsonConvert.SerializeObject(Cinemas));
             }

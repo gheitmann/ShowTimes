@@ -15,6 +15,29 @@
       <texture>black.png</texture>
     </control>
     <control>
+      <description>fanart</description>
+      <type>image</type>
+      <id>56</id>
+      <posX>0</posX>
+      <posY>110</posY>
+      <width>1920</width>
+      <height>970</height>
+      <texture></texture>
+      <keepaspectratio>yes</keepaspectratio>
+      <colorDiffuse>40ffffff</colorDiffuse>
+    </control>
+    <control>
+      <description>content backdrop</description>
+      <type>image</type>
+      <id>57</id>
+      <posX>60</posX>
+      <posY>120</posY>
+      <width>1800</width>
+      <height>850</height>
+      <texture>black.png</texture>
+      <colorDiffuse>a0000000</colorDiffuse>
+    </control>
+    <control>
       <description>header</description>
       <type>label</type>
       <id>51</id>
@@ -46,22 +69,18 @@
       <id>50</id>
       <posX>80</posX>
       <posY>130</posY>
-      <width>1100</width>
+      <width>860</width>
       <height>760</height>
       <font>font12</font>
       <font2>font10</font2>
-      <font3>font10</font3>
       <textXOff>8</textXOff>
       <textYOff>4</textYOff>
       <textXOff2>8</textXOff2>
       <textYOff2>36</textYOff2>
-      <textXOff3>900</textXOff3>
-      <textYOff3>4</textYOff3>
       <itemWidth>48</itemWidth>
       <itemHeight>60</itemHeight>
       <textcolor>ffffffff</textcolor>
       <textcolor2>b0ffffff</textcolor2>
-      <textcolor3>b0ffffff</textcolor3>
       <selectedColor>ffffffff</selectedColor>
       <dimColor>80ffffff</dimColor>
       <unfocusedAlpha>240</unfocusedAlpha>
@@ -72,12 +91,23 @@
       <onright>52</onright>
     </control>
     <control>
+      <description>poster</description>
+      <type>image</type>
+      <id>55</id>
+      <posX>980</posX>
+      <posY>130</posY>
+      <width>280</width>
+      <height>420</height>
+      <texture></texture>
+      <keepaspectratio>yes</keepaspectratio>
+    </control>
+    <control>
       <description>details</description>
       <type>textboxscrollup</type>
       <id>52</id>
-      <posX>1220</posX>
+      <posX>1300</posX>
       <posY>130</posY>
-      <width>620</width>
+      <width>540</width>
       <height>760</height>
       <font>font11</font>
       <textcolor>e0ffffff</textcolor>
@@ -94,6 +124,8 @@
       <height>46</height>
       <label>Refresh</label>
       <font>font12</font>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>ffcccccc</textcolorNoFocus>
       <onright>4</onright>
     </control>
     <control>
@@ -106,6 +138,8 @@
       <height>46</height>
       <label>Previous cinema</label>
       <font>font12</font>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>ffcccccc</textcolorNoFocus>
       <onleft>2</onleft>
       <onright>4</onright>
     </control>
@@ -119,15 +153,17 @@
       <height>46</height>
       <label>Next cinema</label>
       <font>font12</font>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>ffcccccc</textcolorNoFocus>
       <onleft>3</onleft>
     </control>
     <control>
       <description>next update</description>
       <type>label</type>
       <id>54</id>
-      <posX>1220</posX>
+      <posX>980</posX>
       <posY>920</posY>
-      <width>620</width>
+      <width>860</width>
       <height>30</height>
       <font>font10</font>
       <textcolor>80ffffff</textcolor>
@@ -136,4 +172,3 @@
     </control>
   </controls>
 </window>
-

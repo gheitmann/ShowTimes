@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  fixtures:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Newtonsoft.Json
+        shell: pwsh
+        run: |
+          nuget install Newtonsoft.Json -Version 13.0.3 -OutputDirectory packages -NonInteractive
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item "packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll" "dist\Newtonsoft.Json.dll"
+
+      - name: Validate skin XML
+        shell: pwsh
+        run: |
+          $files = @(
+            "Skins/DefaultWideHD/ShowTimesGUI.xml",
+            "Skins/Backdrop/ShowTimesGUI.xml",
+            "Skins/Generic/ShowTimesGUI.xml"
+          )
+          foreach ($file in $files) {
+            [xml]$xml = Get-Content $file -Raw
+            if ($xml.window.id -ne "7111992") {
+              throw "$file has unexpected window id $($xml.window.id)"
+            }
+            Write-Host "$file OK ($($xml.window.controls.control.Count) controls)"
+          }
+
+      - name: SerpApi parser fixture
+        shell: pwsh
+        run: |
+          .\Tests\run-client-fixture.ps1
+
+      - name: TMDB parser fixture
+        shell: pwsh
+        run: |
+          .\Tests\run-tmdb-test.ps1

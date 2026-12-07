@@ -116,6 +116,58 @@ namespace ShowTimes
         }
     }
 
+    public sealed class TmdbMovieInfo
+    {
+        public int Id { get; set; }
+        public string Title { get; set; }
+        public string OriginalTitle { get; set; }
+        public string Overview { get; set; }
+        public string ReleaseDate { get; set; }
+        public string PosterPath { get; set; }
+        public string BackdropPath { get; set; }
+        public string TrailerKey { get; set; }
+        public double VoteAverage { get; set; }
+        public string PosterFile { get; set; }
+        public string BackdropFile { get; set; }
+
+        public TmdbMovieInfo()
+        {
+            Title = string.Empty;
+            OriginalTitle = string.Empty;
+            Overview = string.Empty;
+            ReleaseDate = string.Empty;
+            PosterPath = string.Empty;
+            BackdropPath = string.Empty;
+            TrailerKey = string.Empty;
+            PosterFile = string.Empty;
+            BackdropFile = string.Empty;
+        }
+
+        public string Year
+        {
+            get
+            {
+                if (ReleaseDate != null && ReleaseDate.Length >= 4)
+                {
+                    return ReleaseDate.Substring(0, 4);
+                }
+                return string.Empty;
+            }
+        }
+
+        public string TrailerUrl
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(TrailerKey))
+                {
+                    return string.Empty;
+                }
+                return "https://www.youtube.com/watch?v=" + TrailerKey;
+            }
+        }
+    }
+
     public sealed class CinemaSchedule
     {
         public CinemaConfig Cinema { get; set; }

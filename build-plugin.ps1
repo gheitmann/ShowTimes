@@ -28,6 +28,7 @@ $dll = Join-Path $Output "ShowTimes.dll"
     (Join-Path $source "ShowTimesModels.cs") `
     (Join-Path $source "ShowTimesSettings.cs") `
     (Join-Path $source "SerpApiClient.cs") `
+    (Join-Path $source "TmdbClient.cs") `
     (Join-Path $source "ShowTimesSetupForm.cs") `
     (Join-Path $source "ShowTimesWindow.cs") `
     (Join-Path $source "Properties\AssemblyInfo.cs")
@@ -45,12 +46,12 @@ Copy-Item (Join-Path $root "README.md") $stage
 Copy-Item (Join-Path $root "SKINNING.md") $stage
 Copy-Item (Join-Path $root "NOTICE.md") $stage
 Copy-Item (Join-Path $root "LICENSE") $stage
-$zip = Join-Path $Output "ShowTimes-0.1.0-Prototype.zip"
+$zip = Join-Path $Output "ShowTimes-0.1.1-Prototype.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal
 Write-Host "Packaged $zip"
 
-$mpe1 = Join-Path $Output "ShowTimes-0.1.0.mpe1"
+$mpe1 = Join-Path $Output "ShowTimes-0.1.1.mpe1"
 python (Join-Path $root "tools\build_mpe1.py") --config (Join-Path $root "packaging\mpe1.json") --output $mpe1
 if ($LASTEXITCODE -ne 0) { throw "MPE1 build failed." }
 python (Join-Path $root "tools\verify_mpe1.py") $mpe1

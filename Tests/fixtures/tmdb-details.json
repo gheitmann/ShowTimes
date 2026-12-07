@@ -1,0 +1,24 @@
+{
+  "id": 1300968,
+  "title": "Die Tribute von Panem: Sunrise on the Reaping",
+  "videos": {
+    "results": [
+      {
+        "iso_639_1": "de",
+        "iso_3166_1": "DE",
+        "key": "Lk9nOAKNxgE",
+        "name": "Offizieller Trailer",
+        "site": "YouTube",
+        "type": "Trailer"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "key": "TeaserOnly",
+        "name": "Teaser",
+        "site": "YouTube",
+        "type": "Teaser"
+      }
+    ]
+  }
+}

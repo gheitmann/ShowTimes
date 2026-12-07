@@ -6,7 +6,7 @@ result type and does not use the old Micropolis/Nephilim binaries or the
 retired MTSA executable.
 
 Prototype prerelease:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.0-prototype>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.1-prototype>
 
 ## What it proves
 
@@ -74,22 +74,24 @@ The first MP1 window plugin prototype is included:
 ```
 
 It builds `dist\ShowTimes.dll` with window ID `7111992`, a setup dialog for the
-SerpApi key and cinema list, a schedule list, a detail pane and the old `#st_*`
-properties. See `docs/PROTOTYPE.md` and `SKINNING.md`.
+SerpApi and TMDB keys and the cinema list, a schedule list, a detail pane and
+the old `#st_*` properties. See `docs/PROTOTYPE.md` and `SKINNING.md`.
 
 The prototype was opened in the x64 client and fetched the Berlin schedule
-live (76 entries). An MPE1 is built and verified structurally and installed
-into an isolated target.
+live (76 entries). Cinema switching, the refresh button, the setup dialog and
+the TMDB poster/fanart/trailer lookup were tested in the running client. An
+MPE1 is built and verified structurally, installed and uninstalled in an
+isolated target.
 
-Current limitations: manual refresh still needs an interactive test, TMDB
-metadata is not included yet, and the old ShowTimes facade skins are not fully
-compatible with the new listcontrol layout.
+Current limitations: the old ShowTimes facade skins are not fully compatible
+with the new listcontrol layout, and both keys are stored as plain text in
+`MediaPortal.xml`; a release build should protect them with DPAPI.
 
 ## Next step
 
-- open the setup form and switch cinemas/refresh in the x64 client;
-- add TMDB poster/fanart/trailer support;
-- protect the SerpApi key with DPAPI.
+- make the old ShowTimes facade skins compatible or add a compatibility page;
+- protect the SerpApi and TMDB keys with DPAPI;
+- add more UI tests on Titan/Apollo/PureVisionHD.
 
 ## Licence
 

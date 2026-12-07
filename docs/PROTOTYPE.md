@@ -8,19 +8,28 @@ repository and does not add anything to the Backdrop skin repository.
 ## Implemented
 
 - MP1 `GUIWindow` plugin with window ID **7111992** (the old ShowTimes ID).
-- `ISetupForm` setup dialog for the SerpApi key, cinema list and refresh
-  interval.
+- `ISetupForm` setup dialog for the SerpApi key, optional TMDB key, cinema
+  list and refresh interval.
 - `SerpApiClient` using the verified Google Showtimes result type.
+- `TmdbClient` for localized title, year, rating, overview, poster, fanart and
+  YouTube trailer. Images are cached under the user temp folder.
 - Threaded fetch with a timer-based UI update; no network call on the render
   thread.
 - In-memory cache per cinema, valid for the configured refresh interval, plus
   a refresh timer; manual refresh forces a new search.
 - Retry/backoff for `Checking browser...`, HTTP 429 and 5xx responses.
 - `listcontrol` schedule with day, movie and showtime columns.
-- Detail pane with showtime types and times.
+- Detail pane with localized metadata, overview, trailer link, showtime types
+  and times.
+- Poster and fanart image controls with a dark content panel for readability.
+- Manual refresh with F3, the remote record action or the Refresh button;
+  channel up/down also switch cinemas.
 - Old property names are populated: `#st_movie_title`, `#st_moviedate`,
   `#st_showtimes`, `#st_movie_link`, `#st_theater`, `#st_showtime_count`,
   `#showtimes_nextupdate`.
+- TMDB properties: `#st_movie_poster`, `#st_movie_fanart`,
+  `#st_movie_overview`, `#st_movie_year`, `#st_movie_rating`,
+  `#st_tmdb_id`, `#st_trailer`.
 - DefaultWideHD, Backdrop and generic skin layouts.
 - POC and plugin parser fixture tests.
 
@@ -38,9 +47,16 @@ repository and does not add anything to the Backdrop skin repository.
   schedule and logged `ShowTimes: 76 entries, error=`. The list/detail layout
   was corrected so long showtime text no longer runs into the detail pane.
 - Setup dialog opened from the running client (F9/MENU); the Berlin cinema,
-  API key field, refresh interval and Save/Cancel buttons render correctly.
-- Cinema switch in the running client: the right key changed from Berlin to
-  Paris and loaded 71 entries.
+  SerpApi key, TMDB key, refresh interval and Save/Cancel buttons render
+  correctly.
+- Cinema switch in the running client: the Next cinema button changed from
+  Berlin to Paris and loaded 71 entries.
+- Manual refresh from the running client: F3 and the Refresh button both
+  triggered a new Berlin search and reloaded 76 entries.
+- TMDB live test: search and details for the Berlin movie returned id, year,
+  rating, poster, backdrop and German YouTube trailer; poster download OK.
+- TMDB in the running client: poster, dimmed fanart, localized overview,
+  year/rating and trailer link rendered in the detail pane.
 - MPE1 `ShowTimes-0.1.0.mpe1`: structurally verified (5 files, 5 unique,
   AnyCPU, MediaPortal 1.39 dependency) and installed into an isolated target
   with `installable=5`, `dependency=True`, `installed`; the generic fallback
@@ -50,9 +66,8 @@ repository and does not add anything to the Backdrop skin repository.
 
 ## Not yet verified
 
-- Manual refresh from the running client.
-- TMDB posters/fanart/trailers.
 - Skin compatibility with the old ShowTimes facade skins.
-- The SerpApi key is stored as plain text in `MediaPortal.xml` in this
-  prototype. A release build should protect it with DPAPI or a credential
+- Both API keys are stored as plain text in `MediaPortal.xml` in this
+  prototype. A release build should protect them with DPAPI or a credential
   store.
+- The TMDB test used a locally available key; no key is committed.
