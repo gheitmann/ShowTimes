@@ -61,18 +61,30 @@ The query must name the cinema. Broad queries such as `movies`, `theaters` or
 
 The fixture test exercises the parser and needs no API key.
 
+## MP1 prototype
+
+The first MP1 window plugin prototype is included:
+
+```powershell
+.\build-plugin.ps1 -MediaPortalPath "C:\Program Files\Team MediaPortal\MediaPortal"
+```
+
+It builds `dist\ShowTimes.dll` with window ID `7111992`, a setup dialog for the
+SerpApi key and cinema list, a schedule list, a detail pane and the old `#st_*`
+properties. See `docs/PROTOTYPE.md` and `SKINNING.md`.
+
+Current limitations: the setup form and live fetch inside the MP client still
+need a visual/interactive test, TMDB metadata and MPE1 packaging are not part
+of this prototype, and the old ShowTimes facade skins are not fully compatible
+with the new listcontrol layout.
+
 ## Next step
 
-If the proof of concept is accepted, the next step is an MP1 window plugin:
-
-- reuse the old ShowTimes window ID `7111992` and key `#st_*` properties for
-  skin compatibility;
-- DefaultWideHD skin first, generic fallback, optional Backdrop skin in the
-  plugin repository;
-- SerpApi key and cinema list in the plugin settings;
-- cache schedules for 6-12 hours;
-- TMDB for posters, fanart and trailers;
-- handle `Checking browser...`, rate limits and invalid keys.
+- open the window and the setup form in the x64 client;
+- run a live fetch with a configured key;
+- add TMDB poster/fanart/trailer support;
+- add caching and retry/backoff for `Checking browser...` and rate limits;
+- build and validate an MPE1.
 
 ## Licence
 

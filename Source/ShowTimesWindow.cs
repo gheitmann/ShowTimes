@@ -1,0 +1,392 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Threading;
+using System.Windows.Forms;
+using MediaPortal.Dialogs;
+using MediaPortal.GUI.Library;
+
+namespace ShowTimes
+{
+    public class ShowTimesWindow : GUIWindow, ISetupForm
+    {
+        private const int WindowId = 7111992;
+
+        [SkinControl(50)] protected GUIListControl scheduleList = null;
+        [SkinControl(51)] protected GUILabelControl headerLabel = null;
+        [SkinControl(52)] protected GUITextScrollUpControl detailsText = null;
+        [SkinControl(53)] protected GUILabelControl statusLabel = null;
+        [SkinControl(2)] protected GUIButtonControl refreshButton = null;
+        [SkinControl(3)] protected GUIButtonControl previousButton = null;
+        [SkinControl(4)] protected GUIButtonControl nextButton = null;
+
+        private sealed class MovieEntry
+        {
+            public ShowtimeDay Day;
+            public ShowtimeMovie Movie;
+        }
+
+        private ShowTimesSettings settings;
+        private CinemaSchedule lastSchedule;
+        private List<MovieEntry> entries;
+        private int activeCinemaIndex;
+        private volatile bool loading;
+        private volatile bool scheduleReady;
+        private CinemaSchedule pendingSchedule;
+        private System.Windows.Forms.Timer uiTimer;
+
+        public ShowTimesWindow()
+        {
+            GetID = WindowId;
+        }
+
+        public override int GetID
+        {
+            get { return WindowId; }
+            set { }
+        }
+
+        public override bool Init()
+        {
+            return Load(GUIGraphicsContext.Skin + @"\ShowTimesGUI.xml");
+        }
+
+        protected override void OnPageLoad()
+        {
+            base.OnPageLoad();
+            settings = ShowTimesSettings.Load();
+            activeCinemaIndex = 0;
+            entries = new List<MovieEntry>();
+
+            uiTimer = new System.Windows.Forms.Timer();
+            uiTimer.Interval = 500;
+            uiTimer.Tick += delegate { ApplyPending(); };
+            uiTimer.Start();
+
+            if (settings.Cinemas.Count == 0)
+            {
+                SetStatus("No cinemas configured. Press MENU or use the plugin setup.");
+                return;
+            }
+            if (string.IsNullOrEmpty(settings.ApiKey))
+            {
+                SetStatus("SerpApi key is missing. Press MENU or use the plugin setup.");
+                return;
+            }
+            BeginLoad();
+        }
+
+        protected override void OnPageDestroy(int newWindowId)
+        {
+            if (uiTimer != null)
+            {
+                uiTimer.Stop();
+                uiTimer.Dispose();
+                uiTimer = null;
+            }
+            base.OnPageDestroy(newWindowId);
+        }
+
+        private void BeginLoad()
+        {
+            if (loading || settings == null || settings.Cinemas.Count == 0)
+            {
+                return;
+            }
+            CinemaConfig cinema = settings.Cinemas[activeCinemaIndex];
+            string apiKey = settings.ApiKey;
+            loading = true;
+            scheduleReady = false;
+            SetStatus("Loading " + cinema.DisplayName + "...");
+
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                CinemaSchedule schedule;
+                try
+                {
+                    schedule = new SerpApiClient().Fetch(cinema, apiKey);
+                }
+                catch (Exception ex)
+                {
+                    schedule = new CinemaSchedule();
+                    schedule.Cinema = cinema;
+                    schedule.Error = ex.Message;
+                }
+                pendingSchedule = schedule;
+                scheduleReady = true;
+                loading = false;
+            });
+        }
+
+        private void ApplyPending()
+        {
+            if (!scheduleReady)
+            {
+                return;
+            }
+            scheduleReady = false;
+            CinemaSchedule schedule = pendingSchedule;
+            if (schedule == null)
+            {
+                return;
+            }
+            ApplySchedule(schedule);
+        }
+
+        private void ApplySchedule(CinemaSchedule schedule)
+        {
+            lastSchedule = schedule;
+            if (scheduleList != null)
+            {
+                scheduleList.Clear();
+            }
+            if (detailsText != null)
+            {
+                detailsText.Label = string.Empty;
+            }
+
+            if (schedule.Cinema != null && headerLabel != null)
+            {
+                headerLabel.Label = schedule.Cinema.DisplayName;
+            }
+
+            if (!string.IsNullOrEmpty(schedule.Error))
+            {
+                SetStatus("Error: " + schedule.Error);
+                Set("st_showtime_count", "0");
+                return;
+            }
+
+            entries = new List<MovieEntry>();
+            foreach (ShowtimeDay day in schedule.Days)
+            {
+                foreach (ShowtimeMovie movie in day.Movies)
+                {
+                    MovieEntry entry = new MovieEntry();
+                    entry.Day = day;
+                    entry.Movie = movie;
+                    entries.Add(entry);
+
+                    if (scheduleList != null)
+                    {
+                        GUIListItem item = new GUIListItem(movie.Name);
+                        item.ItemId = entries.Count - 1;
+                        item.Label2 = day.Day;
+                        item.Label3 = movie.TimesText;
+                        item.OnItemSelected += OnItemSelected;
+                        scheduleList.Add(item);
+                    }
+                }
+            }
+
+            Set("st_showtime_count", entries.Count.ToString(CultureInfo.InvariantCulture));
+            Set("st_theater", schedule.Cinema == null ? string.Empty : schedule.Cinema.Name);
+            Set("showtimes_nextupdate", DateTime.Now.AddMinutes(settings.RefreshMinutes).ToString("dd.MM. HH:mm", CultureInfo.InvariantCulture));
+
+            if (entries.Count == 0)
+            {
+                SetStatus("No showtimes found for " + (schedule.Cinema == null ? "this cinema" : schedule.Cinema.Name) + ".");
+                return;
+            }
+
+            SetStatus(entries.Count + " movie entries from " + (schedule.Cinema == null ? "the cinema" : schedule.Cinema.Name) + ".");
+            if (scheduleList != null)
+            {
+                scheduleList.SelectedListItemIndex = 0;
+            }
+            DisplayEntry(0);
+        }
+
+        private void OnItemSelected(GUIListItem item, GUIControl parent)
+        {
+            if (item != null)
+            {
+                DisplayEntry(item.ItemId);
+            }
+        }
+
+        private void DisplayEntry(int index)
+        {
+            if (entries == null || index < 0 || index >= entries.Count)
+            {
+                return;
+            }
+            MovieEntry entry = entries[index];
+            ShowtimeMovie movie = entry.Movie;
+
+            if (detailsText != null)
+            {
+                System.Text.StringBuilder text = new System.Text.StringBuilder();
+                text.AppendLine(movie.Name);
+                text.AppendLine(entry.Day.Day);
+                text.AppendLine();
+                foreach (ShowtimeShowing showing in movie.Showings)
+                {
+                    if (showing.Times.Count == 0)
+                    {
+                        continue;
+                    }
+                    text.Append(showing.Type);
+                    text.Append(": ");
+                    text.AppendLine(string.Join(", ", showing.Times.ToArray()));
+                }
+                if (!string.IsNullOrEmpty(movie.Link))
+                {
+                    text.AppendLine();
+                    text.AppendLine(movie.Link);
+                }
+                detailsText.Label = text.ToString();
+            }
+
+            Set("st_movie_title", movie.Name);
+            Set("st_moviedate", entry.Day.Day);
+            Set("st_showtimes", movie.TimesText);
+            Set("st_movie_link", movie.Link);
+        }
+
+        private void SetStatus(string text)
+        {
+            if (statusLabel != null)
+            {
+                statusLabel.Label = text;
+            }
+            Set("st_status", text);
+        }
+
+        private static void Set(string name, string value)
+        {
+            GUIPropertyManager.SetProperty("#" + name, value ?? string.Empty);
+        }
+
+        private void ChangeCinema(int delta)
+        {
+            if (settings == null || settings.Cinemas.Count == 0 || loading)
+            {
+                return;
+            }
+            activeCinemaIndex += delta;
+            if (activeCinemaIndex < 0)
+            {
+                activeCinemaIndex = settings.Cinemas.Count - 1;
+            }
+            if (activeCinemaIndex >= settings.Cinemas.Count)
+            {
+                activeCinemaIndex = 0;
+            }
+            BeginLoad();
+        }
+
+        private void ShowSetup()
+        {
+            using (ShowTimesSetupForm form = new ShowTimesSetupForm(settings))
+            {
+                if (form.ShowDialog() == DialogResult.OK)
+                {
+                    settings = ShowTimesSettings.Load();
+                    activeCinemaIndex = 0;
+                    BeginLoad();
+                }
+            }
+        }
+
+        public override void OnAction(MediaPortal.GUI.Library.Action action)
+        {
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_PREVIOUS_MENU)
+            {
+                GUIWindowManager.ShowPreviousWindow();
+                return;
+            }
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_RECORD)
+            {
+                BeginLoad();
+                return;
+            }
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_CONTEXT_MENU ||
+                action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_SHOW_ACTIONMENU)
+            {
+                ShowSetup();
+                return;
+            }
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_LEFT)
+            {
+                ChangeCinema(-1);
+                return;
+            }
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_RIGHT)
+            {
+                ChangeCinema(1);
+                return;
+            }
+            base.OnAction(action);
+        }
+
+        protected override void OnClicked(int controlId, GUIControl control, MediaPortal.GUI.Library.Action.ActionType actionType)
+        {
+            if (controlId == 2)
+            {
+                BeginLoad();
+                return;
+            }
+            if (controlId == 3)
+            {
+                ChangeCinema(-1);
+                return;
+            }
+            if (controlId == 4)
+            {
+                ChangeCinema(1);
+                return;
+            }
+            base.OnClicked(controlId, control, actionType);
+        }
+
+        public string PluginName()
+        {
+            return "ShowTimes";
+        }
+
+        public string Description()
+        {
+            return "Cinema showtimes via SerpApi";
+        }
+
+        public string Author()
+        {
+            return "gheitmann";
+        }
+
+        public void ShowPlugin()
+        {
+            ShowSetup();
+        }
+
+        public bool CanEnable()
+        {
+            return true;
+        }
+
+        public int GetWindowId()
+        {
+            return WindowId;
+        }
+
+        public bool DefaultEnabled()
+        {
+            return true;
+        }
+
+        public bool HasSetup()
+        {
+            return true;
+        }
+
+        public bool GetHome(out string strButtonText, out string strButtonImage, out string strButtonImageFocus, out string strPictureImage)
+        {
+            strButtonText = "ShowTimes";
+            strButtonImage = string.Empty;
+            strButtonImageFocus = string.Empty;
+            strPictureImage = string.Empty;
+            return true;
+        }
+    }
+}
