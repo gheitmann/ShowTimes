@@ -99,6 +99,7 @@ namespace ShowTimes
             Set("st_plot", string.Empty);
             Set("st_rating", string.Empty);
             Set("st_extra", string.Empty);
+            Set("showtimes_nextupdate", "--");
 
             uiTimer = new System.Windows.Forms.Timer();
             uiTimer.Interval = 500;
@@ -283,6 +284,7 @@ namespace ShowTimes
                 buildingSchedule = false;
                 SetStatus("Error: " + schedule.Error);
                 Set("st_showtime_count", "0");
+                Set("showtimes_nextupdate", "--");
                 return;
             }
 

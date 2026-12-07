@@ -121,7 +121,9 @@ namespace ShowTimes
 
             Label hint = new Label();
             hint.Text = "Query examples:\nCinemaxX Berlin Potsdamer Platz showtimes\nOdeon Leicester Square showtimes\n\n"
-                + "Broad queries such as \"movies\" or \"Kino Berlin\" return no showtimes.";
+                + "Broad queries such as \"movies\" or \"Kino Berlin\" return no showtimes.\n"
+                + "Location should be a SerpApi-supported place (e.g. Berlin, Germany).\n"
+                + "Unsupported locations are retried without the location parameter.";
             hint.SetBounds(18, 300, 570, 100);
             editorGroup.Controls.Add(hint);
 

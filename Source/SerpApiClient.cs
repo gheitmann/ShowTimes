@@ -29,13 +29,8 @@ namespace ShowTimes
                 return schedule;
             }
 
-            string url = Endpoint
-                + "?engine=google"
-                + "&q=" + Uri.EscapeDataString(cinema.EffectiveQuery)
-                + "&location=" + Uri.EscapeDataString(cinema.Location ?? string.Empty)
-                + "&gl=" + Uri.EscapeDataString(string.IsNullOrEmpty(cinema.Gl) ? "us" : cinema.Gl)
-                + "&hl=" + Uri.EscapeDataString(string.IsNullOrEmpty(cinema.Hl) ? "en" : cinema.Hl)
-                + "&api_key=" + Uri.EscapeDataString(apiKey);
+            string url = BuildUrl(cinema, apiKey, true);
+            bool locationFallback = false;
 
             for (int attempt = 0; attempt < 3; attempt++)
             {
@@ -62,6 +57,19 @@ namespace ShowTimes
                     {
                         status = (int)response.StatusCode;
                     }
+                    if (status == 400 && !locationFallback && !string.IsNullOrEmpty(cinema.Location))
+                    {
+                        string body = ReadErrorBody(ex);
+                        if (body.IndexOf("location", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            body.IndexOf("unsupported", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            locationFallback = true;
+                            url = BuildUrl(cinema, apiKey, false);
+                            attempt--;
+                            Thread.Sleep(500);
+                            continue;
+                        }
+                    }
                     if (attempt < 2 && (status == 429 || status >= 500 || status == 0))
                     {
                         Thread.Sleep(2000 * (attempt + 1));
@@ -81,6 +89,41 @@ namespace ShowTimes
 
             schedule.Error = "SerpApi request failed after retries.";
             return schedule;
+        }
+
+        private static string BuildUrl(CinemaConfig cinema, string apiKey, bool includeLocation)
+        {
+            string url = Endpoint
+                + "?engine=google"
+                + "&q=" + Uri.EscapeDataString(cinema.EffectiveQuery);
+            if (includeLocation && !string.IsNullOrEmpty(cinema.Location))
+            {
+                url += "&location=" + Uri.EscapeDataString(cinema.Location);
+            }
+            return url
+                + "&gl=" + Uri.EscapeDataString(string.IsNullOrEmpty(cinema.Gl) ? "us" : cinema.Gl)
+                + "&hl=" + Uri.EscapeDataString(string.IsNullOrEmpty(cinema.Hl) ? "en" : cinema.Hl)
+                + "&api_key=" + Uri.EscapeDataString(apiKey);
+        }
+
+        private static string ReadErrorBody(WebException ex)
+        {
+            try
+            {
+                if (ex.Response == null)
+                {
+                    return string.Empty;
+                }
+                using (Stream stream = ex.Response.GetResponseStream())
+                using (StreamReader reader = new StreamReader(stream, Encoding.UTF8))
+                {
+                    return reader.ReadToEnd();
+                }
+            }
+            catch
+            {
+                return string.Empty;
+            }
         }
 
         private static string DownloadString(string url)

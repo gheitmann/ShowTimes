@@ -1,6 +1,8 @@
 param(
     [Parameter(Mandatory = $true)]
-    [string]$KeyFile
+    [string]$KeyFile,
+    [string]$CinemaName,
+    [string]$Location
 )
 
 $ErrorActionPreference = "Stop"
@@ -18,5 +20,13 @@ $exe = Join-Path $outDir "TestLiveClient.exe"
     (Join-Path $root "Tests\TestLiveClient.cs")
 if ($LASTEXITCODE -ne 0) { throw "Test compilation failed." }
 Copy-Item $newtonsoft (Join-Path $outDir "Newtonsoft.Json.dll") -Force
-& $exe (Resolve-Path $KeyFile).Path
+if ($CinemaName) {
+    if ($Location) {
+        & $exe (Resolve-Path $KeyFile).Path $CinemaName $Location
+    } else {
+        & $exe (Resolve-Path $KeyFile).Path $CinemaName
+    }
+} else {
+    & $exe (Resolve-Path $KeyFile).Path
+}
 exit $LASTEXITCODE

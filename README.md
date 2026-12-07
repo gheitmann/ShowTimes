@@ -6,7 +6,7 @@ result type and does not use the old Micropolis/Nephilim binaries or the
 retired MTSA executable.
 
 Prototype prerelease:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.10-prototype>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.11-prototype>
 
 ## What it proves
 
@@ -90,7 +90,8 @@ theater, showtimes, plot and rating; some old facade layouts still overlap.
 Schedules are cached in memory and under the user temp folder, so a restart
 does not spend another SerpApi search while the cache is fresh. If a refresh
 fails, an older cached schedule is shown with a warning instead of an empty
-screen; HTTP requests time out after 20 seconds.
+screen; HTTP requests time out after 20 seconds. If SerpApi rejects a local
+location name, the query is retried without the location parameter.
 Both API keys are protected with Windows DPAPI; the values are per Windows user,
 so re-enter them after moving the config to another user or machine.
 

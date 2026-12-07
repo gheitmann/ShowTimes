@@ -13,11 +13,13 @@ internal static class TestLiveClient
         }
 
         string key = File.ReadAllText(args[0]).Trim();
+        string name = args.Length > 1 ? args[1] : "CinemaxX Berlin Potsdamer Platz";
+        string location = args.Length > 2 ? args[2] : "Berlin, Germany";
         CinemaConfig cinema = new CinemaConfig();
-        cinema.Label = "Berlin";
-        cinema.Name = "CinemaxX Berlin Potsdamer Platz";
-        cinema.Query = "CinemaxX Berlin Potsdamer Platz showtimes";
-        cinema.Location = "Berlin, Germany";
+        cinema.Label = name;
+        cinema.Name = name;
+        cinema.Query = name + " showtimes";
+        cinema.Location = location;
         cinema.Gl = "de";
         cinema.Hl = "de";
 

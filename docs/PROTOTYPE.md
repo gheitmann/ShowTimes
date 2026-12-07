@@ -25,6 +25,11 @@ repository and does not add anything to the Backdrop skin repository.
   cache lives under the user temp folder and avoids a new SerpApi search after
   a client restart.
 - Retry/backoff for `Checking browser...`, HTTP 429 and 5xx responses.
+- If SerpApi rejects the `location` with HTTP 400 (`Unsupported ... location`),
+  the request is retried once without the location parameter. This fixes local
+  country names such as `Deutschland`.
+- On an error the next-update property is set to `--` instead of leaving the
+  literal `#showtimes_nextupdate` in the skin.
 - HTTP requests use a 20-second timeout so a dead connection cannot hang the
   worker thread.
 - If a refresh fails and an older disk cache exists, the plugin shows the
@@ -100,6 +105,10 @@ repository and does not add anything to the Backdrop skin repository.
   logged `HTTP 401 Unauthorized`, then `using stale cache after error` and
   still showed 76 entries with the cached-data status.
 - HTTP timeout rewrite: live SerpApi and TMDB tests still pass.
+- KINOPOLIS Main-Taunus with `location=Deutschland`: SerpApi returned HTTP 400
+  (`Unsupported 'Deutschland' location`), the client retried without location
+  and loaded 3 days / 39 movies. In the x64 client the same cinema loaded 39
+  entries with no error and a real next-update time.
 - `Tests/run-schedule-cache-test.ps1`: PASS; fresh load, day/movie/time,
   expiry, error schedules not cached and missing cache.
 - Layout check: the separate right-aligned `Heute` column overlapped long
@@ -143,6 +152,8 @@ repository and does not add anything to the Backdrop skin repository.
   the final client run.
 - The Configuration crash was fixed and covered by a construction test; the
   full Configuration dialog was not re-run interactively in this environment.
+- The location fallback covers HTTP 400 location errors; other SerpApi 400
+  reasons still show the original error.
 - The TMDB test used a locally available key; no key is committed.
 - DPAPI is per Windows user; copying `MediaPortal.xml` to another user or
   machine invalidates the stored keys and requires re-entering them.
