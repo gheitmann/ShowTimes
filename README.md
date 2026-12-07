@@ -77,7 +77,7 @@ The prototype was opened in the x64 client and fetched the Berlin schedule
 live (76 entries). An MPE1 is built and verified structurally and installed
 into an isolated target.
 
-Current limitations: the setup form and cinema switching still need an
+Current limitations: cinema switching and manual refresh still need an
 interactive test, TMDB metadata is not included yet, MPE1 uninstall is not
 tested, and the old ShowTimes facade skins are not fully compatible with the
 new listcontrol layout.
@@ -86,7 +86,6 @@ new listcontrol layout.
 
 - open the setup form and switch cinemas/refresh in the x64 client;
 - add TMDB poster/fanart/trailer support;
-- add retry/backoff for `Checking browser...` and rate limits;
 - test MPE1 uninstall;
 - protect the SerpApi key with DPAPI.
 

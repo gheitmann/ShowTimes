@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Text;
+using System.Threading;
 using Newtonsoft.Json.Linq;
 
 namespace ShowTimes
@@ -36,15 +37,57 @@ namespace ShowTimes
                 + "&hl=" + Uri.EscapeDataString(string.IsNullOrEmpty(cinema.Hl) ? "en" : cinema.Hl)
                 + "&api_key=" + Uri.EscapeDataString(apiKey);
 
-            string json;
-            using (WebClient client = new WebClient())
+            for (int attempt = 0; attempt < 3; attempt++)
             {
-                client.Encoding = Encoding.UTF8;
-                client.Headers.Add("User-Agent", "ShowTimes-MP1/0.1");
-                json = client.DownloadString(url);
+                try
+                {
+                    string json;
+                    using (WebClient client = new WebClient())
+                    {
+                        client.Encoding = Encoding.UTF8;
+                        client.Headers.Add("User-Agent", "ShowTimes-MP1/0.1");
+                        json = client.DownloadString(url);
+                    }
+
+                    CinemaSchedule result = Parse(json, cinema);
+                    bool retryable = !string.IsNullOrEmpty(result.Error) &&
+                        (result.Error.IndexOf("Checking browser", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         result.Error.IndexOf("429", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         result.Error.IndexOf("rate limit", StringComparison.OrdinalIgnoreCase) >= 0);
+                    if (retryable && attempt < 2)
+                    {
+                        Thread.Sleep(2000 * (attempt + 1));
+                        continue;
+                    }
+                    return result;
+                }
+                catch (WebException ex)
+                {
+                    int status = 0;
+                    HttpWebResponse response = ex.Response as HttpWebResponse;
+                    if (response != null)
+                    {
+                        status = (int)response.StatusCode;
+                    }
+                    if (attempt < 2 && (status == 429 || status >= 500 || status == 0))
+                    {
+                        Thread.Sleep(2000 * (attempt + 1));
+                        continue;
+                    }
+                    schedule.Error = status > 0
+                        ? "HTTP " + status + " " + response.StatusDescription
+                        : ex.Message;
+                    return schedule;
+                }
+                catch (Exception ex)
+                {
+                    schedule.Error = ex.Message;
+                    return schedule;
+                }
             }
 
-            return Parse(json, cinema);
+            schedule.Error = "SerpApi request failed after retries.";
+            return schedule;
         }
 
         public CinemaSchedule Parse(string json, CinemaConfig cinema)

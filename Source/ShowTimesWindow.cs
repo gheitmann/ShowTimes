@@ -269,11 +269,6 @@ namespace ShowTimes
                     text.Append(": ");
                     text.AppendLine(string.Join(", ", showing.Times.ToArray()));
                 }
-                if (!string.IsNullOrEmpty(movie.Link))
-                {
-                    text.AppendLine();
-                    text.AppendLine(movie.Link);
-                }
                 detailsText.Label = text.ToString();
             }
 

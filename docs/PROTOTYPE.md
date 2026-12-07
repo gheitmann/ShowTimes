@@ -15,6 +15,7 @@ repository and does not add anything to the Backdrop skin repository.
   thread.
 - In-memory cache per cinema, valid for the configured refresh interval, plus
   a refresh timer; manual refresh forces a new search.
+- Retry/backoff for `Checking browser...`, HTTP 429 and 5xx responses.
 - `listcontrol` schedule with day, movie and showtime columns.
 - Detail pane with showtime types and times.
 - Old property names are populated: `#st_movie_title`, `#st_moviedate`,
@@ -36,6 +37,8 @@ repository and does not add anything to the Backdrop skin repository.
 - Interactive x64 client test: window 7111992 opened, loaded the Berlin
   schedule and logged `ShowTimes: 76 entries, error=`. The list/detail layout
   was corrected so long showtime text no longer runs into the detail pane.
+- Setup dialog opened from the running client (F9/MENU); the Berlin cinema,
+  API key field, refresh interval and Save/Cancel buttons render correctly.
 - MPE1 `ShowTimes-0.1.0.mpe1`: structurally verified (5 files, 5 unique,
   AnyCPU, MediaPortal 1.39 dependency) and installed into an isolated target
   with `installable=5`, `dependency=True`, `installed`; the generic fallback
@@ -43,8 +46,7 @@ repository and does not add anything to the Backdrop skin repository.
 
 ## Not yet verified
 
-- The setup form was constructed in a test but not opened interactively.
-- Switching cinemas/refresh from the running client.
+- Switching cinemas and manual refresh from the running client.
 - TMDB posters/fanart/trailers.
 - MPE1 uninstall.
 - Skin compatibility with the old ShowTimes facade skins.
