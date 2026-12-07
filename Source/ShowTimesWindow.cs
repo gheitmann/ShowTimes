@@ -34,6 +34,8 @@ namespace ShowTimes
         private volatile bool scheduleReady;
         private CinemaSchedule pendingSchedule;
         private System.Windows.Forms.Timer uiTimer;
+        private System.Windows.Forms.Timer refreshTimer;
+        private readonly Dictionary<string, CinemaSchedule> cache = new Dictionary<string, CinemaSchedule>();
 
         public ShowTimesWindow()
         {
@@ -68,6 +70,11 @@ namespace ShowTimes
             uiTimer.Tick += delegate { ApplyPending(); };
             uiTimer.Start();
 
+            refreshTimer = new System.Windows.Forms.Timer();
+            refreshTimer.Interval = Math.Max(15, settings.RefreshMinutes) * 60000;
+            refreshTimer.Tick += delegate { BeginLoad(true); };
+            refreshTimer.Start();
+
             if (settings.Cinemas.Count == 0)
             {
                 SetStatus("No cinemas configured. Press MENU or use the plugin setup.");
@@ -89,16 +96,37 @@ namespace ShowTimes
                 uiTimer.Dispose();
                 uiTimer = null;
             }
+            if (refreshTimer != null)
+            {
+                refreshTimer.Stop();
+                refreshTimer.Dispose();
+                refreshTimer = null;
+            }
             base.OnPageDestroy(newWindowId);
         }
 
         private void BeginLoad()
+        {
+            BeginLoad(false);
+        }
+
+        private void BeginLoad(bool force)
         {
             if (loading || settings == null || settings.Cinemas.Count == 0)
             {
                 return;
             }
             CinemaConfig cinema = settings.Cinemas[activeCinemaIndex];
+            CinemaSchedule cached;
+            if (!force && cache.TryGetValue(cinema.Name ?? string.Empty, out cached))
+            {
+                TimeSpan age = DateTime.Now - cached.FetchedAt;
+                if (age.TotalMinutes < Math.Max(15, settings.RefreshMinutes) && string.IsNullOrEmpty(cached.Error))
+                {
+                    ApplySchedule(cached);
+                    return;
+                }
+            }
             string apiKey = settings.ApiKey;
             loading = true;
             scheduleReady = false;
@@ -142,6 +170,10 @@ namespace ShowTimes
         private void ApplySchedule(CinemaSchedule schedule)
         {
             lastSchedule = schedule;
+            if (schedule.Cinema != null && !string.IsNullOrEmpty(schedule.Cinema.Name) && string.IsNullOrEmpty(schedule.Error))
+            {
+                cache[schedule.Cinema.Name] = schedule;
+            }
             if (scheduleList != null)
             {
                 scheduleList.Clear();
@@ -291,7 +323,8 @@ namespace ShowTimes
                 {
                     settings = ShowTimesSettings.Load();
                     activeCinemaIndex = 0;
-                    BeginLoad();
+                    cache.Clear();
+                    BeginLoad(true);
                 }
             }
         }
@@ -305,7 +338,7 @@ namespace ShowTimes
             }
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_RECORD)
             {
-                BeginLoad();
+                BeginLoad(true);
                 return;
             }
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_CONTEXT_MENU ||
@@ -331,7 +364,7 @@ namespace ShowTimes
         {
             if (controlId == 2)
             {
-                BeginLoad();
+                BeginLoad(true);
                 return;
             }
             if (controlId == 3)

@@ -1,0 +1,38 @@
+{
+  "name": "ShowTimes",
+  "id": "7f3e2a1c-9b4d-4e6a-8c2f-5d1a3b7e9c40",
+  "version": [0, 1, 0, 0],
+  "author": "gheitmann",
+  "homepage": "https://github.com/gheitmann/ShowTimes",
+  "forum_page": "https://forum.team-mediaportal.com/",
+  "description": "MediaPortal 1 ShowTimes prototype using the SerpApi Google Showtimes result type.",
+  "release_date": "2026-12-07T00:00:00",
+  "files": [
+    {
+      "local": "dist/ShowTimes.dll",
+      "dest": "%Plugins%\\Windows\\ShowTimes.dll"
+    },
+    {
+      "local": "Skins/DefaultWideHD/ShowTimesGUI.xml",
+      "dest": "%Skin%\\DefaultWideHD\\ShowTimesGUI.xml"
+    },
+    {
+      "local": "Skins/Backdrop/ShowTimesGUI.xml",
+      "dest": "%Skin%\\Backdrop\\ShowTimesGUI.xml"
+    },
+    {
+      "local": "Skins/Generic/ShowTimesGUI.xml",
+      "dest": "%Skin%\\[DEFAULT]\\ShowTimesGUI.xml",
+      "type": "GenericSkinFile",
+      "param": "DefaultWideHD,Backdrop",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Generic/Media/ShowTimes_background.png",
+      "dest": "%Skin%\\[DEFAULT]\\Media\\ShowTimes_background.png",
+      "type": "GenericSkinFile",
+      "param": "DefaultWideHD,Backdrop",
+      "update": "NeverOverwrite"
+    }
+  ]
+}

@@ -47,3 +47,9 @@ $zip = Join-Path $Output "ShowTimes-0.1.0-Prototype.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal
 Write-Host "Packaged $zip"
+
+$mpe1 = Join-Path $Output "ShowTimes-0.1.0.mpe1"
+python (Join-Path $root "tools\build_mpe1.py") --config (Join-Path $root "packaging\mpe1.json") --output $mpe1
+if ($LASTEXITCODE -ne 0) { throw "MPE1 build failed." }
+python (Join-Path $root "tools\verify_mpe1.py") $mpe1
+if ($LASTEXITCODE -ne 0) { throw "MPE1 verification failed." }

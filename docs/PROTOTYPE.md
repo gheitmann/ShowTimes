@@ -13,6 +13,8 @@ repository and does not add anything to the Backdrop skin repository.
 - `SerpApiClient` using the verified Google Showtimes result type.
 - Threaded fetch with a timer-based UI update; no network call on the render
   thread.
+- In-memory cache per cinema, valid for the configured refresh interval, plus
+  a refresh timer; manual refresh forces a new search.
 - `listcontrol` schedule with day, movie and showtime columns.
 - Detail pane with showtime types and times.
 - Old property names are populated: `#st_movie_title`, `#st_moviedate`,
@@ -34,13 +36,17 @@ repository and does not add anything to the Backdrop skin repository.
 - Interactive x64 client test: window 7111992 opened, loaded the Berlin
   schedule and logged `ShowTimes: 76 entries, error=`. The list/detail layout
   was corrected so long showtime text no longer runs into the detail pane.
+- MPE1 `ShowTimes-0.1.0.mpe1`: structurally verified (5 files, 5 unique,
+  AnyCPU, MediaPortal 1.39 dependency) and installed into an isolated target
+  with `installable=5`, `dependency=True`, `installed`; the generic fallback
+  was copied to the other skins.
 
 ## Not yet verified
 
 - The setup form was constructed in a test but not opened interactively.
 - Switching cinemas/refresh from the running client.
 - TMDB posters/fanart/trailers.
-- MPE1 packaging and install/uninstall.
+- MPE1 uninstall.
 - Skin compatibility with the old ShowTimes facade skins.
 - The SerpApi key is stored as plain text in `MediaPortal.xml` in this
   prototype. A release build should protect it with DPAPI or a credential

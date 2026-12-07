@@ -73,18 +73,22 @@ It builds `dist\ShowTimes.dll` with window ID `7111992`, a setup dialog for the
 SerpApi key and cinema list, a schedule list, a detail pane and the old `#st_*`
 properties. See `docs/PROTOTYPE.md` and `SKINNING.md`.
 
-Current limitations: the setup form and live fetch inside the MP client still
-need a visual/interactive test, TMDB metadata and MPE1 packaging are not part
-of this prototype, and the old ShowTimes facade skins are not fully compatible
-with the new listcontrol layout.
+The prototype was opened in the x64 client and fetched the Berlin schedule
+live (76 entries). An MPE1 is built and verified structurally and installed
+into an isolated target.
+
+Current limitations: the setup form and cinema switching still need an
+interactive test, TMDB metadata is not included yet, MPE1 uninstall is not
+tested, and the old ShowTimes facade skins are not fully compatible with the
+new listcontrol layout.
 
 ## Next step
 
-- open the window and the setup form in the x64 client;
-- run a live fetch with a configured key;
+- open the setup form and switch cinemas/refresh in the x64 client;
 - add TMDB poster/fanart/trailer support;
-- add caching and retry/backoff for `Checking browser...` and rate limits;
-- build and validate an MPE1.
+- add retry/backoff for `Checking browser...` and rate limits;
+- test MPE1 uninstall;
+- protect the SerpApi key with DPAPI.
 
 ## Licence
 
