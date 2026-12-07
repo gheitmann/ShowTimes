@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using MediaPortal.GUI.Library;
 using MediaPortal.Profile;
 using Newtonsoft.Json;
 
@@ -30,12 +31,23 @@ namespace ShowTimes
         public static ShowTimesSettings Load()
         {
             ShowTimesSettings settings = new ShowTimesSettings();
+            bool migrate = false;
             try
             {
                 using (Settings reader = new MPSettings())
                 {
-                    settings.ApiKey = reader.GetValueAsString(Section, ApiKeyName, string.Empty);
-                    settings.TmdbApiKey = reader.GetValueAsString(Section, TmdbKeyName, string.Empty);
+                    string rawApiKey = reader.GetValueAsString(Section, ApiKeyName, string.Empty);
+                    string rawTmdbKey = reader.GetValueAsString(Section, TmdbKeyName, string.Empty);
+                    settings.ApiKey = KeyProtector.Unprotect(rawApiKey);
+                    settings.TmdbApiKey = KeyProtector.Unprotect(rawTmdbKey);
+                    if (!string.IsNullOrEmpty(rawApiKey) && !KeyProtector.IsProtected(rawApiKey))
+                    {
+                        migrate = true;
+                    }
+                    if (!string.IsNullOrEmpty(rawTmdbKey) && !KeyProtector.IsProtected(rawTmdbKey))
+                    {
+                        migrate = true;
+                    }
                     settings.RefreshMinutes = reader.GetValueAsInt(Section, RefreshName, 720);
                     string json = reader.GetValueAsString(Section, CinemasName, string.Empty);
                     if (!string.IsNullOrEmpty(json))
@@ -52,6 +64,11 @@ namespace ShowTimes
             {
             }
             settings.Normalize();
+            if (migrate)
+            {
+                Log.Info("ShowTimes: migrating plain-text API keys to DPAPI");
+                settings.Save();
+            }
             return settings;
         }
 
@@ -60,8 +77,8 @@ namespace ShowTimes
             Normalize();
             using (Settings writer = new MPSettings())
             {
-                writer.SetValue(Section, ApiKeyName, ApiKey ?? string.Empty);
-                writer.SetValue(Section, TmdbKeyName, TmdbApiKey ?? string.Empty);
+                writer.SetValue(Section, ApiKeyName, KeyProtector.Protect(ApiKey));
+                writer.SetValue(Section, TmdbKeyName, KeyProtector.Protect(TmdbApiKey));
                 writer.SetValue(Section, RefreshName, RefreshMinutes.ToString(CultureInfo.InvariantCulture));
                 writer.SetValue(Section, CinemasName, JsonConvert.SerializeObject(Cinemas));
             }

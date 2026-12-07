@@ -6,7 +6,7 @@ result type and does not use the old Micropolis/Nephilim binaries or the
 retired MTSA executable.
 
 Prototype prerelease:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.2-prototype>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v0.1.3-prototype>
 
 ## What it proves
 
@@ -85,13 +85,13 @@ isolated target.
 
 Current limitations: old ShowTimes facade skins render basic data through a
 compatibility path, but their legacy tabs and Change View/Theaters/Box Office
-buttons are not remapped; both keys are stored as plain text in
-`MediaPortal.xml`, so a release build should protect them with DPAPI.
+buttons are not remapped. Both API keys are protected with Windows DPAPI; the
+values are per Windows user, so re-enter them after moving the config to
+another user or machine.
 
 ## Next step
 
 - map or hide the legacy facade tabs/buttons per old skin;
-- protect the SerpApi and TMDB keys with DPAPI;
 - add more UI tests on Titan/Apollo/PureVisionHD.
 
 ## Licence

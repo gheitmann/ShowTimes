@@ -67,17 +67,15 @@ namespace ShowTimes
 
         public override bool Init()
         {
-            bool loaded = Load(GUIGraphicsContext.Skin + @"\ShowTimesGUI.xml");
-            Log.Info("ShowTimes: skin controls list={0} facade={1} details={2} legacyDetails={3} legacyPoster={4}",
-                scheduleControl is GUIListControl, scheduleControl is GUIFacadeControl,
-                detailsText != null, legacyDetailsText != null, legacyPosterImage != null);
-            return loaded;
+            return Load(GUIGraphicsContext.Skin + @"\ShowTimesGUI.xml");
         }
 
         protected override void OnPageLoad()
         {
             base.OnPageLoad();
             settings = ShowTimesSettings.Load();
+            Log.Info("ShowTimes: controls list={0} facade={1} details={2} legacyDetails={3} legacyPoster={4}",
+                scheduleList != null, legacySchedule != null, detailsText != null, legacyDetailsText != null, legacyPosterImage != null);
             activeCinemaIndex = 0;
             entries = new List<MovieEntry>();
             currentIndex = -1;

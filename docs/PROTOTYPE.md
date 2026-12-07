@@ -13,6 +13,9 @@ repository and does not add anything to the Backdrop skin repository.
 - `SerpApiClient` using the verified Google Showtimes result type.
 - `TmdbClient` for localized title, year, rating, overview, poster, fanart and
   YouTube trailer. Images are cached under the user temp folder.
+- Both API keys are protected with Windows DPAPI (`CurrentUser`) and stored
+  with a `dpapi:` prefix. Existing plain-text values are migrated on load and
+  written back on the next normal settings save.
 - Threaded fetch with a timer-based UI update; no network call on the render
   thread.
 - In-memory cache per cinema, valid for the configured refresh interval, plus
@@ -67,6 +70,11 @@ repository and does not add anything to the Backdrop skin repository.
 - Legacy facade skin: the old `ShowTimesGUI.xml` and
   `common.facade.showtimes.xml` were loaded in the x64 client; the facade list,
   legacy detail textbox and legacy cover image rendered the live Berlin data.
+- DPAPI migration: plain-text keys in the runtime `MediaPortal.xml` were
+  replaced with `dpapi:` values after a normal client exit; the next start read
+  them back, loaded the Berlin schedule (76 entries) and did not migrate again.
+- `Tests/run-crypto-test.ps1`: PASS; encrypt/decrypt round-trip, prefix,
+  idempotence and plain-text passthrough.
 - MPE1 `ShowTimes-0.1.0.mpe1`: structurally verified (5 files, 5 unique,
   AnyCPU, MediaPortal 1.39 dependency) and installed into an isolated target
   with `installable=5`, `dependency=True`, `installed`; the generic fallback
@@ -80,7 +88,6 @@ repository and does not add anything to the Backdrop skin repository.
   Change View/Theaters/Box Office buttons are not mapped to new actions.
 - Legacy facade layout polish; the old facade positions can overlap on some
   skins.
-- Both API keys are stored as plain text in `MediaPortal.xml` in this
-  prototype. A release build should protect them with DPAPI or a credential
-  store.
 - The TMDB test used a locally available key; no key is committed.
+- DPAPI is per Windows user; copying `MediaPortal.xml` to another user or
+  machine invalidates the stored keys and requires re-entering them.

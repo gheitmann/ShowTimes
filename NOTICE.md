@@ -11,7 +11,8 @@ This repository contains a clean-room MediaPortal 1 ShowTimes prototype.
 - The Google result also links to third-party movie pages. The plugin does not
   redistribute those pages.
 - No API key is stored in this repository. The prototype stores both keys in
-  `MediaPortal.xml`; a release build should protect them with DPAPI.
+  `MediaPortal.xml`, protected with Windows DPAPI for the current user. Existing
+  plain-text values are migrated when the plugin loads.
 - The skin layouts are original layouts for this plugin. DefaultWideHD is the
   primary skin; Backdrop support is optional.
 

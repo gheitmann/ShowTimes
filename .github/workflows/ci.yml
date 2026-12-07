@@ -44,3 +44,8 @@ jobs:
         shell: pwsh
         run: |
           .\Tests\run-tmdb-test.ps1
+
+      - name: DPAPI key protection
+        shell: pwsh
+        run: |
+          .\Tests\run-crypto-test.ps1
