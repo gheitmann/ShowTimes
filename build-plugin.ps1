@@ -43,6 +43,8 @@ Copy-Item $dll (Join-Path $stage "Plugins\Windows\ShowTimes.dll")
 Copy-Item (Join-Path $root "Skins") $stage -Recurse -Force
 Copy-Item (Join-Path $root "README.md") $stage
 Copy-Item (Join-Path $root "SKINNING.md") $stage
+Copy-Item (Join-Path $root "NOTICE.md") $stage
+Copy-Item (Join-Path $root "LICENSE") $stage
 $zip = Join-Path $Output "ShowTimes-0.1.0-Prototype.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal
