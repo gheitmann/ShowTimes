@@ -163,9 +163,9 @@
       <description>next update</description>
       <type>label</type>
       <id>54</id>
-      <posX>980</posX>
+      <posX>1220</posX>
       <posY>920</posY>
-      <width>860</width>
+      <width>620</width>
       <height>30</height>
       <font>font12</font>
       <textcolor>80ffffff</textcolor>

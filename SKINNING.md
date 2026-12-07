@@ -67,6 +67,9 @@ URLs. `#st_trailer` is a YouTube watch URL.
   covered by the standard top bar.
 - The list uses label 1 for `Day - Movie`; label 2/3 are not required and can
   stay empty. This avoids a separate day column overlapping long titles.
+- DefaultWideHD/Backdrop use `font11` for the list so long titles fit; the
+  generic fallback keeps `font12`. The next-update label is placed under the
+  detail pane (x=1220, width=620) to avoid the cinema buttons.
 - Tested: DefaultWideHD (new layout), Titan (generic fallback), Apollo/Darkness
   (installed legacy theme through the facade path).
 - Schedule data is cached in memory and in `%TEMP%\ShowTimes\cache`; skins do

@@ -95,7 +95,9 @@ repository and does not add anything to the Backdrop skin repository.
   expiry, error schedules not cached and missing cache.
 - Layout check: the separate right-aligned `Heute` column overlapped long
   titles; the day is now part of the row text and the list is clean in the
-  Backdrop layout.
+  Backdrop layout. DefaultWideHD/Backdrop use `font11` for the list so long
+  titles still fit, and the next-update label sits under the detail pane
+  instead of next to the buttons.
 - Multi-skin test:
   - DefaultWideHD: new layout, header/status clear, list selection and details
     in sync, poster/fanart/plot/trailer rendered.

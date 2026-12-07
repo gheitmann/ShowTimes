@@ -72,7 +72,7 @@
       <posY>130</posY>
       <width>860</width>
       <height>760</height>
-      <font>font12</font>
+      <font>font11</font>
       <font2>font10</font2>
       <textXOff>8</textXOff>
       <textYOff>4</textYOff>
@@ -163,9 +163,9 @@
       <description>next update</description>
       <type>label</type>
       <id>54</id>
-      <posX>980</posX>
+      <posX>1220</posX>
       <posY>920</posY>
-      <width>860</width>
+      <width>620</width>
       <height>30</height>
       <font>font10</font>
       <textcolor>80ffffff</textcolor>
