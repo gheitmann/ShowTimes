@@ -15,12 +15,44 @@ namespace ShowTimes
         private readonly TextBox labelBox;
         private readonly TextBox nameBox;
         private readonly TextBox queryBox;
-        private readonly TextBox locationBox;
+        private readonly ComboBox locationBox;
         private readonly TextBox glBox;
         private readonly TextBox hlBox;
         private readonly NumericUpDown refreshBox;
         private int currentIndex = -1;
         private bool loading;
+
+        private static readonly string[] KnownLocations =
+        {
+            "Germany",
+            "Berlin, Germany",
+            "Hamburg, Germany",
+            "Munich, Germany",
+            "Cologne, Germany",
+            "Frankfurt, Germany",
+            "Austria",
+            "Vienna, Austria",
+            "Switzerland",
+            "Zurich, Switzerland",
+            "United Kingdom",
+            "London, United Kingdom",
+            "France",
+            "Paris, France",
+            "Spain",
+            "Madrid, Spain",
+            "Italy",
+            "Rome, Italy",
+            "Netherlands",
+            "Amsterdam, Netherlands",
+            "United States",
+            "New York, United States",
+            "Los Angeles, United States",
+            "Austin, United States",
+            "Canada",
+            "Toronto, Canada",
+            "Australia",
+            "Sydney, Australia"
+        };
 
         internal ShowTimesSetupForm(ShowTimesSettings settings)
         {
@@ -115,15 +147,15 @@ namespace ShowTimes
             labelBox = AddField(editorGroup, "Label", ref y);
             nameBox = AddField(editorGroup, "Cinema name", ref y);
             queryBox = AddField(editorGroup, "SerpApi query", ref y);
-            locationBox = AddField(editorGroup, "Location", ref y);
+            locationBox = AddLocationField(editorGroup, ref y);
             glBox = AddField(editorGroup, "Country (gl)", ref y);
             hlBox = AddField(editorGroup, "Language (hl)", ref y);
 
             Label hint = new Label();
             hint.Text = "Query examples:\nCinemaxX Berlin Potsdamer Platz showtimes\nOdeon Leicester Square showtimes\n\n"
                 + "Broad queries such as \"movies\" or \"Kino Berlin\" return no showtimes.\n"
-                + "Location should be a SerpApi-supported place (e.g. Berlin, Germany).\n"
-                + "Unsupported locations are retried without the location parameter.";
+                + "Location: choose a supported English place or type your own.\n"
+                + "Local country names such as \"Deutschland\" are not supported.";
             hint.SetBounds(18, 300, 570, 100);
             editorGroup.Controls.Add(hint);
 
@@ -158,6 +190,63 @@ namespace ShowTimes
 
             TextBox box = new TextBox();
             box.SetBounds(152, y, 430, 24);
+            parent.Controls.Add(box);
+            y += 36;
+            return box;
+        }
+
+        private static string NormalizeLocation(string location)
+        {
+            string value = (location ?? string.Empty).Trim();
+            switch (value.ToLowerInvariant())
+            {
+                case "deutschland":
+                    return "Germany";
+                case "österreich":
+                case "oesterreich":
+                    return "Austria";
+                case "schweiz":
+                    return "Switzerland";
+                case "frankreich":
+                    return "France";
+                case "spanien":
+                    return "Spain";
+                case "italien":
+                    return "Italy";
+                case "niederlande":
+                    return "Netherlands";
+                case "vereinigtes königreich":
+                case "grossbritannien":
+                case "großbritannien":
+                    return "United Kingdom";
+                case "usa":
+                case "vereinigte staaten":
+                    return "United States";
+                case "kanada":
+                    return "Canada";
+                case "australien":
+                    return "Australia";
+                default:
+                    return value;
+            }
+        }
+
+        private ComboBox AddLocationField(Control parent, ref int y)
+        {
+            Label caption = new Label();
+            caption.Text = "Location (English):";
+            caption.SetBounds(18, y + 3, 130, 22);
+            parent.Controls.Add(caption);
+
+            ComboBox box = new ComboBox();
+            box.SetBounds(152, y, 430, 24);
+            box.DropDownStyle = ComboBoxStyle.DropDown;
+            box.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            box.AutoCompleteSource = AutoCompleteSource.ListItems;
+            foreach (string location in KnownLocations)
+            {
+                box.Items.Add(location);
+            }
             parent.Controls.Add(box);
             y += 36;
             return box;
@@ -205,8 +294,8 @@ namespace ShowTimes
             cinema.Label = "New cinema";
             cinema.Name = "Cinema name";
             cinema.Query = "Cinema name showtimes";
-            cinema.Location = "City, Country";
-            cinema.Gl = "us";
+            cinema.Location = "Germany";
+            cinema.Gl = "de";
             cinema.Hl = "en";
             cinemas.Add(cinema);
             RefreshList();
@@ -239,7 +328,7 @@ namespace ShowTimes
             cinema.Label = labelBox.Text.Trim();
             cinema.Name = nameBox.Text.Trim();
             cinema.Query = queryBox.Text.Trim();
-            cinema.Location = locationBox.Text.Trim();
+            cinema.Location = NormalizeLocation(locationBox.Text);
             cinema.Gl = glBox.Text.Trim();
             cinema.Hl = hlBox.Text.Trim();
             RefreshList();

@@ -11,6 +11,9 @@ repository and does not add anything to the Backdrop skin repository.
 - `ISetupForm` setup dialog for the SerpApi key, optional TMDB key, cinema
   list and refresh interval. The dialog also works when Configuration opens it
   without a loaded window (null settings are handled).
+- Location is an editable combo box with common SerpApi-supported English
+  places. Local country names such as `Deutschland` are normalized to
+  `Germany` on save.
 - `SerpApiClient` using the verified Google Showtimes result type.
 - `TmdbClient` for localized title, year, rating, overview, runtime, genres,
   director, cast, poster, fanart and YouTube trailer. Images are cached under
@@ -109,6 +112,9 @@ repository and does not add anything to the Backdrop skin repository.
   (`Unsupported 'Deutschland' location`), the client retried without location
   and loaded 3 days / 39 movies. In the x64 client the same cinema loaded 39
   entries with no error and a real next-update time.
+- Setup form rendered with the new location combo box; `Deutschland` is shown
+  as the current value and the list offers `Germany`, `Berlin, Germany` and
+  other English places.
 - `Tests/run-schedule-cache-test.ps1`: PASS; fresh load, day/movie/time,
   expiry, error schedules not cached and missing cache.
 - Layout check: the separate right-aligned `Heute` column overlapped long
