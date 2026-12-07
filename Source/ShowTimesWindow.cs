@@ -423,6 +423,7 @@ namespace ShowTimes
             GUIImage image = ActivePoster;
             if (image != null)
             {
+                image.Visible = !string.IsNullOrEmpty(path);
                 image.SetFileName(string.IsNullOrEmpty(path) ? string.Empty : path);
             }
         }
@@ -538,6 +539,7 @@ namespace ShowTimes
             SetPoster(info.PosterFile);
             if (fanartImage != null)
             {
+                fanartImage.Visible = !string.IsNullOrEmpty(info.BackdropFile);
                 fanartImage.SetFileName(string.IsNullOrEmpty(info.BackdropFile) ? string.Empty : info.BackdropFile);
             }
         }
@@ -563,6 +565,7 @@ namespace ShowTimes
             SetPoster(string.Empty);
             if (fanartImage != null)
             {
+                fanartImage.Visible = false;
                 fanartImage.SetFileName(string.Empty);
             }
         }

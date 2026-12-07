@@ -135,6 +135,10 @@ repository and does not add anything to the Backdrop skin repository.
   `Nächstes Kino`, `Nächste Aktualisierung`; the context menu showed
   `Aktualisieren`, `Kino auswählen`, `Trailer abspielen`, `Einstellungen`.
 - Trailer playback was invoked from the context menu without an error log.
+- User skin XML from the forum: the poster control used `id 0` with a comment
+  `<!-- ID 55 -->`; the plugin cannot bind it that way. `id 55` is required.
+  The poster/fanart controls are now hidden when no TMDB file exists, so a
+  white placeholder is not left visible.
 - `Tests/run-schedule-cache-test.ps1`: PASS; fresh load, day/movie/time,
   expiry, error schedules not cached and missing cache.
 - `Tests/run-cache-maintenance-test.ps1`: PASS; old JSON/tmp removed, fresh

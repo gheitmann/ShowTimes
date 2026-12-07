@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed poster binding for custom skins: poster control must use id 55, not
+  id 0 with a comment.
+- Poster and fanart controls are hidden when no TMDB file is available.
+
 ## 1.0.0
 
 - First full release.

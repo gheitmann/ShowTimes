@@ -9,7 +9,7 @@ Window ID: **7111992**
 | 52 | textboxscrollup | Selected movie details and showtimes |
 | 53 | label | Status/error line |
 | 54 | label | Next update |
-| 55 | image | TMDB poster |
+| 55 | image | TMDB poster (must use id 55, not id 0) |
 | 56 | image | TMDB fanart background |
 | 57 | image | Dark content panel behind list/details |
 | 2 | button | Refresh |
@@ -48,7 +48,9 @@ ShowTimes layout). Both accept the same item list.
   `#ShowTimes.NextUpdateLabel` (localized UI labels)
 
 The poster and fanart properties contain local cached file paths, not remote
-URLs. `#st_trailer` is a YouTube watch URL.
+URLs. `#st_trailer` is a YouTube watch URL. The poster and fanart image
+controls are hidden when no TMDB file is available, so a placeholder texture
+is not left visible.
 
 ## Navigation
 

@@ -5,7 +5,7 @@ result type. It does not use the old Micropolis/Nephilim binaries or the
 retired MTSA executable.
 
 Release:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v1.0.0>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v1.0.1>
 
 ## What it proves
 
