@@ -78,15 +78,13 @@ live (76 entries). An MPE1 is built and verified structurally and installed
 into an isolated target.
 
 Current limitations: cinema switching and manual refresh still need an
-interactive test, TMDB metadata is not included yet, MPE1 uninstall is not
-tested, and the old ShowTimes facade skins are not fully compatible with the
-new listcontrol layout.
+interactive test, TMDB metadata is not included yet, and the old ShowTimes
+facade skins are not fully compatible with the new listcontrol layout.
 
 ## Next step
 
 - open the setup form and switch cinemas/refresh in the x64 client;
 - add TMDB poster/fanart/trailer support;
-- test MPE1 uninstall;
 - protect the SerpApi key with DPAPI.
 
 ## Licence

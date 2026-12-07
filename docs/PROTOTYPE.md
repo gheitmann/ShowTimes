@@ -43,12 +43,13 @@ repository and does not add anything to the Backdrop skin repository.
   AnyCPU, MediaPortal 1.39 dependency) and installed into an isolated target
   with `installable=5`, `dependency=True`, `installed`; the generic fallback
   was copied to the other skins.
+- MPE1 uninstall: the isolated target reports the DLL removed and
+  `skin\DefaultWideHD\ShowTimesGUI.xml` removed.
 
 ## Not yet verified
 
 - Switching cinemas and manual refresh from the running client.
 - TMDB posters/fanart/trailers.
-- MPE1 uninstall.
 - Skin compatibility with the old ShowTimes facade skins.
 - The SerpApi key is stored as plain text in `MediaPortal.xml` in this
   prototype. A release build should protect it with DPAPI or a credential
