@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+
+- Legacy facade fix: control 24 stays visible without a poster, so old skins
+  keep showing `#st_plot`, rating and the poster frame.
+- Documented the legacy `Control.IsVisible(24)` dependency.
+
 ## 1.5.0
 
 - API Cinéma live-tested: CinemaxX Potsdamer Platz, 3 days, 54 movies.

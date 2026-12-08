@@ -605,7 +605,11 @@ namespace ShowTimes
             GUIImage image = ActivePoster;
             if (image != null)
             {
-                image.Visible = !string.IsNullOrEmpty(path);
+                // Old facade skins gate the summary/rating controls on
+                // Control.IsVisible(24). Hiding the legacy poster would hide
+                // the whole detail block when TMDB has no image.
+                bool legacy = posterImage == null && legacyPosterImage != null;
+                image.Visible = legacy || !string.IsNullOrEmpty(path);
                 image.SetFileName(string.IsNullOrEmpty(path) ? string.Empty : path);
             }
         }

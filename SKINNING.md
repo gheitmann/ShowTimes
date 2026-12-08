@@ -104,6 +104,9 @@ the provider.
   old Summary/Details tabs work through their `Control.HasFocus` conditions.
 - On legacy skins, button 2 cycles the facade layout, button 3 opens the cinema
   selector and button 4 shows a box-office notice.
+- On legacy skins, control 24 stays visible even when no poster is available.
+  Old layouts gate `#st_plot`, rating and the poster frame on
+  `Control.IsVisible(24)`; hiding it would remove the whole detail block.
 
 ## Included layouts
 
