@@ -30,6 +30,11 @@ repository and does not add anything to the Backdrop skin repository.
 - `TmdbClient` for localized title, year, rating, overview, runtime, genres,
   director, cast, poster, fanart and YouTube trailer. Images are cached under
   the user temp folder.
+- `OmdbClient` fallback when TMDB is missing or fails (title, year, IMDb
+  rating, runtime, genres, director, cast, plot, poster; no trailer).
+- `FanartClient` fills missing poster/backdrop by IMDb or TMDB id and
+  supplements TMDB when one image is missing.
+- `#st_metadata_source` reports `TMDB`, `OMDb`, `OMDb+Fanart`, ...
 - Both API keys are protected with Windows DPAPI (`CurrentUser`) and stored
   with a `dpapi:` prefix. Existing plain-text values are migrated on load and
   written back on the next normal settings save.
@@ -171,6 +176,10 @@ repository and does not add anything to the Backdrop skin repository.
   Reaping trailer`, switched to window 4755 and showed YouTube trailer results.
 - Direct-URL classification, mode normalization and load-parameter building
   are covered by `Tests\run-trailer-test.ps1`.
+- OMDb/Fanart.tv fixtures: `Tests\run-metadata-test.ps1` 24 checks PASS
+  (fields, error response, direct image URLs, language preference, merge
+  rules). No live keys were available.
+- Setup form with OMDb/Fanart key fields and trailer selector rendered.
 - User skin XML from the forum: the poster control used `id 0` with a comment
   `<!-- ID 55 -->`; the plugin cannot bind it that way. `id 55` is required.
   The poster/fanart controls are now hidden when no TMDB file exists, so a
@@ -238,6 +247,8 @@ repository and does not add anything to the Backdrop skin repository.
   3440x1440 and MediaPortal clamps windowed mode to about 1080p, so 4K and
   high-DPI scaling are covered by the 1920x1080 design checks and the
   3440x1440 fullscreen run, not by a native 4K run.
+- OMDb and Fanart.tv are fixture-tested but not live-tested; no keys were
+  available. OMDb has no trailer or localized text.
 - The TMDB test used a locally available key; no key is committed.
 - DPAPI is per Windows user; copying `MediaPortal.xml` to another user or
   machine invalidates the stored keys and requires re-entering them.

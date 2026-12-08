@@ -58,3 +58,8 @@ jobs:
         shell: pwsh
         run: |
           .\Tests\run-trailer-test.ps1
+
+      - name: Metadata fallbacks
+        shell: pwsh
+        run: |
+          .\Tests\run-metadata-test.ps1

@@ -14,7 +14,7 @@ Each cinema can use a different provider. Every provider needs the user's own
 key; no shared key is included.
 
 Release:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v1.3.0>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v1.4.0>
 
 ## What it proves
 
@@ -33,6 +33,8 @@ Release:
 - A SerpApi key with the free plan (250 searches/month) or a paid plan
 - Optional: API Cinéma or Showtimes API key for those providers
 - Optional: a TMDB key for posters, credits, streaming info and trailers
+- Optional: OMDb key for text metadata when TMDB is unavailable
+- Optional: Fanart.tv key for poster/backdrop fallback images
 
 ## Build
 
@@ -90,6 +92,12 @@ provider/TMDB keys, cinema discovery and the cinema list, a schedule list, a
 detail pane and the old `#st_*` properties. See `docs/PROTOTYPE.md` and
 `SKINNING.md`.
 
+Metadata comes from TMDB when a TMDB key is set. If TMDB fails or has no key,
+an **OMDb** key enables title, year, rating, runtime, genres, director, cast,
+plot and poster metadata. A **Fanart.tv** key fills missing posters and
+backdrops (by IMDb or TMDB id) and supplements TMDB results. The active source
+is exposed as `#st_metadata_source`. All keys are optional.
+
 Trailer playback is configurable: **Browser** (default) opens the YouTube URL,
 **OnlineVideos** activates the installed OnlineVideos YouTube search for the
 movie and plays the chosen trailer there; direct video URLs play in the
@@ -115,13 +123,16 @@ fails, an older cached schedule is shown with a warning instead of an empty
 screen; HTTP requests time out after 20 seconds. If SerpApi rejects a local
 location name, the query is retried without the location parameter; the setup
 dialog offers a location drop-down and normalizes common local country names.
-All provider keys and the TMDB key are protected with Windows DPAPI; the values
-are per Windows user, so re-enter them after moving the config to another user
-or machine.
+All provider keys, TMDB, OMDb and Fanart.tv keys are protected with Windows
+DPAPI; the values are per Windows user, so re-enter them after moving the config
+to another user or machine.
+
+Signing and real-4K validation need inputs that are not part of this
+repository; see `docs\SIGNING.md` and `docs\4K-VALIDATION.md`.
 
 ## Next step
 
-- live-test API Cinéma and Showtimes API with user keys;
+- live-test API Cinéma, Showtimes API, OMDb and Fanart.tv with user keys;
 - polish the old facade layouts and test Show Box Office interactively;
 - test on a real 4K display; the current test display is 3440x1440 and
   MediaPortal clamps windowed mode to about 1080p.

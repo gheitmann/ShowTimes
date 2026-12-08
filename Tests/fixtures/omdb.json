@@ -1,0 +1,25 @@
+{
+  "Title": "Die Tribute von Panem - Sunrise on the Reaping",
+  "Year": "2026",
+  "Rated": "PG-13",
+  "Released": "20 Nov 2026",
+  "Runtime": "145 min",
+  "Genre": "Action, Adventure, Sci-Fi",
+  "Director": "Francis Lawrence",
+  "Writer": "Suzanne Collins, Michael Arndt",
+  "Actors": "Jennifer Lawrence, Josh Hutcherson, Liam Hemsworth",
+  "Plot": "Katniss Everdeen returns to Panem for the 50th Hunger Games.",
+  "Language": "English",
+  "Country": "United States",
+  "Awards": "N/A",
+  "Poster": "https://m.media-amazon.com/images/M/example-panem.jpg",
+  "Ratings": [
+    { "Source": "Internet Movie Database", "Value": "7.6/10" }
+  ],
+  "Metascore": "N/A",
+  "imdbRating": "7.6",
+  "imdbVotes": "12,345",
+  "imdbID": "tt1234567",
+  "Type": "movie",
+  "Response": "True"
+}

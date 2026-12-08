@@ -126,10 +126,13 @@ namespace ShowTimes
         public int Id { get; set; }
         public string Title { get; set; }
         public string OriginalTitle { get; set; }
+        public string ImdbId { get; set; }
         public string Overview { get; set; }
         public string ReleaseDate { get; set; }
         public string PosterPath { get; set; }
         public string BackdropPath { get; set; }
+        public string PosterDirectUrl { get; set; }
+        public string BackdropDirectUrl { get; set; }
         public string TrailerKey { get; set; }
         public double VoteAverage { get; set; }
         public int Runtime { get; set; }
@@ -144,6 +147,9 @@ namespace ShowTimes
         {
             Title = string.Empty;
             OriginalTitle = string.Empty;
+            ImdbId = string.Empty;
+            PosterDirectUrl = string.Empty;
+            BackdropDirectUrl = string.Empty;
             Overview = string.Empty;
             ReleaseDate = string.Empty;
             PosterPath = string.Empty;

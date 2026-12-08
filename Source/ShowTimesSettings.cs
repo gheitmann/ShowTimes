@@ -12,6 +12,8 @@ namespace ShowTimes
         private const string Section = "ShowTimes";
         private const string ApiKeyName = "apiKey";
         private const string TmdbKeyName = "tmdbApiKey";
+        private const string OmdbKeyName = "omdbApiKey";
+        private const string FanartKeyName = "fanartApiKey";
         private const string ProviderKeysName = "providerKeys";
         private const string CinemasName = "cinemas";
         private const string RefreshName = "refreshMinutes";
@@ -23,6 +25,8 @@ namespace ShowTimes
 
         public string ApiKey { get; set; }
         public string TmdbApiKey { get; set; }
+        public string OmdbApiKey { get; set; }
+        public string FanartApiKey { get; set; }
         public int RefreshMinutes { get; set; }
         public List<CinemaConfig> Cinemas { get; set; }
         public Dictionary<string, string> ProviderKeys { get; set; }
@@ -36,6 +40,8 @@ namespace ShowTimes
         {
             ApiKey = string.Empty;
             TmdbApiKey = string.Empty;
+            OmdbApiKey = string.Empty;
+            FanartApiKey = string.Empty;
             RefreshMinutes = 720;
             Cinemas = new List<CinemaConfig>();
             ProviderKeys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -53,13 +59,25 @@ namespace ShowTimes
                 {
                     string rawApiKey = reader.GetValueAsString(Section, ApiKeyName, string.Empty);
                     string rawTmdbKey = reader.GetValueAsString(Section, TmdbKeyName, string.Empty);
+                    string rawOmdbKey = reader.GetValueAsString(Section, OmdbKeyName, string.Empty);
+                    string rawFanartKey = reader.GetValueAsString(Section, FanartKeyName, string.Empty);
                     settings.ApiKey = KeyProtector.Unprotect(rawApiKey);
                     settings.TmdbApiKey = KeyProtector.Unprotect(rawTmdbKey);
+                    settings.OmdbApiKey = KeyProtector.Unprotect(rawOmdbKey);
+                    settings.FanartApiKey = KeyProtector.Unprotect(rawFanartKey);
                     if (!string.IsNullOrEmpty(rawApiKey) && !KeyProtector.IsProtected(rawApiKey))
                     {
                         migrate = true;
                     }
                     if (!string.IsNullOrEmpty(rawTmdbKey) && !KeyProtector.IsProtected(rawTmdbKey))
+                    {
+                        migrate = true;
+                    }
+                    if (!string.IsNullOrEmpty(rawOmdbKey) && !KeyProtector.IsProtected(rawOmdbKey))
+                    {
+                        migrate = true;
+                    }
+                    if (!string.IsNullOrEmpty(rawFanartKey) && !KeyProtector.IsProtected(rawFanartKey))
                     {
                         migrate = true;
                     }
@@ -136,6 +154,8 @@ namespace ShowTimes
             {
                 writer.SetValue(Section, ApiKeyName, KeyProtector.Protect(GetProviderKey(ShowtimeProviders.SerpApi)));
                 writer.SetValue(Section, TmdbKeyName, KeyProtector.Protect(TmdbApiKey));
+                writer.SetValue(Section, OmdbKeyName, KeyProtector.Protect(OmdbApiKey));
+                writer.SetValue(Section, FanartKeyName, KeyProtector.Protect(FanartApiKey));
                 Dictionary<string, string> protectedKeys =
                     new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 foreach (KeyValuePair<string, string> pair in ProviderKeys)

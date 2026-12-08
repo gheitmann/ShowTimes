@@ -12,6 +12,8 @@ namespace ShowTimes
         private readonly ListBox cinemaList;
         private readonly TextBox apiKeyBox;
         private readonly TextBox tmdbKeyBox;
+        private readonly TextBox omdbKeyBox;
+        private readonly TextBox fanartKeyBox;
         private readonly TextBox apiCinemaKeyBox;
         private readonly TextBox showtimesApiKeyBox;
         private readonly TextBox labelBox;
@@ -103,6 +105,33 @@ namespace ShowTimes
             tmdbHint.SetBounds(630, 44, 250, 40);
             Controls.Add(tmdbHint);
 
+            Label omdbLabel = new Label();
+            omdbLabel.Text = "OMDb key:";
+            omdbLabel.SetBounds(14, 150, 90, 22);
+            Controls.Add(omdbLabel);
+
+            omdbKeyBox = new TextBox();
+            omdbKeyBox.SetBounds(108, 148, 500, 24);
+            omdbKeyBox.UseSystemPasswordChar = true;
+            omdbKeyBox.Text = this.settings.OmdbApiKey ?? string.Empty;
+            Controls.Add(omdbKeyBox);
+
+            Label fanartLabel = new Label();
+            fanartLabel.Text = "Fanart.tv key:";
+            fanartLabel.SetBounds(14, 184, 90, 22);
+            Controls.Add(fanartLabel);
+
+            fanartKeyBox = new TextBox();
+            fanartKeyBox.SetBounds(108, 182, 500, 24);
+            fanartKeyBox.UseSystemPasswordChar = true;
+            fanartKeyBox.Text = this.settings.FanartApiKey ?? string.Empty;
+            Controls.Add(fanartKeyBox);
+
+            Label fallbackHint = new Label();
+            fallbackHint.Text = "Optional metadata fallback:\nOMDb text, Fanart.tv images.";
+            fallbackHint.SetBounds(630, 148, 250, 40);
+            Controls.Add(fallbackHint);
+
             Label apiCinemaLabel = new Label();
             apiCinemaLabel.Text = "API Cinéma key:";
             apiCinemaLabel.SetBounds(14, 82, 100, 22);
@@ -153,7 +182,7 @@ namespace ShowTimes
 
             GroupBox cinemasGroup = new GroupBox();
             cinemasGroup.Text = "Cinemas";
-            cinemasGroup.SetBounds(14, 150, 250, 430);
+            cinemasGroup.SetBounds(14, 218, 250, 390);
             Controls.Add(cinemasGroup);
 
             cinemaList = new ListBox();
@@ -181,7 +210,7 @@ namespace ShowTimes
 
             GroupBox editorGroup = new GroupBox();
             editorGroup.Text = "Selected cinema";
-            editorGroup.SetBounds(280, 150, 606, 430);
+            editorGroup.SetBounds(280, 218, 606, 390);
             Controls.Add(editorGroup);
 
             int y = 30;
@@ -197,23 +226,23 @@ namespace ShowTimes
             hint.Text = "SerpApi: use the cinema name + showtimes and an English location.\n"
                 + "API Cinéma / Showtimes API: cinema is resolved by name or query/ID.\n"
                 + "Broad queries such as \"movies\" or \"Kino Berlin\" return no showtimes.";
-            hint.SetBounds(18, 285, 570, 70);
+            hint.SetBounds(18, 272, 570, 60);
             editorGroup.Controls.Add(hint);
 
             Button findButton = new Button();
             findButton.Text = "Find cinema";
-            findButton.SetBounds(18, 370, 110, 28);
+            findButton.SetBounds(18, 340, 110, 28);
             findButton.Click += delegate { FindCinema(); };
             editorGroup.Controls.Add(findButton);
 
             Button testButton = new Button();
             testButton.Text = "Test cinema";
-            testButton.SetBounds(136, 370, 110, 28);
+            testButton.SetBounds(136, 340, 110, 28);
             testButton.Click += delegate { TestCinema(); };
             editorGroup.Controls.Add(testButton);
 
             testResultLabel = new Label();
-            testResultLabel.SetBounds(254, 370, 326, 28);
+            testResultLabel.SetBounds(254, 340, 326, 28);
             testResultLabel.Text = string.Empty;
             editorGroup.Controls.Add(testResultLabel);
 
@@ -552,6 +581,8 @@ namespace ShowTimes
             settings.SetProviderKey(ShowtimeProviders.ApiCinema, apiCinemaKeyBox.Text.Trim());
             settings.SetProviderKey(ShowtimeProviders.ShowtimesApi, showtimesApiKeyBox.Text.Trim());
             settings.TmdbApiKey = tmdbKeyBox.Text.Trim();
+            settings.OmdbApiKey = omdbKeyBox.Text.Trim();
+            settings.FanartApiKey = fanartKeyBox.Text.Trim();
             settings.RefreshMinutes = (int)refreshBox.Value;
             settings.TrailerPlayer = trailerBox.SelectedIndex == 1
                 ? TrailerPlayback.OnlineVideos : TrailerPlayback.Browser;

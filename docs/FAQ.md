@@ -15,6 +15,12 @@ example `CinemaxX Berlin Potsdamer Platz showtimes`.
 The key for the selected provider is missing or invalid. Re-enter the SerpApi,
 API Cinéma or Showtimes API key in the ShowTimes setup.
 
+## Posters or plots are missing without a TMDB key
+
+Add an **OMDb key** for text metadata and a **Fanart.tv key** for posters and
+backdrops. OMDb provides no trailer. TMDB still wins when configured; the
+fallbacks only fill gaps. `#st_metadata_source` shows which source was used.
+
 ## API Cinéma / Showtimes API returns an error
 
 Check the provider, country and cinema name. API Cinéma covers DE/FR/GB/US/AU/NL;

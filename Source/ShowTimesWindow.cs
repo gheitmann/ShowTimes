@@ -56,6 +56,7 @@ namespace ShowTimes
         private readonly HashSet<string> metadataInFlight = new HashSet<string>();
         private volatile bool metadataReady;
         private MetadataResult pendingMetadata;
+        private volatile string pendingMetadataSource = string.Empty;
         private volatile bool usageReady;
         private string pendingUsage = string.Empty;
         private int metadataRequest;
@@ -109,6 +110,7 @@ namespace ShowTimes
             Set("st_api_usage", string.Empty);
             Set("st_last_error", string.Empty);
             Set("st_provider", string.Empty);
+            Set("st_metadata_source", string.Empty);
             Set("st_genre", string.Empty);
             Set("st_director", string.Empty);
             Set("st_starring", string.Empty);
@@ -309,6 +311,7 @@ namespace ShowTimes
                     }
                     else
                     {
+                        Set("st_metadata_source", pendingMetadataSource);
                         ApplyMetadata(result.Info);
                     }
                 }
@@ -670,7 +673,45 @@ namespace ShowTimes
                 TmdbClient client = new TmdbClient();
                 CinemaConfig regionCinema = settings == null ? null : settings.ActiveCinema(activeCinemaIndex);
                 string region = regionCinema == null ? null : regionCinema.Gl;
-                TmdbMovieInfo info = client.Resolve(movieName, language, apiKey, region);
+                TmdbMovieInfo info = null;
+                string source = string.Empty;
+                if (!string.IsNullOrEmpty(apiKey))
+                {
+                    info = client.Resolve(movieName, language, apiKey, region);
+                    if (info != null)
+                    {
+                        source = "TMDB";
+                    }
+                }
+                if (info == null && settings != null &&
+                    !string.IsNullOrEmpty(settings.OmdbApiKey))
+                {
+                    OmdbClient omdb = new OmdbClient();
+                    info = omdb.Resolve(movieName, null, settings.OmdbApiKey);
+                    if (info != null)
+                    {
+                        source = "OMDb";
+                        Log.Info("ShowTimes: metadata fallback OMDb for {0}", movieName);
+                    }
+                    else
+                    {
+                        Log.Info("ShowTimes: OMDb lookup failed for {0}: {1}",
+                            movieName, omdb.LastError ?? "unknown");
+                    }
+                }
+                if (info != null && settings != null &&
+                    !string.IsNullOrEmpty(settings.FanartApiKey))
+                {
+                    FanartClient fanart = new FanartClient();
+                    if (fanart.Apply(info, settings.FanartApiKey))
+                    {
+                        source += "+Fanart";
+                    }
+                    else if (!string.IsNullOrEmpty(fanart.LastError))
+                    {
+                        Log.Debug("ShowTimes: Fanart.tv fallback failed: {0}", fanart.LastError);
+                    }
+                }
                 if (info != null)
                 {
                     info.PosterFile = client.DownloadImage(client.PosterUrl(info), "poster-" + info.Id.ToString(CultureInfo.InvariantCulture));
@@ -678,13 +719,18 @@ namespace ShowTimes
                 }
                 if (info == null)
                 {
-                    Log.Info("ShowTimes: TMDB lookup failed for {0}: {1}", movieName, client.LastError ?? "unknown");
+                    Log.Info("ShowTimes: metadata lookup failed for {0}: {1}", movieName, client.LastError ?? "unknown");
+                }
+                else
+                {
+                    Log.Debug("ShowTimes: metadata source {0} for {1}", source, movieName);
                 }
                 MetadataResult result = new MetadataResult();
                 result.Index = index;
                 result.Request = request;
                 result.Key = key;
                 result.Info = info;
+                pendingMetadataSource = source;
                 pendingMetadata = result;
                 metadataReady = true;
             });
@@ -746,6 +792,7 @@ namespace ShowTimes
             Set("st_tmdb_id", string.Empty);
             Set("st_trailer", string.Empty);
             Set("st_streaming", string.Empty);
+            Set("st_metadata_source", string.Empty);
             Set("st_extra", string.Empty);
             currentTrailerUrl = string.Empty;
             currentTrailerTitle = string.Empty;

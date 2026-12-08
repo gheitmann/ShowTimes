@@ -39,6 +39,7 @@ ShowTimes layout). Both accept the same item list.
 - `#st_api_usage`
 - `#st_last_error`
 - `#st_provider`
+- `#st_metadata_source`
 - `#st_movie_poster`
 - `#st_movie_fanart`
 - `#st_movie_overview`
@@ -58,8 +59,9 @@ The poster and fanart properties contain local cached file paths, not remote
 URLs. `#st_trailer` is a YouTube watch URL. `#st_streaming` lists TMDB watch
 providers for the cinema country. `#st_filter` is a comma-separated description
 of the active filters; `#st_movie_favorite` is `true` or `false`. `#st_provider`
-is the active provider name, `#st_api_usage` the SerpApi quota summary and
-`#st_last_error` the last fetch error. The poster and
+is the active provider name, `#st_api_usage` the SerpApi quota summary,
+`#st_last_error` the last fetch error and `#st_metadata_source` the metadata
+source (`TMDB`, `OMDb`, `OMDb+Fanart`, ...). The poster and
 fanart image controls are hidden when no TMDB file is available, so a
 placeholder texture is not left visible.
 

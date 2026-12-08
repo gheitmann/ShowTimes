@@ -1,0 +1,33 @@
+{
+  "name": "Die Tribute von Panem - Sunrise on the Reaping",
+  "tmdb_id": "1300968",
+  "imdb_id": "tt1234567",
+  "movieposter": [
+    {
+      "id": "111",
+      "url": "https://assets.fanart.tv/fanart/movies/1300968/poster-de.jpg",
+      "lang": "de",
+      "likes": "50"
+    },
+    {
+      "id": "112",
+      "url": "https://assets.fanart.tv/fanart/movies/1300968/poster-en.jpg",
+      "lang": "en",
+      "likes": "5"
+    }
+  ],
+  "moviebackground": [
+    {
+      "id": "211",
+      "url": "https://assets.fanart.tv/fanart/movies/1300968/background-neutral.jpg",
+      "lang": "00",
+      "likes": "3"
+    },
+    {
+      "id": "212",
+      "url": "https://assets.fanart.tv/fanart/movies/1300968/background-en.jpg",
+      "lang": "en",
+      "likes": "10"
+    }
+  ]
+}

@@ -145,7 +145,15 @@ namespace ShowTimes
 
         public string PosterUrl(TmdbMovieInfo info)
         {
-            if (info == null || string.IsNullOrEmpty(info.PosterPath))
+            if (info == null)
+            {
+                return string.Empty;
+            }
+            if (!string.IsNullOrEmpty(info.PosterDirectUrl))
+            {
+                return info.PosterDirectUrl;
+            }
+            if (string.IsNullOrEmpty(info.PosterPath))
             {
                 return string.Empty;
             }
@@ -154,7 +162,15 @@ namespace ShowTimes
 
         public string BackdropUrl(TmdbMovieInfo info)
         {
-            if (info == null || string.IsNullOrEmpty(info.BackdropPath))
+            if (info == null)
+            {
+                return string.Empty;
+            }
+            if (!string.IsNullOrEmpty(info.BackdropDirectUrl))
+            {
+                return info.BackdropDirectUrl;
+            }
+            if (string.IsNullOrEmpty(info.BackdropPath))
             {
                 return string.Empty;
             }
@@ -170,6 +186,12 @@ namespace ShowTimes
             try
             {
                 JObject root = JObject.Parse(json);
+
+                string imdbId = (string)root["imdb_id"];
+                if (!string.IsNullOrEmpty(imdbId))
+                {
+                    info.ImdbId = imdbId;
+                }
 
                 JToken runtime = root["runtime"];
                 if (runtime != null && runtime.Type != JTokenType.Null)

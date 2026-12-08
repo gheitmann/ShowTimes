@@ -25,7 +25,8 @@ The package contains:
 1. Open **MediaPortal Configuration**.
 2. Open the **ShowTimes** plugin setup.
 3. Enter the **SerpApi key**.
-4. Optionally enter the **TMDB key** and choose **Trailer playback**.
+4. Optionally enter the **TMDB key**, the **OMDb key**, the **Fanart.tv key**
+   and choose **Trailer playback**.
 5. Add at least one cinema:
    - **Label**: a short name, for example `Berlin`
    - **Cinema name**: the cinema name used by the provider
@@ -84,6 +85,19 @@ plugin retries once without the location parameter.
 
 The main labels and status texts follow the MediaPortal language (German or
 English).
+
+## Metadata fallbacks
+
+TMDB is used first when a TMDB key is configured.
+
+- **OMDb** is used when TMDB has no key or returns no match. It supplies title,
+  year, rating, runtime, genres, director, cast, plot and a poster.
+- **Fanart.tv** fills missing posters/backdrops and can supplement TMDB images.
+  It uses the IMDb id when available, otherwise the TMDB id.
+- OMDb does not provide trailers; without TMDB there is no trailer entry.
+- `#st_metadata_source` shows `TMDB`, `OMDb`, `OMDb+Fanart` or similar.
+
+Both keys are optional and need their own free registration.
 
 ## Trailer playback
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+- Optional OMDb metadata fallback (title, year, rating, runtime, genres,
+  director, cast, plot, poster) when TMDB is missing or fails.
+- Optional Fanart.tv poster/backdrop fallback and gap filler by IMDb or TMDB id.
+- New setup key fields for OMDb and Fanart.tv, DPAPI-protected.
+- `#st_metadata_source` diagnostic property.
+- Fixture tests for OMDb/Fanart parsing, direct image URLs and merge rules.
+- `docs/SIGNING.md` and `docs/4K-VALIDATION.md` document the exact remaining
+  user inputs.
+
 ## 1.3.0
 
 - Configurable trailer playback: Browser (default) or OnlineVideos.
