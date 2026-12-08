@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.1
+
+- Cinema discovery through OpenStreetMap/Nominatim ("Find cinema").
+- SerpApi API usage in setup and window (`#st_api_usage`).
+- Diagnostics properties `#st_provider` and `#st_last_error`.
+- Usage parser accepts `total_searches_left`, `plan_searches_left` and the
+  legacy `searches_left` field.
+- Tests for usage parsing and Nominatim parsing; live Nominatim and SerpApi
+  account calls verified.
+
 ## 1.2.0
 
 - Added API Cinéma provider (DE/FR/GB/US/AU/NL).

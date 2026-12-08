@@ -35,8 +35,11 @@ The package contains:
    - **Location**: choose an English place from the list (SerpApi)
    - **Country (gl)**: `de`, `us`, `fr`, ...
    - **Language (hl)**: `de`, `en`, `fr`, ...
-6. Use **Test cinema** to check the provider and cinema before saving.
-7. Save and open the ShowTimes window from the MediaPortal menu.
+6. Use **Find cinema** to look up a cinema through OpenStreetMap/Nominatim and
+   fill name, query and location from the result.
+7. Use **Test cinema** to check the provider and cinema before saving. For
+   SerpApi the result also shows the remaining searches of the current month.
+8. Save and open the ShowTimes window from the MediaPortal menu.
 
 ## Providers
 
@@ -86,6 +89,18 @@ English).
 
 TMDB watch providers are shown in the detail pane when TMDB has data for the
 cinema country. The property is `#st_streaming`.
+
+## Diagnostics
+
+The window exposes three diagnostic properties for skins:
+
+- `#st_provider` – display name of the active provider
+- `#st_api_usage` – SerpApi plan and remaining searches (empty for other
+  providers)
+- `#st_last_error` – last fetch error, cleared after a successful refresh
+
+`Find cinema` uses OpenStreetMap/Nominatim. It only needs network access; no
+extra key is required.
 
 ## Cache
 

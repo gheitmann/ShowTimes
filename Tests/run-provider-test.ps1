@@ -19,6 +19,8 @@ $exe = Join-Path $outDir "TestProviders.exe"
     (Join-Path $root "Source\SerpApiClient.cs") `
     (Join-Path $root "Source\ApiCinemaClient.cs") `
     (Join-Path $root "Source\ShowtimesApiClient.cs") `
+    (Join-Path $root "Source\ApiUsageInfo.cs") `
+    (Join-Path $root "Source\CinemaFinder.cs") `
     (Join-Path $root "Tests\TestProviders.cs")
 if ($LASTEXITCODE -ne 0) { throw "Test compilation failed." }
 Copy-Item $NewtonsoftPath (Join-Path $outDir "Newtonsoft.Json.dll") -Force

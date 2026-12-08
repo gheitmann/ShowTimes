@@ -55,6 +55,8 @@ namespace ShowTimes
         private readonly HashSet<string> metadataInFlight = new HashSet<string>();
         private volatile bool metadataReady;
         private MetadataResult pendingMetadata;
+        private volatile bool usageReady;
+        private string pendingUsage = string.Empty;
         private int metadataRequest;
         private int currentIndex = -1;
         private volatile int pendingSelectionIndex = -1;
@@ -102,6 +104,9 @@ namespace ShowTimes
             Set("st_movie_favorite", "false");
             Set("st_streaming", string.Empty);
             Set("st_showtime_total", "0");
+            Set("st_api_usage", string.Empty);
+            Set("st_last_error", string.Empty);
+            Set("st_provider", string.Empty);
             Set("st_genre", string.Empty);
             Set("st_director", string.Empty);
             Set("st_starring", string.Empty);
@@ -176,6 +181,9 @@ namespace ShowTimes
                 return;
             }
             CinemaConfig cinema = settings.Cinemas[activeCinemaIndex];
+            IShowtimeProvider provider = ShowtimeProviders.Create(cinema.Provider);
+            string apiKey = settings.GetProviderKey(cinema.Provider ?? ShowtimeProviders.SerpApi);
+            Set("st_provider", provider.DisplayName);
             int maxAge = Math.Max(15, settings.RefreshMinutes);
             string cacheKey = CacheKey(cinema);
             CinemaSchedule cached;
@@ -184,6 +192,7 @@ namespace ShowTimes
                 TimeSpan age = DateTime.Now - cached.FetchedAt;
                 if (age.TotalMinutes < maxAge && string.IsNullOrEmpty(cached.Error))
                 {
+                    QueueUsage(provider, apiKey);
                     ApplySchedule(cached);
                     return;
                 }
@@ -193,14 +202,14 @@ namespace ShowTimes
             {
                 Log.Info("ShowTimes: using disk cache for {0}", cinema.DisplayName);
                 cache[cacheKey] = diskCached;
+                QueueUsage(provider, apiKey);
                 ApplySchedule(diskCached);
                 return;
             }
-            IShowtimeProvider provider = ShowtimeProviders.Create(cinema.Provider);
-            string apiKey = settings.GetProviderKey(cinema.Provider ?? ShowtimeProviders.SerpApi);
             if (string.IsNullOrEmpty(apiKey))
             {
                 SetStatus(Localization.MissingProviderKey + " " + provider.DisplayName + ".");
+                Set("st_last_error", Localization.MissingProviderKey + " " + provider.DisplayName);
                 return;
             }
             int request = ++scheduleRequest;
@@ -222,10 +231,31 @@ namespace ShowTimes
                     schedule.Cinema = cinema;
                     schedule.Error = ex.Message;
                 }
+                if (provider.Id == ShowtimeProviders.SerpApi)
+                {
+                    ApiUsageInfo usage = new SerpApiClient().GetUsage(apiKey);
+                    pendingUsage = usage.Summary;
+                    usageReady = true;
+                }
                 pendingSchedule = schedule;
                 pendingScheduleRequest = request;
                 scheduleReady = true;
                 loading = false;
+            });
+        }
+
+        private void QueueUsage(IShowtimeProvider provider, string apiKey)
+        {
+            if (provider == null || provider.Id != ShowtimeProviders.SerpApi ||
+                string.IsNullOrEmpty(apiKey))
+            {
+                return;
+            }
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                ApiUsageInfo usage = new SerpApiClient().GetUsage(apiKey);
+                pendingUsage = usage.Summary;
+                usageReady = true;
             });
         }
 
@@ -248,6 +278,11 @@ namespace ShowTimes
                 {
                     ApplySchedule(schedule);
                 }
+            }
+            if (usageReady)
+            {
+                usageReady = false;
+                Set("st_api_usage", pendingUsage);
             }
             if (metadataReady)
             {
@@ -315,9 +350,11 @@ namespace ShowTimes
                 buildingSchedule = false;
                 SetStatus(Localization.Error + ": " + schedule.Error);
                 Set("st_showtime_count", "0");
+                Set("st_last_error", schedule.Error);
                 Set("showtimes_nextupdate", "--");
                 return;
             }
+            Set("st_last_error", string.Empty);
 
             entries = new List<MovieEntry>();
             foreach (ShowtimeDay day in schedule.Days)

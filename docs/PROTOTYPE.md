@@ -19,7 +19,11 @@ repository and does not add anything to the Backdrop skin repository.
   - `ApiCinemaClient` (API Cinéma, DE/FR/GB/US/AU/NL)
   - `ShowtimesApiClient` (Showtimes API, GB/IE/NL/BE/LU/US/CA)
 - Per-cinema provider selection and provider-specific DPAPI keys.
-- Setup "Test cinema" button that validates the selected provider/cinema.
+- Setup "Test cinema" button that validates the selected provider/cinema and,
+  for SerpApi, shows the remaining monthly searches.
+- Setup "Find cinema" search through OpenStreetMap/Nominatim with a result
+  dialog; fills name, query and location.
+- Diagnostic properties `#st_provider`, `#st_api_usage` and `#st_last_error`.
 - Filters: today only, from now, favorites only; favorites persist.
 - TMDB watch providers in the detail pane (`#st_streaming`).
 - Provider-aware memory/disk cache keys.
@@ -118,7 +122,14 @@ repository and does not add anything to the Backdrop skin repository.
   year/rating and trailer link rendered in the detail pane.
 - TMDB watch-provider fixture: `Netflix, Amazon Prime Video, Apple TV`.
 - Provider factory test: SerpApi/API Cinéma/Showtimes API creation, country
-  mapping, day labels and error extraction.
+  mapping, day labels, error extraction, SerpApi usage parsing and Nominatim
+  parsing.
+- Live Nominatim lookup: `CinemaxX Berlin` returned `CinemaxX | Berlin |
+  Deutschland`.
+- Live SerpApi account lookup: `Free Plan: 231/250 searches left`.
+- x64 client: cached schedule still shows `SerpApi (Google Showtimes)` and
+  `Free Plan: 231/250 searches left`; the usage call does not trigger a new
+  showtime search.
 - Setup form with four key fields, provider combo and "Test cinema" rendered.
 - Filters in the x64 client: "Today only" reduced 51 entries to 25; favorite
   filter showed the selected movie on both days.

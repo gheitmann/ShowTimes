@@ -11,6 +11,7 @@ $exe = Join-Path $outDir "TestClient.exe"
 & $csc /nologo /target:exe /platform:anycpu /out:$exe `
     "/reference:$newtonsoft" /reference:System.dll /reference:System.Core.dll `
     (Join-Path $root "Source\ShowTimesModels.cs") `
+    (Join-Path $root "Source\ApiUsageInfo.cs") `
     (Join-Path $root "Source\IShowtimeProvider.cs") `
     (Join-Path $root "Source\ShowtimeProviders.cs") `
     (Join-Path $root "Source\ProviderHttp.cs") `

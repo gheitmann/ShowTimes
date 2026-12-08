@@ -14,7 +14,7 @@ Each cinema can use a different provider. Every provider needs the user's own
 key; no shared key is included.
 
 Release:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v1.2.0>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v1.2.1>
 
 ## What it proves
 
@@ -22,6 +22,8 @@ Release:
 - The result contains day names, movie titles, showtime types and times.
 - The same query shape works in several countries and languages.
 - A user-supplied SerpApi key is enough; no shared key is required.
+- Cinema discovery through OpenStreetMap/Nominatim works without a key.
+- The SerpApi account endpoint reports the remaining monthly searches.
 
 ## Requirements
 

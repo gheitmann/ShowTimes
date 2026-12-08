@@ -185,14 +185,20 @@ namespace ShowTimes
             hint.SetBounds(18, 285, 570, 70);
             editorGroup.Controls.Add(hint);
 
+            Button findButton = new Button();
+            findButton.Text = "Find cinema";
+            findButton.SetBounds(18, 370, 110, 28);
+            findButton.Click += delegate { FindCinema(); };
+            editorGroup.Controls.Add(findButton);
+
             Button testButton = new Button();
             testButton.Text = "Test cinema";
-            testButton.SetBounds(18, 370, 120, 28);
+            testButton.SetBounds(136, 370, 110, 28);
             testButton.Click += delegate { TestCinema(); };
             editorGroup.Controls.Add(testButton);
 
             testResultLabel = new Label();
-            testResultLabel.SetBounds(150, 370, 430, 28);
+            testResultLabel.SetBounds(254, 370, 326, 28);
             testResultLabel.Text = string.Empty;
             editorGroup.Controls.Add(testResultLabel);
 
@@ -324,6 +330,52 @@ namespace ShowTimes
             }
         }
 
+        private void FindCinema()
+        {
+            string query = nameBox.Text.Trim();
+            if (string.IsNullOrEmpty(query))
+            {
+                query = queryBox.Text.Trim();
+            }
+            testResultLabel.ForeColor = System.Drawing.Color.DimGray;
+            testResultLabel.Text = "Searching...";
+            Cursor = Cursors.WaitCursor;
+            try
+            {
+                List<CinemaCandidate> candidates = CinemaFinder.Search(query, locationBox.Text);
+                if (candidates.Count == 0)
+                {
+                    testResultLabel.ForeColor = System.Drawing.Color.Firebrick;
+                    testResultLabel.Text = "No cinema found.";
+                    return;
+                }
+                using (CinemaSearchForm form = new CinemaSearchForm(candidates))
+                {
+                    if (form.ShowDialog() == DialogResult.OK && form.SelectedCandidate != null)
+                    {
+                        CinemaCandidate candidate = form.SelectedCandidate;
+                        nameBox.Text = candidate.Name;
+                        queryBox.Text = candidate.Name + " showtimes";
+                        if (!string.IsNullOrEmpty(candidate.City))
+                        {
+                            locationBox.Text = candidate.City + ", " + candidate.Country;
+                        }
+                        testResultLabel.ForeColor = System.Drawing.Color.ForestGreen;
+                        testResultLabel.Text = candidate.Description;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                testResultLabel.ForeColor = System.Drawing.Color.Firebrick;
+                testResultLabel.Text = ex.Message;
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+        }
+
         private void TestCinema()
         {
             ApplyFields();
@@ -348,7 +400,16 @@ namespace ShowTimes
                 else
                 {
                     testResultLabel.ForeColor = System.Drawing.Color.ForestGreen;
-                    testResultLabel.Text = schedule.Days.Count + " days, " + schedule.MovieCount + " movies";
+                    string result = schedule.Days.Count + " days, " + schedule.MovieCount + " movies";
+                    if (providerId == ShowtimeProviders.SerpApi)
+                    {
+                        ApiUsageInfo usage = new SerpApiClient().GetUsage(key);
+                        if (!string.IsNullOrEmpty(usage.Summary) && usage.Summary != "n/a")
+                        {
+                            result += " | " + usage.Summary;
+                        }
+                    }
+                    testResultLabel.Text = result;
                 }
             }
             catch (Exception ex)

@@ -15,6 +15,69 @@ namespace ShowTimes
         public string Id { get { return ShowtimeProviders.SerpApi; } }
         public string DisplayName { get { return ShowtimeProviders.DisplayName(Id); } }
 
+        public ApiUsageInfo GetUsage(string apiKey)
+        {
+            ApiUsageInfo usage = new ApiUsageInfo();
+            if (string.IsNullOrEmpty(apiKey))
+            {
+                usage.Error = "key missing";
+                return usage;
+            }
+            try
+            {
+                string json = DownloadString("https://serpapi.com/account?api_key="
+                    + Uri.EscapeDataString(apiKey));
+                return ParseUsage(json);
+            }
+            catch (Exception ex)
+            {
+                usage.Error = ex.GetType().Name;
+                return usage;
+            }
+        }
+
+        public ApiUsageInfo ParseUsage(string json)
+        {
+            ApiUsageInfo usage = new ApiUsageInfo();
+            try
+            {
+                JObject root = JObject.Parse(json);
+                usage.PlanName = (string)root["plan_name"] ?? string.Empty;
+                usage.SearchesLeft = IntValue(root["total_searches_left"]);
+                if (usage.SearchesLeft == 0)
+                {
+                    usage.SearchesLeft = IntValue(root["plan_searches_left"]);
+                }
+                if (usage.SearchesLeft == 0)
+                {
+                    usage.SearchesLeft = IntValue(root["searches_left"]);
+                }
+                usage.SearchesPerMonth = IntValue(root["searches_per_month"]);
+                usage.ThisMonthUsage = IntValue(root["this_month_usage"]);
+            }
+            catch
+            {
+                usage.Error = "parse";
+            }
+            return usage;
+        }
+
+        private static int IntValue(JToken token)
+        {
+            if (token == null || token.Type == JTokenType.Null)
+            {
+                return 0;
+            }
+            try
+            {
+                return (int)token;
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+
         public CinemaSchedule Fetch(CinemaConfig cinema, string apiKey)
         {
             CinemaSchedule schedule = new CinemaSchedule();

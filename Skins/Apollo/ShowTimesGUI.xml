@@ -57,12 +57,38 @@
       <id>53</id>
       <posX>80</posX>
       <posY>78</posY>
-      <width>1760</width>
+      <width>1100</width>
       <height>30</height>
       <font>font10</font>
       <textcolor>ffd8963c</textcolor>
       <align>left</align>
       <label>#st_status</label>
+    </control>
+    <control>
+      <description>provider info</description>
+      <type>label</type>
+      <id>58</id>
+      <posX>1200</posX>
+      <posY>26</posY>
+      <width>640</width>
+      <height>30</height>
+      <font>font10</font>
+      <textcolor>ffd8963c</textcolor>
+      <align>right</align>
+      <label>#st_provider</label>
+    </control>
+    <control>
+      <description>api usage</description>
+      <type>label</type>
+      <id>59</id>
+      <posX>1200</posX>
+      <posY>78</posY>
+      <width>640</width>
+      <height>30</height>
+      <font>font10</font>
+      <textcolor>ffd8963c</textcolor>
+      <align>right</align>
+      <label>#st_api_usage</label>
     </control>
     <control>
       <description>schedule list</description>
