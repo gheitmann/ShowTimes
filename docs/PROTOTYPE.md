@@ -178,8 +178,9 @@ repository and does not add anything to the Backdrop skin repository.
   are covered by `Tests\run-trailer-test.ps1`.
 - OMDb/Fanart.tv fixtures: `Tests\run-metadata-test.ps1` 26 checks PASS
   (fields, error response, direct image URLs, language preference, merge
-  rules, both Fanart key styles). OMDb has no live key; Fanart.tv was tested
-  live.
+  rules, both Fanart key styles).
+- OMDb/Fanart.tv live: `Tests\run-metadata-live.ps1` PASS (OMDb -> Fanart
+  backdrop -> poster download).
 - Setup form with OMDb/Fanart key fields and trailer selector rendered.
 - User skin XML from the forum: the poster control used `id 0` with a comment
   `<!-- ID 55 -->`; the plugin cannot bind it that way. `id 55` is required.
@@ -251,11 +252,14 @@ repository and does not add anything to the Backdrop skin repository.
   3440x1440 and MediaPortal clamps windowed mode to about 1080p, so 4K and
   high-DPI scaling are covered by the 1920x1080 design checks and the
   3440x1440 fullscreen run, not by a native 4K run.
-- OMDb is fixture-tested but not live-tested; no key was available. OMDb has
-  no trailer or localized text.
+- OMDb is fixture-tested and live-tested: `Fight Club` returned IMDb id
+  `tt0137523`, rating 8.8, runtime 139, genres, director, cast, plot and a
+  poster. OMDb has no trailer or localized text.
 - Fanart.tv is fixture-tested and live-tested with a user key: TMDB id
   1300968 returned 10 posters and 2 backgrounds; poster, backdrop and IMDb id
   were applied. The key is not committed.
+- End-to-end metadata chain live-tested: no TMDB key -> OMDb text/poster ->
+  Fanart.tv backdrop -> poster download (37,776 bytes).
 - The TMDB test used a locally available key; no key is committed.
 - DPAPI is per Windows user; copying `MediaPortal.xml` to another user or
   machine invalidates the stored keys and requires re-entering them.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.3
+
+- OMDb live-tested after key activation: Fight Club (1999), IMDb id, rating,
+  runtime, genres, director, cast, plot and poster.
+- End-to-end fallback chain live-tested: no TMDB key -> OMDb -> Fanart.tv
+  backdrop -> poster download.
+- `Tests\run-omdb-live.ps1` and `Tests\run-metadata-live.ps1` added; keys are
+  read from files outside the repository.
+
 ## 1.4.2
 
 - Added `Tests\simulate-4k.py`: renders all four bundled skins at 3840x2160
