@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.2
+
+- Added `Tests\simulate-4k.py`: renders all four bundled skins at 3840x2160
+  from the real XML and checks bounds and label collisions.
+- Simulated 4K run: 4/4 skins PASS; outputs are generated PNGs.
+- Documented that this is a geometry simulation, not a native MediaPortal 4K
+  render; DPI note added.
+
 ## 1.4.1
 
 - Fanart.tv accepts personal keys (`client_key`) and project keys (`api_key`);

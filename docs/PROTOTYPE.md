@@ -226,6 +226,9 @@ repository and does not add anything to the Backdrop skin repository.
   ids and the provider/usage labels.
 - Fullscreen at 3440x1440 and 1080p windowed rendered the Backdrop layout
   without overlap; MediaPortal scales the 1920x1080 skin.
+- Simulated 4K: `Tests\simulate-4k.py` rendered all four skins at 3840x2160
+  from the real XML (2x geometry), checked bounds and header/status label
+  collisions; 4/4 PASS. This is not a native MediaPortal 4K render.
 
 ## Not yet verified
 
