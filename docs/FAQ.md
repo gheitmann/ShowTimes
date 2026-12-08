@@ -27,7 +27,9 @@ Check the provider, country and cinema name. API Cinéma covers DE/FR/GB/US/AU/N
 Showtimes API covers GB/IE/NL/BE/LU/US/CA. The query/ID field can hold an optional
 API Cinéma slug or Showtimes API cinema ID. Both providers are live-tested and
 need a user key. Showtimes API free keys allow one request per second; the
-plugin throttles and retries HTTP 429.
+plugin throttles and retries HTTP 429. Free quotas are limited (API Cinéma
+100 requests/week, Showtimes API 200 requests/week); keep the refresh interval
+at 12 hours or more when several cinemas share one free key.
 
 ## I get `HTTP 429` or rate-limit errors
 

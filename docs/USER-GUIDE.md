@@ -46,10 +46,13 @@ The package contains:
 
 - **SerpApi** – default, tested; one search per cinema returns several days.
 - **API Cinéma** - DE/FR/GB/US/AU/NL; needs an API Cinéma key. Live-tested
-  with a Berlin cinema.
+  with a Berlin cinema. The free plan allows 100 requests per week and is
+  non-commercial; each refresh needs about 2–3 requests, so keep the refresh
+  interval at 12 hours or more with several cinemas.
 - **Showtimes API** - GB/IE/NL/BE/LU/US/CA; needs a Showtimes API token.
-  Live-tested with a London cinema. Free keys allow one request per second;
-  ShowTimes throttles and retries HTTP 429 automatically.
+  Live-tested with a London cinema. Free keys allow 200 requests per week and
+  one request per second; ShowTimes throttles and retries HTTP 429
+  automatically.
 
 Keys are stored per provider, protected with DPAPI.
 

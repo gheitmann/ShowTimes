@@ -11,10 +11,13 @@ binaries or the retired MTSA executable.
 - **Showtimes API** for GB/IE/NL/BE/LU/US/CA (live-tested in GB, requires a token)
 
 Each cinema can use a different provider. Every provider needs the user's own
-key; no shared key is included.
+key; no shared key is included. Free plans are limited: API Cinéma allows 100
+requests/week, Showtimes API 200/week at one request/second; both are
+non-commercial. Keep the refresh interval at 12 hours or more with several
+cinemas on one free key.
 
 Release:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v1.5.1>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v1.5.2>
 
 ## What it proves
 

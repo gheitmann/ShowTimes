@@ -109,7 +109,12 @@ namespace ShowTimes
                         day.Movies.Add(movie);
                     }
 
-                    string type = ((string)item["version"] + " " + (string)item["format"]).Trim();
+                    string version = (string)item["version"];
+                    if (string.Equals(version, "UNKNOWN", StringComparison.OrdinalIgnoreCase))
+                    {
+                        version = string.Empty;
+                    }
+                    string type = (version + " " + (string)item["format"]).Trim();
                     string room = (string)item["room"];
                     if (!string.IsNullOrEmpty(room))
                     {

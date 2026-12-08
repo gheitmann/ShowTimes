@@ -184,6 +184,9 @@ repository and does not add anything to the Backdrop skin repository.
 - API Cinéma live: `Tests\run-api-cinema-live.ps1` PASS.
 - Showtimes API live: `Tests\run-showtimes-api-live.ps1` PASS after adding
   throttling and pagination.
+- Runtime provider switch: API Cinéma showed 54 entries, Showtimes API showed
+  15 entries in the x64 client; no error log.
+- API Cinéma hides the `UNKNOWN` version marker in showtime type labels.
 - Setup form with OMDb/Fanart key fields and trailer selector rendered.
 - User skin XML from the forum: the poster control used `id 0` with a comment
   `<!-- ID 55 -->`; the plugin cannot bind it that way. `id 55` is required.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.2
+
+- Runtime provider switch verified: API Cinéma 54 entries, Showtimes API 15
+  entries in the x64 client.
+- API Cinéma hides the `UNKNOWN` version marker in type labels.
+- Documented the free-plan quotas (API Cinéma 100/week, Showtimes API
+  200/week, 1 request/second, non-commercial).
+
 ## 1.5.1
 
 - Legacy facade fix: control 24 stays visible without a poster, so old skins
