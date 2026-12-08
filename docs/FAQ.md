@@ -25,8 +25,9 @@ fallbacks only fill gaps. `#st_metadata_source` shows which source was used.
 
 Check the provider, country and cinema name. API Cinéma covers DE/FR/GB/US/AU/NL;
 Showtimes API covers GB/IE/NL/BE/LU/US/CA. The query/ID field can hold an optional
-API Cinéma slug or Showtimes API cinema ID. Those providers were implemented
-against their public schemas and need a user key for live use.
+API Cinéma slug or Showtimes API cinema ID. Both providers are live-tested and
+need a user key. Showtimes API free keys allow one request per second; the
+plugin throttles and retries HTTP 429.
 
 ## I get `HTTP 429` or rate-limit errors
 

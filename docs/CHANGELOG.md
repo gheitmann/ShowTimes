@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0
+
+- API Cinéma live-tested: CinemaxX Potsdamer Platz, 3 days, 54 movies.
+- Showtimes API live-tested: London West End, 6 days, 15 movies.
+- Showtimes API: 1 request/second throttle, HTTP 429 retry, paginated film
+  lookup.
+- API Cinéma: prefer `bookingLink`, fall back to `bookingUrl`; neutral room
+  labels.
+- New live test scripts for both providers.
+
 ## 1.4.3
 
 - OMDb live-tested after key activation: Fight Club (1999), IMDb id, rating,

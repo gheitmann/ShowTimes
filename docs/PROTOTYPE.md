@@ -181,6 +181,9 @@ repository and does not add anything to the Backdrop skin repository.
   rules, both Fanart key styles).
 - OMDb/Fanart.tv live: `Tests\run-metadata-live.ps1` PASS (OMDb -> Fanart
   backdrop -> poster download).
+- API Cinéma live: `Tests\run-api-cinema-live.ps1` PASS.
+- Showtimes API live: `Tests\run-showtimes-api-live.ps1` PASS after adding
+  throttling and pagination.
 - Setup form with OMDb/Fanart key fields and trailer selector rendered.
 - User skin XML from the forum: the poster control used `id 0` with a comment
   `<!-- ID 55 -->`; the plugin cannot bind it that way. `id 55` is required.
@@ -245,9 +248,11 @@ repository and does not add anything to the Backdrop skin repository.
   full Configuration dialog was not re-run interactively in this environment.
 - The location fallback covers HTTP 400 location errors; other SerpApi 400
   reasons still show the original error.
-- API Cinéma and Showtimes API are implemented against their public schemas
-  but were not live-tested in this environment because no keys are available.
-  SerpApi remains the tested default.
+- API Cinéma is live-tested with a Berlin cinema: 3 days, 54 movies,
+  `CinemaxX Potsdamer Platz`, 27 movies on the first day.
+- Showtimes API is live-tested with a London cinema: 6 days, 15 movies,
+  `London West End`. Free keys allow one request per second; the client
+  throttles and retries HTTP 429. Film lookup follows pagination.
 - A real 4K (3840x2160) display was not available. The test display is
   3440x1440 and MediaPortal clamps windowed mode to about 1080p, so 4K and
   high-DPI scaling are covered by the 1920x1080 design checks and the

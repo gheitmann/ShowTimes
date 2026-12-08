@@ -7,14 +7,14 @@ binaries or the retired MTSA executable.
 ## Providers
 
 - **SerpApi Google Showtimes** (default, tested)
-- **API Cinéma** for DE/FR/GB/US/AU/NL (implemented, requires an API key)
-- **Showtimes API** for GB/IE/NL/BE/LU/US/CA (implemented, requires a token)
+- **API Cinéma** for DE/FR/GB/US/AU/NL (live-tested in DE, requires an API key)
+- **Showtimes API** for GB/IE/NL/BE/LU/US/CA (live-tested in GB, requires a token)
 
 Each cinema can use a different provider. Every provider needs the user's own
 key; no shared key is included.
 
 Release:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v1.4.3>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v1.5.0>
 
 ## What it proves
 
@@ -132,10 +132,9 @@ repository; see `docs\SIGNING.md` and `docs\4K-VALIDATION.md`.
 
 ## Next step
 
-- live-test API Cinéma, Showtimes API, OMDb and Fanart.tv with user keys;
 - polish the old facade layouts and test Show Box Office interactively;
-- test on a real 4K display; the current test display is 3440x1440 and
-  MediaPortal clamps windowed mode to about 1080p.
+- optionally run native 4K/DPI and MPEI signing when hardware/certificate are
+  available (see `docs/4K-VALIDATION.md` and `docs/SIGNING.md`).
 
 ## Documentation
 

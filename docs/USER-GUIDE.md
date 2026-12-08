@@ -45,8 +45,11 @@ The package contains:
 ## Providers
 
 - **SerpApi** – default, tested; one search per cinema returns several days.
-- **API Cinéma** – DE/FR/GB/US/AU/NL; needs an API Cinéma key.
-- **Showtimes API** – GB/IE/NL/BE/LU/US/CA; needs a Showtimes API token.
+- **API Cinéma** - DE/FR/GB/US/AU/NL; needs an API Cinéma key. Live-tested
+  with a Berlin cinema.
+- **Showtimes API** - GB/IE/NL/BE/LU/US/CA; needs a Showtimes API token.
+  Live-tested with a London cinema. Free keys allow one request per second;
+  ShowTimes throttles and retries HTTP 429 automatically.
 
 Keys are stored per provider, protected with DPAPI.
 

@@ -101,7 +101,11 @@ namespace ShowTimes
                     {
                         movie = new ShowtimeMovie();
                         movie.Name = title;
-                        movie.Link = (string)item["bookingUrl"] ?? string.Empty;
+                        movie.Link = (string)item["bookingLink"];
+                        if (string.IsNullOrEmpty(movie.Link))
+                        {
+                            movie.Link = (string)item["bookingUrl"] ?? string.Empty;
+                        }
                         day.Movies.Add(movie);
                     }
 
@@ -109,7 +113,7 @@ namespace ShowTimes
                     string room = (string)item["room"];
                     if (!string.IsNullOrEmpty(room))
                     {
-                        type = (type + " · Saal " + room).Trim();
+                        type = (type + " - " + room).Trim();
                     }
                     if (string.IsNullOrEmpty(type))
                     {

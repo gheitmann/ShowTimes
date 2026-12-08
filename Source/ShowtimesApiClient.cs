@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net;
+using System.Threading;
 using Newtonsoft.Json.Linq;
 
 namespace ShowTimes
@@ -9,6 +10,8 @@ namespace ShowTimes
     public sealed class ShowtimesApiClient : IShowtimeProvider
     {
         private const string Endpoint = "https://api.showtimes-api.com/v5";
+        private static readonly object ThrottleLock = new object();
+        private static DateTime lastRequestUtc = DateTime.MinValue;
 
         public string Id { get { return ShowtimeProviders.ShowtimesApi; } }
         public string DisplayName { get { return ShowtimeProviders.DisplayName(Id); } }
@@ -117,7 +120,7 @@ namespace ShowTimes
                     string auditorium = (string)item["auditorium"];
                     if (!string.IsNullOrEmpty(auditorium))
                     {
-                        type = type + " · Saal " + auditorium;
+                        type = type + " - " + auditorium;
                     }
                     ShowtimeShowing showing = null;
                     foreach (ShowtimeShowing existing in movie.Showings)
@@ -183,7 +186,7 @@ namespace ShowTimes
 
             string url = Endpoint + "/cinemas?search_query=" + Uri.EscapeDataString(cinema.Name)
                 + "&country=" + Uri.EscapeDataString(country) + "&per_page=50";
-            string json = ProviderHttp.GetString(url, apiKey);
+            string json = GetString(url, apiKey);
             JObject root = JObject.Parse(json);
             JArray data = root["data"] as JArray;
             if (data == null || data.Count == 0)
@@ -211,20 +214,28 @@ namespace ShowTimes
         {
             Dictionary<string, string> films = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             string url = Endpoint + "/films?cinema_id=" + Uri.EscapeDataString(cinemaId) + "&per_page=100";
-            string json = ProviderHttp.GetString(url, apiKey);
-            JObject root = JObject.Parse(json);
-            JArray data = root["data"] as JArray;
-            if (data != null)
+            string next = url;
+            for (int page = 0; page < 8 && !string.IsNullOrEmpty(next); page++)
             {
-                foreach (JObject item in data)
+                string json = GetString(next, apiKey);
+                JObject root = JObject.Parse(json);
+                JArray data = root["data"] as JArray;
+                if (data != null)
                 {
-                    string id = item["id"] == null ? string.Empty : item["id"].ToString();
-                    string title = (string)item["title"];
-                    if (!string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(title))
+                    foreach (JObject item in data)
                     {
-                        films[id] = title;
+                        string id = item["id"] == null ? string.Empty : item["id"].ToString();
+                        string title = (string)item["title"];
+                        if (!string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(title))
+                        {
+                            films[id] = title;
+                        }
                     }
                 }
+                JObject meta = root["meta"] as JObject;
+                string cursor = meta == null ? null : (string)meta["next_cursor"];
+                next = string.IsNullOrEmpty(cursor)
+                    ? null : url + "&cursor=" + Uri.EscapeDataString(cursor);
             }
             return films;
         }
@@ -235,7 +246,7 @@ namespace ShowTimes
             string next = url;
             for (int page = 0; page < 8 && !string.IsNullOrEmpty(next); page++)
             {
-                string json = ProviderHttp.GetString(next, apiKey);
+                string json = GetString(next, apiKey);
                 JObject root = JObject.Parse(json);
                 JArray data = root["data"] as JArray;
                 if (data != null)
@@ -295,6 +306,44 @@ namespace ShowTimes
                 default:
                     return string.Empty;
             }
+        }
+
+        private static string GetString(string url, string apiKey)
+        {
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                lock (ThrottleLock)
+                {
+                    TimeSpan wait = TimeSpan.FromMilliseconds(1100)
+                        - (DateTime.UtcNow - lastRequestUtc);
+                    if (wait > TimeSpan.Zero)
+                    {
+                        Thread.Sleep(wait);
+                    }
+                    lastRequestUtc = DateTime.UtcNow;
+                }
+                try
+                {
+                    return ProviderHttp.GetString(url, apiKey);
+                }
+                catch (WebException ex)
+                {
+                    HttpWebResponse response = ex.Response as HttpWebResponse;
+                    if (response == null || (int)response.StatusCode != 429 || attempt == 2)
+                    {
+                        throw;
+                    }
+                    int seconds = 2;
+                    string retry = response.Headers["Retry-After"];
+                    if (!string.IsNullOrEmpty(retry))
+                    {
+                        int.TryParse(retry, NumberStyles.Integer, CultureInfo.InvariantCulture,
+                            out seconds);
+                    }
+                    Thread.Sleep(Math.Max(2, seconds) * 1000);
+                }
+            }
+            return null;
         }
 
         internal static string ExtractError(string json)
