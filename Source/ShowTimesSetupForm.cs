@@ -22,6 +22,7 @@ namespace ShowTimes
         private readonly TextBox glBox;
         private readonly TextBox hlBox;
         private readonly NumericUpDown refreshBox;
+        private readonly ComboBox trailerBox;
         private readonly Label testResultLabel;
         private int currentIndex = -1;
         private bool loading;
@@ -135,6 +136,20 @@ namespace ShowTimes
             refreshBox.Maximum = 10080;
             refreshBox.Value = Math.Max(15, Math.Min(10080, this.settings.RefreshMinutes));
             Controls.Add(refreshBox);
+
+            Label trailerLabel = new Label();
+            trailerLabel.Text = "Trailer playback:";
+            trailerLabel.SetBounds(630, 88, 120, 22);
+            Controls.Add(trailerLabel);
+
+            trailerBox = new ComboBox();
+            trailerBox.SetBounds(756, 86, 120, 24);
+            trailerBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            trailerBox.Items.Add("Browser");
+            trailerBox.Items.Add("OnlineVideos");
+            trailerBox.SelectedIndex =
+                TrailerPlayback.Normalize(this.settings.TrailerPlayer) == TrailerPlayback.OnlineVideos ? 1 : 0;
+            Controls.Add(trailerBox);
 
             GroupBox cinemasGroup = new GroupBox();
             cinemasGroup.Text = "Cinemas";
@@ -538,6 +553,8 @@ namespace ShowTimes
             settings.SetProviderKey(ShowtimeProviders.ShowtimesApi, showtimesApiKeyBox.Text.Trim());
             settings.TmdbApiKey = tmdbKeyBox.Text.Trim();
             settings.RefreshMinutes = (int)refreshBox.Value;
+            settings.TrailerPlayer = trailerBox.SelectedIndex == 1
+                ? TrailerPlayback.OnlineVideos : TrailerPlayback.Browser;
             settings.Cinemas = cinemas;
             settings.Save();
             DialogResult = DialogResult.OK;

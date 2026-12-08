@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0
+
+- Configurable trailer playback: Browser (default) or OnlineVideos.
+- OnlineVideos integration opens the YouTube trailer search for the current
+  movie; direct video URLs play in the MediaPortal player.
+- Defined fallback to the browser when OnlineVideos is missing.
+- Tests for mode normalization, direct-URL detection and load parameters.
+- Skin-matrix validation for DefaultWideHD, Backdrop, Apollo and Generic,
+  including bounds, ids and diagnostic labels.
+- Fullscreen 3440x1440 layout check; real 4K remains hardware-dependent.
+
 ## 1.2.1
 
 - Cinema discovery through OpenStreetMap/Nominatim ("Find cinema").

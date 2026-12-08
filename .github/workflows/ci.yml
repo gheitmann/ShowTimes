@@ -19,21 +19,10 @@ jobs:
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item "packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll" "dist\Newtonsoft.Json.dll"
 
-      - name: Validate skin XML
+      - name: Skin matrix
         shell: pwsh
         run: |
-          $files = @(
-            "Skins/DefaultWideHD/ShowTimesGUI.xml",
-            "Skins/Backdrop/ShowTimesGUI.xml",
-            "Skins/Generic/ShowTimesGUI.xml"
-          )
-          foreach ($file in $files) {
-            [xml]$xml = Get-Content $file -Raw
-            if ($xml.window.id -ne "7111992") {
-              throw "$file has unexpected window id $($xml.window.id)"
-            }
-            Write-Host "$file OK ($($xml.window.controls.control.Count) controls)"
-          }
+          .\Tests\run-skin-matrix.ps1
 
       - name: SerpApi parser fixture
         shell: pwsh
@@ -64,3 +53,8 @@ jobs:
         shell: pwsh
         run: |
           .\Tests\run-provider-test.ps1
+
+      - name: Trailer playback
+        shell: pwsh
+        run: |
+          .\Tests\run-trailer-test.ps1

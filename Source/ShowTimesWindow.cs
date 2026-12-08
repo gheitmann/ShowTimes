@@ -5,6 +5,7 @@ using System.Threading;
 using System.Windows.Forms;
 using MediaPortal.Dialogs;
 using MediaPortal.GUI.Library;
+using MediaPortal.Player;
 
 namespace ShowTimes
 {
@@ -62,6 +63,7 @@ namespace ShowTimes
         private volatile int pendingSelectionIndex = -1;
         private volatile bool buildingSchedule;
         private string currentTrailerUrl = string.Empty;
+        private string currentTrailerTitle = string.Empty;
 
         public ShowTimesWindow()
         {
@@ -718,6 +720,7 @@ namespace ShowTimes
             Set("st_trailer", info.TrailerUrl);
             Set("st_streaming", info.Streaming);
             currentTrailerUrl = info.TrailerUrl ?? string.Empty;
+            currentTrailerTitle = string.IsNullOrEmpty(info.Title) ? info.OriginalTitle : info.Title;
             SetPoster(info.PosterFile);
             if (fanartImage != null)
             {
@@ -745,6 +748,7 @@ namespace ShowTimes
             Set("st_streaming", string.Empty);
             Set("st_extra", string.Empty);
             currentTrailerUrl = string.Empty;
+            currentTrailerTitle = string.Empty;
             SetPoster(string.Empty);
             if (fanartImage != null)
             {
@@ -908,6 +912,42 @@ namespace ShowTimes
             if (string.IsNullOrEmpty(currentTrailerUrl))
             {
                 return;
+            }
+            string mode = TrailerPlayback.Normalize(settings == null
+                ? TrailerPlayback.Browser : settings.TrailerPlayer);
+            if (mode == TrailerPlayback.OnlineVideos)
+            {
+                if (TrailerPlayback.IsDirectVideoUrl(currentTrailerUrl))
+                {
+                    try
+                    {
+                        Log.Info("ShowTimes: playing direct trailer URL in MediaPortal");
+                        g_Player.Play(currentTrailerUrl, g_Player.MediaType.Video);
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Info("ShowTimes: internal trailer playback failed: {0}", ex.GetType().Name);
+                    }
+                }
+                if (TrailerPlayback.IsOnlineVideosInstalled() &&
+                    GUIWindowManager.GetWindow(TrailerPlayback.OnlineVideosWindowId) != null)
+                {
+                    try
+                    {
+                        string search = string.IsNullOrEmpty(currentTrailerTitle)
+                            ? "movie trailer" : currentTrailerTitle + " trailer";
+                        Log.Info("ShowTimes: opening OnlineVideos trailer search: {0}", search);
+                        GUIWindowManager.ActivateWindow(TrailerPlayback.OnlineVideosWindowId,
+                            TrailerPlayback.BuildOnlineVideosParameter(search));
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Info("ShowTimes: OnlineVideos activation failed: {0}", ex.GetType().Name);
+                    }
+                }
+                ShowMessage(Localization.ShowTimes, Localization.OnlineVideosMissing);
             }
             try
             {

@@ -73,8 +73,11 @@ repository and does not add anything to the Backdrop skin repository.
   action menu.
 - Main window labels and status texts are localized (German/English) through
   `#ShowTimes.*` properties and `Localization`.
-- Trailer playback opens the TMDB YouTube URL from the context menu or the
-  remote Play action.
+- Trailer playback is configurable: `Browser` (default) or `OnlineVideos`.
+  OnlineVideos mode activates window 4755 with
+  `site:YouTube|search:<movie> trailer`; direct video URLs use
+  `g_Player.Play`. Missing OnlineVideos falls back to the browser with a
+  notice. Invoked from the context menu or the remote Play action.
 - Old property names are populated: `#st_movie_title`, `#st_moviedate`,
   `#st_showtimes`, `#st_movie_link`, `#st_theater`, `#st_showtime_count`,
   `#showtimes_nextupdate`.
@@ -163,6 +166,11 @@ repository and does not add anything to the Backdrop skin repository.
   `Nächstes Kino`, `Nächste Aktualisierung`; the context menu showed
   `Aktualisieren`, `Kino auswählen`, `Trailer abspielen`, `Einstellungen`.
 - Trailer playback was invoked from the context menu without an error log.
+- OnlineVideos mode in the x64 client: ShowTimes logged
+  `opening OnlineVideos trailer search: Die Tribute von Panem: Sunrise on the
+  Reaping trailer`, switched to window 4755 and showed YouTube trailer results.
+- Direct-URL classification, mode normalization and load-parameter building
+  are covered by `Tests\run-trailer-test.ps1`.
 - User skin XML from the forum: the poster control used `id 0` with a comment
   `<!-- ID 55 -->`; the plugin cannot bind it that way. `id 55` is required.
   The poster/fanart controls are now hidden when no TMDB file exists, so a
@@ -203,6 +211,11 @@ repository and does not add anything to the Backdrop skin repository.
   was copied to the other skins.
 - MPE1 uninstall: the isolated target reports the DLL removed and
   `skin\DefaultWideHD\ShowTimesGUI.xml` removed.
+- Skin matrix: `Tests\run-skin-matrix.ps1` validates DefaultWideHD, Backdrop,
+  Apollo and Generic (17 controls each) against 1920x1080, required control
+  ids and the provider/usage labels.
+- Fullscreen at 3440x1440 and 1080p windowed rendered the Backdrop layout
+  without overlap; MediaPortal scales the 1920x1080 skin.
 
 ## Not yet verified
 
@@ -221,6 +234,10 @@ repository and does not add anything to the Backdrop skin repository.
 - API Cinéma and Showtimes API are implemented against their public schemas
   but were not live-tested in this environment because no keys are available.
   SerpApi remains the tested default.
+- A real 4K (3840x2160) display was not available. The test display is
+  3440x1440 and MediaPortal clamps windowed mode to about 1080p, so 4K and
+  high-DPI scaling are covered by the 1920x1080 design checks and the
+  3440x1440 fullscreen run, not by a native 4K run.
 - The TMDB test used a locally available key; no key is committed.
 - DPAPI is per Windows user; copying `MediaPortal.xml` to another user or
   machine invalidates the stored keys and requires re-entering them.

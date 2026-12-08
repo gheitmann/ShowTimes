@@ -14,7 +14,7 @@ Each cinema can use a different provider. Every provider needs the user's own
 key; no shared key is included.
 
 Release:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v1.2.1>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v1.3.0>
 
 ## What it proves
 
@@ -86,8 +86,14 @@ The MP1 window plugin is included:
 ```
 
 It builds `dist\ShowTimes.dll` with window ID `7111992`, a setup dialog for the
-SerpApi and TMDB keys and the cinema list, a schedule list, a detail pane and
-the old `#st_*` properties. See `docs/PROTOTYPE.md` and `SKINNING.md`.
+provider/TMDB keys, cinema discovery and the cinema list, a schedule list, a
+detail pane and the old `#st_*` properties. See `docs/PROTOTYPE.md` and
+`SKINNING.md`.
+
+Trailer playback is configurable: **Browser** (default) opens the YouTube URL,
+**OnlineVideos** activates the installed OnlineVideos YouTube search for the
+movie and plays the chosen trailer there; direct video URLs play in the
+MediaPortal player. Without OnlineVideos the plugin falls back to the browser.
 
 The plugin was opened in the x64 client and fetched the Berlin schedule
 live. Cinema switching, refresh, context menu, filters/favorites, setup dialog
@@ -95,12 +101,13 @@ and TMDB poster/fanart/streaming/trailer were tested in the running client.
 An MPE1 is built and verified structurally, installed and uninstalled in an
 isolated target.
 
-F9/MENU opens a ShowTimes menu with Refresh, Select cinema, Play trailer, Setup
-and, on legacy skins, Change view / Box office info. The main labels and status
-texts are localized for German and English. The new layout was tested on
-DefaultWideHD, the generic fallback on Titan, and Apollo. Apollo-specific files
-are installed into the skin root and the Darkness/default/Fanart themes, so the
-theme override no longer forces the old facade layout. Old facade skins render the facade list, poster, genre,
+F9/MENU opens a ShowTimes menu with Refresh, Select cinema, filters, favorites,
+Play trailer, Setup and, on legacy skins, Change view / Box office info. The
+main labels and status texts are localized for German and English. The four
+bundled layouts (DefaultWideHD, Backdrop, Apollo and the generic fallback) are
+checked by `Tests\run-skin-matrix.ps1` against the 1920x1080 design. Apollo
+files are installed into the skin root and the Darkness/default/Fanart themes,
+so the theme override no longer forces the old facade layout. Old facade skins render the facade list, poster, genre,
 theater, showtimes, plot and rating; some old facade layouts still overlap.
 Schedules are cached in memory and under the user temp folder, so a restart
 does not spend another SerpApi search while the cache is fresh. If a refresh
@@ -108,14 +115,16 @@ fails, an older cached schedule is shown with a warning instead of an empty
 screen; HTTP requests time out after 20 seconds. If SerpApi rejects a local
 location name, the query is retried without the location parameter; the setup
 dialog offers a location drop-down and normalizes common local country names.
-Both API keys are protected with Windows DPAPI; the values are per Windows user,
-so re-enter them after moving the config to another user or machine.
+All provider keys and the TMDB key are protected with Windows DPAPI; the values
+are per Windows user, so re-enter them after moving the config to another user
+or machine.
 
 ## Next step
 
 - live-test API Cinéma and Showtimes API with user keys;
 - polish the old facade layouts and test Show Box Office interactively;
-- add more UI tests on Titan/Apollo/PureVisionHD.
+- test on a real 4K display; the current test display is 3440x1440 and
+  MediaPortal clamps windowed mode to about 1080p.
 
 ## Documentation
 

@@ -25,7 +25,7 @@ The package contains:
 1. Open **MediaPortal Configuration**.
 2. Open the **ShowTimes** plugin setup.
 3. Enter the **SerpApi key**.
-4. Optionally enter the **TMDB key**.
+4. Optionally enter the **TMDB key** and choose **Trailer playback**.
 5. Add at least one cinema:
    - **Label**: a short name, for example `Berlin`
    - **Cinema name**: the cinema name used by the provider
@@ -84,6 +84,19 @@ plugin retries once without the location parameter.
 
 The main labels and status texts follow the MediaPortal language (German or
 English).
+
+## Trailer playback
+
+In the setup dialog, **Trailer playback** selects what happens for a trailer:
+
+- **Browser** (default): opens the TMDB YouTube URL in the default browser.
+- **OnlineVideos**: opens the installed OnlineVideos YouTube search for the
+  movie and plays the selected trailer inside MediaPortal. Direct video URLs
+  (`.mp4`, `.m3u8`, ...) play in the MediaPortal player instead. If
+  OnlineVideos is not installed, the trailer opens in the browser and a notice
+  is shown.
+
+OnlineVideos is optional; the plugin works without it.
 
 ## Streaming info
 

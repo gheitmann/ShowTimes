@@ -19,6 +19,7 @@ namespace ShowTimes
         private const string FilterFromNowName = "filterFromNow";
         private const string FilterFavoritesName = "filterFavorites";
         private const string FavoritesName = "favoriteMovies";
+        private const string TrailerPlayerName = "trailerPlayer";
 
         public string ApiKey { get; set; }
         public string TmdbApiKey { get; set; }
@@ -29,6 +30,7 @@ namespace ShowTimes
         public bool FilterFromNow { get; set; }
         public bool FilterFavorites { get; set; }
         public List<string> FavoriteMovies { get; set; }
+        public string TrailerPlayer { get; set; }
 
         public ShowTimesSettings()
         {
@@ -38,6 +40,7 @@ namespace ShowTimes
             Cinemas = new List<CinemaConfig>();
             ProviderKeys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             FavoriteMovies = new List<string>();
+            TrailerPlayer = TrailerPlayback.Browser;
         }
 
         public static ShowTimesSettings Load()
@@ -84,6 +87,8 @@ namespace ShowTimes
                     settings.FilterToday = reader.GetValueAsBool(Section, FilterTodayName, false);
                     settings.FilterFromNow = reader.GetValueAsBool(Section, FilterFromNowName, false);
                     settings.FilterFavorites = reader.GetValueAsBool(Section, FilterFavoritesName, false);
+                    settings.TrailerPlayer = TrailerPlayback.Normalize(
+                        reader.GetValueAsString(Section, TrailerPlayerName, TrailerPlayback.Browser));
 
                     string favoritesJson = reader.GetValueAsString(Section, FavoritesName, string.Empty);
                     if (!string.IsNullOrEmpty(favoritesJson))
@@ -142,6 +147,7 @@ namespace ShowTimes
                 writer.SetValue(Section, FilterTodayName, FilterToday ? "yes" : "no");
                 writer.SetValue(Section, FilterFromNowName, FilterFromNow ? "yes" : "no");
                 writer.SetValue(Section, FilterFavoritesName, FilterFavorites ? "yes" : "no");
+                writer.SetValue(Section, TrailerPlayerName, TrailerPlayback.Normalize(TrailerPlayer));
                 writer.SetValue(Section, FavoritesName, JsonConvert.SerializeObject(FavoriteMovies));
                 writer.SetValue(Section, CinemasName, JsonConvert.SerializeObject(Cinemas));
             }
