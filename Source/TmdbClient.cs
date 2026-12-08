@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Security.Cryptography;
@@ -20,7 +21,7 @@ namespace ShowTimes
         private const string PosterRoot = "https://image.tmdb.org/t/p/w500";
         private const string BackdropRoot = "https://image.tmdb.org/t/p/w1280";
 
-        public TmdbMovieInfo Resolve(string movieName, string language, string apiKey)
+        public TmdbMovieInfo Resolve(string movieName, string language, string apiKey, string region = null)
         {
             if (string.IsNullOrEmpty(apiKey) || string.IsNullOrEmpty(movieName))
             {
@@ -46,7 +47,7 @@ namespace ShowTimes
                 return null;
             }
 
-            LoadDetails(info, lang, apiKey);
+            LoadDetails(info, lang, apiKey, region);
             return info;
         }
 
@@ -160,7 +161,7 @@ namespace ShowTimes
             return BackdropRoot + info.BackdropPath;
         }
 
-        public TmdbMovieInfo ParseDetails(string json, TmdbMovieInfo info)
+        public TmdbMovieInfo ParseDetails(string json, TmdbMovieInfo info, string region = null)
         {
             if (info == null || string.IsNullOrEmpty(json))
             {
@@ -242,6 +243,21 @@ namespace ShowTimes
                     }
                 }
 
+                if (!string.IsNullOrEmpty(region))
+                {
+                    JToken watch = root["watch/providers"];
+                    JObject watchResults = watch == null ? null : watch["results"] as JObject;
+                    JObject regionToken = watchResults == null ? null : watchResults[region.ToUpperInvariant()] as JObject;
+                    if (regionToken != null)
+                    {
+                        List<string> providers = new List<string>();
+                        AddProviders(regionToken["flatrate"] as JArray, providers);
+                        AddProviders(regionToken["rent"] as JArray, providers);
+                        AddProviders(regionToken["buy"] as JArray, providers);
+                        info.Streaming = string.Join(", ", providers.ToArray());
+                    }
+                }
+
                 JToken videos = root["videos"];
                 JArray results = videos == null ? null : videos["results"] as JArray;
                 if (results != null)
@@ -267,16 +283,45 @@ namespace ShowTimes
             return info;
         }
 
-        private void LoadDetails(TmdbMovieInfo info, string language, string apiKey)
+        private void LoadDetails(TmdbMovieInfo info, string language, string apiKey, string region)
         {
             string url = ApiRoot + "/movie/" + info.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)
                 + "?api_key=" + Uri.EscapeDataString(apiKey)
                 + "&language=" + Uri.EscapeDataString(language)
-                + "&append_to_response=videos,credits";
+                + "&append_to_response=videos,credits,watch/providers";
             string json = DownloadString(url);
             if (json != null)
             {
-                ParseDetails(json, info);
+                ParseDetails(json, info, region);
+            }
+        }
+
+        private static void AddProviders(JArray items, List<string> providers)
+        {
+            if (items == null)
+            {
+                return;
+            }
+            foreach (JObject item in items)
+            {
+                string name = (string)item["provider_name"];
+                if (string.IsNullOrEmpty(name))
+                {
+                    continue;
+                }
+                bool exists = false;
+                foreach (string provider in providers)
+                {
+                    if (string.Equals(provider, name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists)
+                {
+                    providers.Add(name);
+                }
             }
         }
 

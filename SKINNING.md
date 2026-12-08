@@ -32,6 +32,10 @@ ShowTimes layout). Both accept the same item list.
 - `#st_movie_link`
 - `#st_showtime_count`
 - `#showtimes_nextupdate`
+- `#st_streaming`
+- `#st_filter`
+- `#st_movie_favorite`
+- `#st_showtime_total`
 - `#st_movie_poster`
 - `#st_movie_fanart`
 - `#st_movie_overview`
@@ -48,9 +52,14 @@ ShowTimes layout). Both accept the same item list.
   `#ShowTimes.NextUpdateLabel` (localized UI labels)
 
 The poster and fanart properties contain local cached file paths, not remote
-URLs. `#st_trailer` is a YouTube watch URL. The poster and fanart image
-controls are hidden when no TMDB file is available, so a placeholder texture
-is not left visible.
+URLs. `#st_trailer` is a YouTube watch URL. `#st_streaming` lists TMDB watch
+providers for the cinema country. `#st_filter` is a comma-separated description
+of the active filters; `#st_movie_favorite` is `true` or `false`. The poster and
+fanart image controls are hidden when no TMDB file is available, so a
+placeholder texture is not left visible.
+
+Cinemas can use SerpApi, API Cinéma or Showtimes API; the skin is independent of
+the provider.
 
 ## Navigation
 

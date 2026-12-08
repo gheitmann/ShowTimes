@@ -42,6 +42,14 @@ namespace ShowTimes
         public static string Loading { get { return IsGerman ? "Lade" : "Loading"; } }
         public static string NoCinemas { get { return IsGerman ? "Keine Kinos konfiguriert. MENU drücken oder das Plugin-Setup verwenden." : "No cinemas configured. Press MENU or use the plugin setup."; } }
         public static string MissingKey { get { return IsGerman ? "SerpApi-Key fehlt. MENU drücken oder das Plugin-Setup verwenden." : "SerpApi key is missing. Press MENU or use the plugin setup."; } }
+        public static string MissingProviderKey { get { return IsGerman ? "API-Key fehlt für" : "API key is missing for"; } }
+        public static string TodayOnly { get { return IsGerman ? "Nur heute" : "Today only"; } }
+        public static string FromNow { get { return IsGerman ? "Ab jetzt" : "From now"; } }
+        public static string FavoritesOnly { get { return IsGerman ? "Nur Favoriten" : "Favorites only"; } }
+        public static string AddFavorite { get { return IsGerman ? "Zu Favoriten" : "Add to favorites"; } }
+        public static string RemoveFavorite { get { return IsGerman ? "Aus Favoriten entfernen" : "Remove from favorites"; } }
+        public static string NoFilterMatches { get { return IsGerman ? "Keine Einträge für den aktuellen Filter." : "No entries match the current filter."; } }
+        public static string Streaming { get { return IsGerman ? "Streaming" : "Streaming"; } }
         public static string Error { get { return IsGerman ? "Fehler" : "Error"; } }
         public static string NoShowtimes { get { return IsGerman ? "Keine Vorstellungen gefunden für" : "No showtimes found for"; } }
         public static string MovieEntries { get { return IsGerman ? "Filmeinträge von" : "movie entries from"; } }

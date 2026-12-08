@@ -3,8 +3,11 @@
 This repository contains a clean-room MediaPortal 1 ShowTimes prototype.
 
 - No old ShowTimes or MTSA code or binaries are used.
-- Showtime data is retrieved through the SerpApi Google Showtimes result type.
-  Users need their own SerpApi key and must follow SerpApi's and Google's terms.
+- Showtime data is retrieved through SerpApi Google Showtimes, API Cinéma or
+  Showtimes API. Users need their own key for the selected provider and must
+  follow that provider's terms.
+- API Cinéma and Showtimes API are independent third-party services; this
+  project is not affiliated with them.
 - Optional movie metadata and images come from TMDB. Users need their own TMDB
   key and must follow TMDB's terms. This product uses the TMDB API but is not
   endorsed or certified by TMDB.

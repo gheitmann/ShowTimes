@@ -1,11 +1,20 @@
 # ShowTimes
 
-Clean-room MediaPortal 1 ShowTimes plugin using the SerpApi Google Showtimes
-result type. It does not use the old Micropolis/Nephilim binaries or the
-retired MTSA executable.
+Clean-room MediaPortal 1 ShowTimes plugin using SerpApi Google Showtimes,
+API Cinéma or Showtimes API. It does not use the old Micropolis/Nephilim
+binaries or the retired MTSA executable.
+
+## Providers
+
+- **SerpApi Google Showtimes** (default, tested)
+- **API Cinéma** for DE/FR/GB/US/AU/NL (implemented, requires an API key)
+- **Showtimes API** for GB/IE/NL/BE/LU/US/CA (implemented, requires a token)
+
+Each cinema can use a different provider. Every provider needs the user's own
+key; no shared key is included.
 
 Release:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v1.0.1>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v1.2.0>
 
 ## What it proves
 
@@ -20,6 +29,8 @@ Release:
 - MediaPortal 1.39 installed (for `Newtonsoft.Json.dll`) or another copy of
   `Newtonsoft.Json.dll`
 - A SerpApi key with the free plan (250 searches/month) or a paid plan
+- Optional: API Cinéma or Showtimes API key for those providers
+- Optional: a TMDB key for posters, credits, streaming info and trailers
 
 ## Build
 
@@ -77,9 +88,9 @@ SerpApi and TMDB keys and the cinema list, a schedule list, a detail pane and
 the old `#st_*` properties. See `docs/PROTOTYPE.md` and `SKINNING.md`.
 
 The plugin was opened in the x64 client and fetched the Berlin schedule
-live (76 entries). Cinema switching, the refresh button, the setup dialog and
-the TMDB poster/fanart/trailer lookup were tested in the running client. An
-MPE1 is built and verified structurally, installed and uninstalled in an
+live. Cinema switching, refresh, context menu, filters/favorites, setup dialog
+and TMDB poster/fanart/streaming/trailer were tested in the running client.
+An MPE1 is built and verified structurally, installed and uninstalled in an
 isolated target.
 
 F9/MENU opens a ShowTimes menu with Refresh, Select cinema, Play trailer, Setup
@@ -100,6 +111,7 @@ so re-enter them after moving the config to another user or machine.
 
 ## Next step
 
+- live-test API Cinéma and Showtimes API with user keys;
 - polish the old facade layouts and test Show Box Office interactively;
 - add more UI tests on Titan/Apollo/PureVisionHD.
 

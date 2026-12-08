@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.0
+
+- Added API Cinéma provider (DE/FR/GB/US/AU/NL).
+- Added Showtimes API provider (GB/IE/NL/BE/LU/US/CA).
+- Per-cinema provider selection and provider-specific DPAPI keys.
+- Provider-aware cache keys.
+- Setup "Test cinema" button.
+- Provider factory and parser helper tests; live use needs user keys.
+
+## 1.1.0
+
+- Provider abstraction (`IShowtimeProvider`) with SerpApi as default.
+- Filters: today only, from now, favorites only.
+- Favorites persist across restarts.
+- TMDB watch providers/streaming info (`#st_streaming`).
+- New skin properties `#st_filter`, `#st_movie_favorite`, `#st_showtime_total`.
+- Provider-key migration and DPAPI storage.
+
 ## 1.0.1
 
 - Fixed poster binding for custom skins: poster control must use id 55, not

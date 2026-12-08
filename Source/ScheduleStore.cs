@@ -88,7 +88,8 @@ namespace ShowTimes
 
         public static string PathFor(CinemaConfig cinema, string folder)
         {
-            string key = (cinema == null ? string.Empty : cinema.Name) + "|"
+            string key = (cinema == null ? string.Empty : cinema.Provider) + "|"
+                + (cinema == null ? string.Empty : cinema.Name) + "|"
                 + (cinema == null ? string.Empty : cinema.Location) + "|"
                 + (cinema == null ? string.Empty : cinema.EffectiveQuery);
             return Path.Combine(folder, Hash(key) + ".json");

@@ -8,9 +8,12 @@ using Newtonsoft.Json.Linq;
 
 namespace ShowTimes
 {
-    public sealed class SerpApiClient
+    public sealed class SerpApiClient : IShowtimeProvider
     {
         private const string Endpoint = "https://serpapi.com/search.json";
+
+        public string Id { get { return ShowtimeProviders.SerpApi; } }
+        public string DisplayName { get { return ShowtimeProviders.DisplayName(Id); } }
 
         public CinemaSchedule Fetch(CinemaConfig cinema, string apiKey)
         {
@@ -169,6 +172,7 @@ namespace ShowTimes
                 return schedule;
             }
 
+            int dayIndex = 0;
             foreach (JObject dayToken in days)
             {
                 JArray movies = dayToken["movies"] as JArray;
@@ -179,6 +183,8 @@ namespace ShowTimes
 
                 ShowtimeDay day = new ShowtimeDay();
                 day.Day = (string)dayToken["day"];
+                day.Date = DateTime.Today.AddDays(dayIndex);
+                dayIndex++;
 
                 foreach (JObject movieToken in movies)
                 {

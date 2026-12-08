@@ -11,6 +11,7 @@ namespace ShowTimes
         public string Location { get; set; }
         public string Gl { get; set; }
         public string Hl { get; set; }
+        public string Provider { get; set; }
 
         public CinemaConfig()
         {
@@ -20,6 +21,7 @@ namespace ShowTimes
             Location = string.Empty;
             Gl = "us";
             Hl = "en";
+            Provider = "serpapi";
         }
 
         public CinemaConfig Clone()
@@ -31,7 +33,8 @@ namespace ShowTimes
                 Query = Query,
                 Location = Location,
                 Gl = Gl,
-                Hl = Hl
+                Hl = Hl,
+                Provider = Provider
             };
         }
 
@@ -107,11 +110,13 @@ namespace ShowTimes
     public sealed class ShowtimeDay
     {
         public string Day { get; set; }
+        public DateTime Date { get; set; }
         public List<ShowtimeMovie> Movies { get; set; }
 
         public ShowtimeDay()
         {
             Day = string.Empty;
+            Date = DateTime.MinValue;
             Movies = new List<ShowtimeMovie>();
         }
     }
@@ -131,6 +136,7 @@ namespace ShowTimes
         public string Genres { get; set; }
         public string Director { get; set; }
         public string Cast { get; set; }
+        public string Streaming { get; set; }
         public string PosterFile { get; set; }
         public string BackdropFile { get; set; }
 
@@ -146,6 +152,7 @@ namespace ShowTimes
             Genres = string.Empty;
             Director = string.Empty;
             Cast = string.Empty;
+            Streaming = string.Empty;
             PosterFile = string.Empty;
             BackdropFile = string.Empty;
         }

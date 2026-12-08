@@ -42,6 +42,10 @@ internal static class TestScheduleStore
             schedule.Days.Add(day);
 
             ScheduleStore.Save(schedule, folder);
+            CinemaConfig otherProvider = cinema.Clone();
+            otherProvider.Provider = "apicinema";
+            Check(ScheduleStore.PathFor(cinema, folder) != ScheduleStore.PathFor(otherProvider, folder),
+                "provider changes cache path");
             CinemaSchedule loaded;
             Check(ScheduleStore.TryLoadFresh(cinema, 60, folder, out loaded), "fresh cache loads");
             Check(loaded != null && loaded.Days.Count == 1, "day count");

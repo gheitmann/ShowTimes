@@ -14,7 +14,15 @@ repository and does not add anything to the Backdrop skin repository.
 - Location is an editable combo box with common SerpApi-supported English
   places. Local country names such as `Deutschland` are normalized to
   `Germany` on save.
-- `SerpApiClient` using the verified Google Showtimes result type.
+- Provider abstraction (`IShowtimeProvider`) with:
+  - `SerpApiClient` (Google Showtimes, default)
+  - `ApiCinemaClient` (API Cinéma, DE/FR/GB/US/AU/NL)
+  - `ShowtimesApiClient` (Showtimes API, GB/IE/NL/BE/LU/US/CA)
+- Per-cinema provider selection and provider-specific DPAPI keys.
+- Setup "Test cinema" button that validates the selected provider/cinema.
+- Filters: today only, from now, favorites only; favorites persist.
+- TMDB watch providers in the detail pane (`#st_streaming`).
+- Provider-aware memory/disk cache keys.
 - `TmdbClient` for localized title, year, rating, overview, runtime, genres,
   director, cast, poster, fanart and YouTube trailer. Images are cached under
   the user temp folder.
@@ -108,6 +116,15 @@ repository and does not add anything to the Backdrop skin repository.
   rating, poster, backdrop and German YouTube trailer; poster download OK.
 - TMDB in the running client: poster, dimmed fanart, localized overview,
   year/rating and trailer link rendered in the detail pane.
+- TMDB watch-provider fixture: `Netflix, Amazon Prime Video, Apple TV`.
+- Provider factory test: SerpApi/API Cinéma/Showtimes API creation, country
+  mapping, day labels and error extraction.
+- Setup form with four key fields, provider combo and "Test cinema" rendered.
+- Filters in the x64 client: "Today only" reduced 51 entries to 25; favorite
+  filter showed the selected movie on both days.
+- Graceful client exit wrote `providerKeys`, `filterToday=yes`,
+  `filterFavorites=no` and the favorite movie to `MediaPortal.xml`.
+- Provider-specific keys are stored protected in the `providerKeys` JSON.
 - Legacy facade skin: the old `ShowTimesGUI.xml` and
   `common.facade.showtimes.xml` were loaded in the x64 client; the facade list,
   poster, genre, theater, showtimes, plot and star rating rendered the live
@@ -190,6 +207,9 @@ repository and does not add anything to the Backdrop skin repository.
   full Configuration dialog was not re-run interactively in this environment.
 - The location fallback covers HTTP 400 location errors; other SerpApi 400
   reasons still show the original error.
+- API Cinéma and Showtimes API are implemented against their public schemas
+  but were not live-tested in this environment because no keys are available.
+  SerpApi remains the tested default.
 - The TMDB test used a locally available key; no key is committed.
 - DPAPI is per Windows user; copying `MediaPortal.xml` to another user or
   machine invalidates the stored keys and requires re-entering them.

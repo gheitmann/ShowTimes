@@ -11,7 +11,12 @@ $exe = Join-Path $outDir "TestClient.exe"
 & $csc /nologo /target:exe /platform:anycpu /out:$exe `
     "/reference:$newtonsoft" /reference:System.dll /reference:System.Core.dll `
     (Join-Path $root "Source\ShowTimesModels.cs") `
+    (Join-Path $root "Source\IShowtimeProvider.cs") `
+    (Join-Path $root "Source\ShowtimeProviders.cs") `
+    (Join-Path $root "Source\ProviderHttp.cs") `
     (Join-Path $root "Source\SerpApiClient.cs") `
+    (Join-Path $root "Source\ApiCinemaClient.cs") `
+    (Join-Path $root "Source\ShowtimesApiClient.cs") `
     (Join-Path $root "Tests\TestClient.cs")
 if ($LASTEXITCODE -ne 0) { throw "Test compilation failed." }
 Copy-Item $newtonsoft (Join-Path $outDir "Newtonsoft.Json.dll") -Force

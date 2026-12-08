@@ -98,6 +98,10 @@ namespace ShowTimes
             Set("ShowTimes.PreviousCinema", Localization.PreviousCinema);
             Set("ShowTimes.NextCinema", Localization.NextCinema);
             Set("ShowTimes.NextUpdateLabel", Localization.NextUpdate);
+            Set("st_filter", string.Empty);
+            Set("st_movie_favorite", "false");
+            Set("st_streaming", string.Empty);
+            Set("st_showtime_total", "0");
             Set("st_genre", string.Empty);
             Set("st_director", string.Empty);
             Set("st_starring", string.Empty);
@@ -130,9 +134,12 @@ namespace ShowTimes
                 SetStatus(Localization.NoCinemas);
                 return;
             }
-            if (string.IsNullOrEmpty(settings.ApiKey))
+            CinemaConfig firstCinema = settings.ActiveCinema(0);
+            if (firstCinema != null &&
+                string.IsNullOrEmpty(settings.GetProviderKey(firstCinema.Provider)))
             {
-                SetStatus(Localization.MissingKey);
+                SetStatus(Localization.MissingProviderKey + " " +
+                    ShowtimeProviders.DisplayName(firstCinema.Provider) + ".");
                 return;
             }
             BeginLoad();
@@ -170,8 +177,9 @@ namespace ShowTimes
             }
             CinemaConfig cinema = settings.Cinemas[activeCinemaIndex];
             int maxAge = Math.Max(15, settings.RefreshMinutes);
+            string cacheKey = CacheKey(cinema);
             CinemaSchedule cached;
-            if (!force && cache.TryGetValue(cinema.Name ?? string.Empty, out cached))
+            if (!force && cache.TryGetValue(cacheKey, out cached))
             {
                 TimeSpan age = DateTime.Now - cached.FetchedAt;
                 if (age.TotalMinutes < maxAge && string.IsNullOrEmpty(cached.Error))
@@ -184,23 +192,29 @@ namespace ShowTimes
             if (!force && ScheduleStore.TryLoadFresh(cinema, maxAge, ScheduleStore.DefaultFolder, out diskCached))
             {
                 Log.Info("ShowTimes: using disk cache for {0}", cinema.DisplayName);
-                cache[cinema.Name ?? string.Empty] = diskCached;
+                cache[cacheKey] = diskCached;
                 ApplySchedule(diskCached);
                 return;
             }
-            string apiKey = settings.ApiKey;
+            IShowtimeProvider provider = ShowtimeProviders.Create(cinema.Provider);
+            string apiKey = settings.GetProviderKey(cinema.Provider ?? ShowtimeProviders.SerpApi);
+            if (string.IsNullOrEmpty(apiKey))
+            {
+                SetStatus(Localization.MissingProviderKey + " " + provider.DisplayName + ".");
+                return;
+            }
             int request = ++scheduleRequest;
             loading = true;
             scheduleReady = false;
             SetStatus(Localization.Loading + " " + cinema.DisplayName + "...");
-            Log.Info("ShowTimes: loading {0}", cinema.DisplayName);
+            Log.Info("ShowTimes: loading {0} via {1}", cinema.DisplayName, provider.DisplayName);
 
             ThreadPool.QueueUserWorkItem(delegate
             {
                 CinemaSchedule schedule;
                 try
                 {
-                    schedule = new SerpApiClient().Fetch(cinema, apiKey);
+                    schedule = provider.Fetch(cinema, apiKey);
                 }
                 catch (Exception ex)
                 {
@@ -280,7 +294,7 @@ namespace ShowTimes
             lastSchedule = schedule;
             if (schedule.Cinema != null && !string.IsNullOrEmpty(schedule.Cinema.Name) && string.IsNullOrEmpty(schedule.Error))
             {
-                cache[schedule.Cinema.Name] = schedule;
+                cache[CacheKey(schedule.Cinema)] = schedule;
                 ScheduleStore.Save(schedule, ScheduleStore.DefaultFolder);
             }
             buildingSchedule = true;
@@ -306,7 +320,6 @@ namespace ShowTimes
             }
 
             entries = new List<MovieEntry>();
-            List<GUIListItem> addedItems = new List<GUIListItem>();
             foreach (ShowtimeDay day in schedule.Days)
             {
                 foreach (ShowtimeMovie movie in day.Movies)
@@ -315,36 +328,163 @@ namespace ShowTimes
                     entry.Day = day;
                     entry.Movie = movie;
                     entries.Add(entry);
-
-                    GUIListItem item = new GUIListItem((day.Day ?? string.Empty) + "  -  " + movie.Name);
-                    item.ItemId = entries.Count - 1;
-                    item.Label2 = string.Empty;
-                    item.Label3 = string.Empty;
-                    AddScheduleItem(item);
-                    addedItems.Add(item);
                 }
             }
 
             Log.Info("ShowTimes: {0} entries, error={1}", entries.Count, schedule.Error ?? string.Empty);
-            Set("st_showtime_count", entries.Count.ToString(CultureInfo.InvariantCulture));
+            Set("st_showtime_total", entries.Count.ToString(CultureInfo.InvariantCulture));
             Set("st_theater", schedule.Cinema == null ? string.Empty : schedule.Cinema.Name);
             Set("showtimes_nextupdate", DateTime.Now.AddMinutes(settings.RefreshMinutes).ToString("dd.MM. HH:mm", CultureInfo.InvariantCulture));
+            RebuildList();
+        }
 
-            if (entries.Count == 0)
+        private void RebuildList()
+        {
+            buildingSchedule = true;
+            pendingSelectionIndex = -1;
+            ClearSchedule();
+            if (ActiveDetails != null)
+            {
+                ActiveDetails.Label = string.Empty;
+            }
+
+            List<GUIListItem> addedItems = new List<GUIListItem>();
+            int firstEntry = -1;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                MovieEntry entry = entries[i];
+                if (!MatchesFilter(entry))
+                {
+                    continue;
+                }
+                GUIListItem item = new GUIListItem((entry.Day.Day ?? string.Empty) + "  -  " + entry.Movie.Name);
+                item.ItemId = i;
+                item.Label2 = string.Empty;
+                item.Label3 = string.Empty;
+                AddScheduleItem(item);
+                addedItems.Add(item);
+                if (firstEntry < 0)
+                {
+                    firstEntry = i;
+                }
+            }
+
+            Set("st_showtime_count", addedItems.Count.ToString(CultureInfo.InvariantCulture));
+            Set("st_filter", FilterDescription());
+            if (addedItems.Count == 0)
             {
                 buildingSchedule = false;
-                SetStatus(Localization.NoShowtimes + " " + (schedule.Cinema == null ? "this cinema" : schedule.Cinema.Name) + ".");
+                if (entries.Count == 0)
+                {
+                    SetStatus(Localization.NoShowtimes + " " +
+                        (lastSchedule == null || lastSchedule.Cinema == null ? "this cinema" : lastSchedule.Cinema.Name) + ".");
+                }
+                else
+                {
+                    SetStatus(Localization.NoFilterMatches);
+                }
                 return;
             }
 
-            SetStatus(entries.Count + " " + Localization.MovieEntries + " " + (schedule.Cinema == null ? "the cinema" : schedule.Cinema.Name) + ".");
+            SetStatus(addedItems.Count + " " + Localization.MovieEntries + " " +
+                (lastSchedule == null || lastSchedule.Cinema == null ? "the cinema" : lastSchedule.Cinema.Name) + ".");
             SelectFirstScheduleItem();
-            DisplayEntry(0);
+            DisplayEntry(firstEntry);
             foreach (GUIListItem item in addedItems)
             {
                 item.OnItemSelected += OnItemSelected;
             }
             buildingSchedule = false;
+        }
+
+        private bool MatchesFilter(MovieEntry entry)
+        {
+            if (settings == null)
+            {
+                return true;
+            }
+            if (settings.FilterFavorites && !settings.IsFavorite(entry.Movie.Name))
+            {
+                return false;
+            }
+            if (entry.Day.Date == DateTime.MinValue)
+            {
+                return true;
+            }
+            if (settings.FilterToday && entry.Day.Date.Date != DateTime.Today)
+            {
+                return false;
+            }
+            if (settings.FilterFromNow)
+            {
+                if (entry.Day.Date.Date < DateTime.Today)
+                {
+                    return false;
+                }
+                if (entry.Day.Date.Date == DateTime.Today && !HasFutureTime(entry.Movie))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static bool HasFutureTime(ShowtimeMovie movie)
+        {
+            DateTime now = DateTime.Now;
+            foreach (ShowtimeShowing showing in movie.Showings)
+            {
+                foreach (string time in showing.Times)
+                {
+                    DateTime parsed;
+                    if (DateTime.TryParse(time, out parsed))
+                    {
+                        if (parsed.TimeOfDay >= now.TimeOfDay)
+                        {
+                            return true;
+                        }
+                    }
+                    else
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private string FilterDescription()
+        {
+            if (settings == null || (!settings.FilterToday && !settings.FilterFromNow && !settings.FilterFavorites))
+            {
+                return string.Empty;
+            }
+            List<string> parts = new List<string>();
+            if (settings.FilterToday)
+            {
+                parts.Add(Localization.TodayOnly);
+            }
+            if (settings.FilterFromNow)
+            {
+                parts.Add(Localization.FromNow);
+            }
+            if (settings.FilterFavorites)
+            {
+                parts.Add(Localization.FavoritesOnly);
+            }
+            return string.Join(", ", parts.ToArray());
+        }
+
+        private static string CacheKey(CinemaConfig cinema)
+        {
+            if (cinema == null)
+            {
+                return string.Empty;
+            }
+            return (cinema.Provider ?? string.Empty) + "|"
+                + (cinema.Name ?? string.Empty) + "|"
+                + (cinema.Location ?? string.Empty) + "|"
+                + (cinema.EffectiveQuery ?? string.Empty);
         }
 
         private GUIListControl scheduleList
@@ -450,6 +590,7 @@ namespace ShowTimes
             Set("st_moviedate", entry.Day.Day);
             Set("st_showtimes", movie.TimesText);
             Set("st_movie_link", movie.Link);
+            Set("st_movie_favorite", settings != null && settings.IsFavorite(movie.Name) ? "true" : "false");
             if (legacyShowtimesLabel != null)
             {
                 legacyShowtimesLabel.Label = movie.TimesText;
@@ -459,7 +600,8 @@ namespace ShowTimes
             string language = TmdbClient.LanguageCode(
                 cinema == null ? "us" : cinema.Gl,
                 cinema == null ? "en" : cinema.Hl);
-            string key = (movie.Name ?? string.Empty) + "|" + language;
+            string region = cinema == null ? string.Empty : cinema.Gl;
+            string key = (movie.Name ?? string.Empty) + "|" + language + "|" + region;
             TmdbMovieInfo info;
             if (metadataCache.TryGetValue(key, out info))
             {
@@ -487,7 +629,9 @@ namespace ShowTimes
             ThreadPool.QueueUserWorkItem(delegate
             {
                 TmdbClient client = new TmdbClient();
-                TmdbMovieInfo info = client.Resolve(movieName, language, apiKey);
+                CinemaConfig regionCinema = settings == null ? null : settings.ActiveCinema(activeCinemaIndex);
+                string region = regionCinema == null ? null : regionCinema.Gl;
+                TmdbMovieInfo info = client.Resolve(movieName, language, apiKey, region);
                 if (info != null)
                 {
                     info.PosterFile = client.DownloadImage(client.PosterUrl(info), "poster-" + info.Id.ToString(CultureInfo.InvariantCulture));
@@ -535,6 +679,7 @@ namespace ShowTimes
             Set("st_starring", info.Cast);
             Set("st_tmdb_id", info.Id.ToString(CultureInfo.InvariantCulture));
             Set("st_trailer", info.TrailerUrl);
+            Set("st_streaming", info.Streaming);
             currentTrailerUrl = info.TrailerUrl ?? string.Empty;
             SetPoster(info.PosterFile);
             if (fanartImage != null)
@@ -560,6 +705,7 @@ namespace ShowTimes
             Set("st_starring", string.Empty);
             Set("st_tmdb_id", string.Empty);
             Set("st_trailer", string.Empty);
+            Set("st_streaming", string.Empty);
             Set("st_extra", string.Empty);
             currentTrailerUrl = string.Empty;
             SetPoster(string.Empty);
@@ -599,6 +745,11 @@ namespace ShowTimes
                 {
                     text.AppendLine();
                     text.AppendLine("Trailer: " + info.TrailerUrl);
+                }
+                if (!string.IsNullOrEmpty(info.Streaming))
+                {
+                    text.AppendLine();
+                    text.AppendLine(Localization.Streaming + ": " + info.Streaming);
                 }
             }
             text.AppendLine();
@@ -753,10 +904,24 @@ namespace ShowTimes
             {
                 return;
             }
+            string todayItem = (settings != null && settings.FilterToday ? "[x] " : "[ ] ") + Localization.TodayOnly;
+            string fromNowItem = (settings != null && settings.FilterFromNow ? "[x] " : "[ ] ") + Localization.FromNow;
+            string favoritesItem = (settings != null && settings.FilterFavorites ? "[x] " : "[ ] ") + Localization.FavoritesOnly;
+            bool favorite = false;
+            if (entries != null && currentIndex >= 0 && currentIndex < entries.Count)
+            {
+                favorite = settings != null && settings.IsFavorite(entries[currentIndex].Movie.Name);
+            }
+            string favoriteItem = favorite ? Localization.RemoveFavorite : Localization.AddFavorite;
+
             menu.Reset();
             menu.SetHeading(Localization.ShowTimes);
             menu.Add(Localization.Refresh);
             menu.Add(Localization.SelectCinema);
+            menu.Add(todayItem);
+            menu.Add(fromNowItem);
+            menu.Add(favoritesItem);
+            menu.Add(favoriteItem);
             if (!string.IsNullOrEmpty(currentTrailerUrl))
             {
                 menu.Add(Localization.PlayTrailer);
@@ -781,6 +946,34 @@ namespace ShowTimes
             else if (selected == Localization.SelectCinema)
             {
                 SelectCinema();
+            }
+            else if (selected == todayItem)
+            {
+                settings.FilterToday = !settings.FilterToday;
+                settings.Save();
+                RebuildList();
+            }
+            else if (selected == fromNowItem)
+            {
+                settings.FilterFromNow = !settings.FilterFromNow;
+                settings.Save();
+                RebuildList();
+            }
+            else if (selected == favoritesItem)
+            {
+                settings.FilterFavorites = !settings.FilterFavorites;
+                settings.Save();
+                RebuildList();
+            }
+            else if (selected == favoriteItem)
+            {
+                if (entries != null && currentIndex >= 0 && currentIndex < entries.Count)
+                {
+                    settings.ToggleFavorite(entries[currentIndex].Movie.Name);
+                    settings.Save();
+                    DisplayEntry(currentIndex);
+                    RebuildList();
+                }
             }
             else if (selected == Localization.PlayTrailer)
             {
@@ -885,7 +1078,7 @@ namespace ShowTimes
             {
                 if (IsLegacySkin)
                 {
-                    ShowMessage("ShowTimes", "Box office data is not available in this prototype.");
+                    ShowMessage(Localization.ShowTimes, Localization.BoxOfficeUnavailable);
                 }
                 else
                 {

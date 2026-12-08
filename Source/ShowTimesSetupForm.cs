@@ -12,13 +12,17 @@ namespace ShowTimes
         private readonly ListBox cinemaList;
         private readonly TextBox apiKeyBox;
         private readonly TextBox tmdbKeyBox;
+        private readonly TextBox apiCinemaKeyBox;
+        private readonly TextBox showtimesApiKeyBox;
         private readonly TextBox labelBox;
         private readonly TextBox nameBox;
+        private readonly ComboBox providerBox;
         private readonly TextBox queryBox;
         private readonly ComboBox locationBox;
         private readonly TextBox glBox;
         private readonly TextBox hlBox;
         private readonly NumericUpDown refreshBox;
+        private readonly Label testResultLabel;
         private int currentIndex = -1;
         private bool loading;
 
@@ -69,7 +73,7 @@ namespace ShowTimes
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = false;
             MinimizeBox = false;
-            ClientSize = new Size(900, 620);
+            ClientSize = new Size(900, 700);
 
             Label apiLabel = new Label();
             apiLabel.Text = "SerpApi key:";
@@ -79,7 +83,7 @@ namespace ShowTimes
             apiKeyBox = new TextBox();
             apiKeyBox.SetBounds(108, 12, 500, 24);
             apiKeyBox.UseSystemPasswordChar = true;
-            apiKeyBox.Text = this.settings.ApiKey ?? string.Empty;
+            apiKeyBox.Text = this.settings.GetProviderKey(ShowtimeProviders.SerpApi);
             Controls.Add(apiKeyBox);
 
             Label tmdbLabel = new Label();
@@ -98,6 +102,28 @@ namespace ShowTimes
             tmdbHint.SetBounds(630, 44, 250, 40);
             Controls.Add(tmdbHint);
 
+            Label apiCinemaLabel = new Label();
+            apiCinemaLabel.Text = "API Cinéma key:";
+            apiCinemaLabel.SetBounds(14, 82, 100, 22);
+            Controls.Add(apiCinemaLabel);
+
+            apiCinemaKeyBox = new TextBox();
+            apiCinemaKeyBox.SetBounds(120, 80, 488, 24);
+            apiCinemaKeyBox.UseSystemPasswordChar = true;
+            apiCinemaKeyBox.Text = this.settings.GetProviderKey(ShowtimeProviders.ApiCinema);
+            Controls.Add(apiCinemaKeyBox);
+
+            Label showtimesApiLabel = new Label();
+            showtimesApiLabel.Text = "Showtimes key:";
+            showtimesApiLabel.SetBounds(14, 116, 100, 22);
+            Controls.Add(showtimesApiLabel);
+
+            showtimesApiKeyBox = new TextBox();
+            showtimesApiKeyBox.SetBounds(120, 114, 488, 24);
+            showtimesApiKeyBox.UseSystemPasswordChar = true;
+            showtimesApiKeyBox.Text = this.settings.GetProviderKey(ShowtimeProviders.ShowtimesApi);
+            Controls.Add(showtimesApiKeyBox);
+
             Label refreshLabel = new Label();
             refreshLabel.Text = "Refresh (minutes):";
             refreshLabel.SetBounds(630, 14, 120, 22);
@@ -112,62 +138,73 @@ namespace ShowTimes
 
             GroupBox cinemasGroup = new GroupBox();
             cinemasGroup.Text = "Cinemas";
-            cinemasGroup.SetBounds(14, 82, 250, 480);
+            cinemasGroup.SetBounds(14, 150, 250, 430);
             Controls.Add(cinemasGroup);
 
             cinemaList = new ListBox();
-            cinemaList.SetBounds(12, 24, 226, 392);
+            cinemaList.SetBounds(12, 24, 226, 320);
             cinemaList.SelectedIndexChanged += delegate { OnCinemaSelected(); };
             cinemasGroup.Controls.Add(cinemaList);
 
             Button addButton = new Button();
             addButton.Text = "Add";
-            addButton.SetBounds(12, 432, 70, 28);
+            addButton.SetBounds(12, 360, 70, 28);
             addButton.Click += delegate { AddCinema(); };
             cinemasGroup.Controls.Add(addButton);
 
             Button removeButton = new Button();
             removeButton.Text = "Remove";
-            removeButton.SetBounds(88, 432, 70, 28);
+            removeButton.SetBounds(88, 360, 70, 28);
             removeButton.Click += delegate { RemoveCinema(); };
             cinemasGroup.Controls.Add(removeButton);
 
             Button updateButton = new Button();
             updateButton.Text = "Apply";
-            updateButton.SetBounds(164, 432, 74, 28);
+            updateButton.SetBounds(164, 360, 74, 28);
             updateButton.Click += delegate { ApplyFields(); };
             cinemasGroup.Controls.Add(updateButton);
 
             GroupBox editorGroup = new GroupBox();
             editorGroup.Text = "Selected cinema";
-            editorGroup.SetBounds(280, 82, 606, 480);
+            editorGroup.SetBounds(280, 150, 606, 430);
             Controls.Add(editorGroup);
 
             int y = 30;
             labelBox = AddField(editorGroup, "Label", ref y);
             nameBox = AddField(editorGroup, "Cinema name", ref y);
-            queryBox = AddField(editorGroup, "SerpApi query", ref y);
+            providerBox = AddProviderField(editorGroup, ref y);
+            queryBox = AddField(editorGroup, "Provider query / ID", ref y);
             locationBox = AddLocationField(editorGroup, ref y);
             glBox = AddField(editorGroup, "Country (gl)", ref y);
             hlBox = AddField(editorGroup, "Language (hl)", ref y);
 
             Label hint = new Label();
-            hint.Text = "Query examples:\nCinemaxX Berlin Potsdamer Platz showtimes\nOdeon Leicester Square showtimes\n\n"
-                + "Broad queries such as \"movies\" or \"Kino Berlin\" return no showtimes.\n"
-                + "Location: choose a supported English place or type your own.\n"
-                + "Local country names such as \"Deutschland\" are not supported.";
-            hint.SetBounds(18, 300, 570, 100);
+            hint.Text = "SerpApi: use the cinema name + showtimes and an English location.\n"
+                + "API Cinéma / Showtimes API: cinema is resolved by name or query/ID.\n"
+                + "Broad queries such as \"movies\" or \"Kino Berlin\" return no showtimes.";
+            hint.SetBounds(18, 285, 570, 70);
             editorGroup.Controls.Add(hint);
+
+            Button testButton = new Button();
+            testButton.Text = "Test cinema";
+            testButton.SetBounds(18, 370, 120, 28);
+            testButton.Click += delegate { TestCinema(); };
+            editorGroup.Controls.Add(testButton);
+
+            testResultLabel = new Label();
+            testResultLabel.SetBounds(150, 370, 430, 28);
+            testResultLabel.Text = string.Empty;
+            editorGroup.Controls.Add(testResultLabel);
 
             Button saveButton = new Button();
             saveButton.Text = "Save";
-            saveButton.SetBounds(690, 580, 90, 30);
+            saveButton.SetBounds(690, 650, 90, 30);
             saveButton.Click += delegate { SaveAndClose(); };
             Controls.Add(saveButton);
 
             Button cancelButton = new Button();
             cancelButton.Text = "Cancel";
-            cancelButton.SetBounds(790, 580, 90, 30);
+            cancelButton.SetBounds(790, 650, 90, 30);
             cancelButton.DialogResult = DialogResult.Cancel;
             Controls.Add(cancelButton);
 
@@ -231,6 +268,100 @@ namespace ShowTimes
             }
         }
 
+        private ComboBox AddProviderField(Control parent, ref int y)
+        {
+            Label caption = new Label();
+            caption.Text = "Provider:";
+            caption.SetBounds(18, y + 3, 130, 22);
+            parent.Controls.Add(caption);
+
+            ComboBox box = new ComboBox();
+            box.SetBounds(152, y, 430, 24);
+            box.DropDownStyle = ComboBoxStyle.DropDownList;
+            foreach (string id in ShowtimeProviders.Ids)
+            {
+                box.Items.Add(ShowtimeProviders.DisplayName(id));
+            }
+            parent.Controls.Add(box);
+            y += 36;
+            return box;
+        }
+
+        private static string ProviderIdFromIndex(int index)
+        {
+            string[] ids = ShowtimeProviders.Ids;
+            if (index < 0 || index >= ids.Length)
+            {
+                return ShowtimeProviders.SerpApi;
+            }
+            return ids[index];
+        }
+
+        private static int ProviderIndex(string id)
+        {
+            string[] ids = ShowtimeProviders.Ids;
+            string normalized = ShowtimeProviders.Normalize(id);
+            for (int i = 0; i < ids.Length; i++)
+            {
+                if (ids[i] == normalized)
+                {
+                    return i;
+                }
+            }
+            return 0;
+        }
+
+        private string KeyForProvider(string providerId)
+        {
+            switch (ShowtimeProviders.Normalize(providerId))
+            {
+                case ShowtimeProviders.ApiCinema:
+                    return apiCinemaKeyBox.Text.Trim();
+                case ShowtimeProviders.ShowtimesApi:
+                    return showtimesApiKeyBox.Text.Trim();
+                default:
+                    return apiKeyBox.Text.Trim();
+            }
+        }
+
+        private void TestCinema()
+        {
+            ApplyFields();
+            if (currentIndex < 0 || currentIndex >= cinemas.Count)
+            {
+                return;
+            }
+            CinemaConfig cinema = cinemas[currentIndex];
+            string providerId = ShowtimeProviders.Normalize(cinema.Provider);
+            string key = KeyForProvider(providerId);
+            testResultLabel.ForeColor = System.Drawing.Color.DimGray;
+            testResultLabel.Text = "Testing...";
+            Cursor = Cursors.WaitCursor;
+            try
+            {
+                CinemaSchedule schedule = ShowtimeProviders.Create(providerId).Fetch(cinema, key);
+                if (!string.IsNullOrEmpty(schedule.Error))
+                {
+                    testResultLabel.ForeColor = System.Drawing.Color.Firebrick;
+                    testResultLabel.Text = schedule.Error;
+                }
+                else
+                {
+                    testResultLabel.ForeColor = System.Drawing.Color.ForestGreen;
+                    testResultLabel.Text = schedule.Days.Count + " days, " + schedule.MovieCount + " movies";
+                }
+            }
+            catch (Exception ex)
+            {
+                testResultLabel.ForeColor = System.Drawing.Color.Firebrick;
+                testResultLabel.Text = ex.Message;
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+        }
+
         private ComboBox AddLocationField(Control parent, ref int y)
         {
             Label caption = new Label();
@@ -282,6 +413,7 @@ namespace ShowTimes
             CinemaConfig cinema = cinemas[currentIndex];
             labelBox.Text = cinema.Label ?? string.Empty;
             nameBox.Text = cinema.Name ?? string.Empty;
+            providerBox.SelectedIndex = ProviderIndex(cinema.Provider);
             queryBox.Text = cinema.Query ?? string.Empty;
             locationBox.Text = cinema.Location ?? string.Empty;
             glBox.Text = cinema.Gl ?? string.Empty;
@@ -293,10 +425,11 @@ namespace ShowTimes
             CinemaConfig cinema = new CinemaConfig();
             cinema.Label = "New cinema";
             cinema.Name = "Cinema name";
+            cinema.Provider = ShowtimeProviders.SerpApi;
             cinema.Query = "Cinema name showtimes";
             cinema.Location = "Germany";
             cinema.Gl = "de";
-            cinema.Hl = "en";
+            cinema.Hl = "de";
             cinemas.Add(cinema);
             RefreshList();
             cinemaList.SelectedIndex = cinemas.Count - 1;
@@ -327,6 +460,7 @@ namespace ShowTimes
             CinemaConfig cinema = cinemas[currentIndex];
             cinema.Label = labelBox.Text.Trim();
             cinema.Name = nameBox.Text.Trim();
+            cinema.Provider = ProviderIdFromIndex(providerBox.SelectedIndex);
             cinema.Query = queryBox.Text.Trim();
             cinema.Location = NormalizeLocation(locationBox.Text);
             cinema.Gl = glBox.Text.Trim();
@@ -338,7 +472,9 @@ namespace ShowTimes
         private void SaveAndClose()
         {
             ApplyFields();
-            settings.ApiKey = apiKeyBox.Text.Trim();
+            settings.SetProviderKey(ShowtimeProviders.SerpApi, apiKeyBox.Text.Trim());
+            settings.SetProviderKey(ShowtimeProviders.ApiCinema, apiCinemaKeyBox.Text.Trim());
+            settings.SetProviderKey(ShowtimeProviders.ShowtimesApi, showtimesApiKeyBox.Text.Trim());
             settings.TmdbApiKey = tmdbKeyBox.Text.Trim();
             settings.RefreshMinutes = (int)refreshBox.Value;
             settings.Cinemas = cinemas;

@@ -17,6 +17,20 @@
       { "job": "Writer", "name": "Autor Test" }
     ]
   },
+  "watch/providers": {
+    "results": {
+      "DE": {
+        "link": "https://www.themoviedb.org/movie/1300968/watch?locale=DE",
+        "flatrate": [
+          { "provider_name": "Netflix", "provider_id": 8 },
+          { "provider_name": "Amazon Prime Video", "provider_id": 9 }
+        ],
+        "rent": [
+          { "provider_name": "Apple TV", "provider_id": 2 }
+        ]
+      }
+    }
+  },
   "videos": {
     "results": [
       {

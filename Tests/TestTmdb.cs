@@ -34,8 +34,9 @@ internal static class TestTmdb
         Check(info != null && info.VoteAverage > 7.3, "vote average");
 
         string detailsJson = File.ReadAllText(Path.Combine(fixtureDir, "tmdb-details.json"));
-        client.ParseDetails(detailsJson, info);
+        client.ParseDetails(detailsJson, info, "DE");
         Check(info != null && info.TrailerKey == "Lk9nOAKNxgE", "German trailer selected");
+        Check(info != null && info.Streaming == "Netflix, Amazon Prime Video, Apple TV", "streaming providers");
         Check(info != null && info.TrailerUrl == "https://www.youtube.com/watch?v=Lk9nOAKNxgE", "trailer URL");
         Check(info != null && info.Runtime == 142, "runtime");
         Check(info != null && info.Genres == "Science Fiction, Abenteuer", "genres");

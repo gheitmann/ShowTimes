@@ -12,7 +12,15 @@ example `CinemaxX Berlin Potsdamer Platz showtimes`.
 
 ## I get `HTTP 401 Unauthorized`
 
-The SerpApi key is missing or invalid. Re-enter it in the ShowTimes setup.
+The key for the selected provider is missing or invalid. Re-enter the SerpApi,
+API Cinéma or Showtimes API key in the ShowTimes setup.
+
+## API Cinéma / Showtimes API returns an error
+
+Check the provider, country and cinema name. API Cinéma covers DE/FR/GB/US/AU/NL;
+Showtimes API covers GB/IE/NL/BE/LU/US/CA. The query/ID field can hold an optional
+API Cinéma slug or Showtimes API cinema ID. Those providers were implemented
+against their public schemas and need a user key for live use.
 
 ## I get `HTTP 429` or rate-limit errors
 

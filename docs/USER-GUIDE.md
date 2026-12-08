@@ -3,8 +3,9 @@
 ## Requirements
 
 - MediaPortal 1.39 x64
-- A SerpApi key (free plan: 250 searches/month)
-- Optional: a TMDB API key for posters, fanart, credits and trailers
+- A SerpApi key (free plan: 250 searches/month), or an API Cinéma key or
+  Showtimes API token
+- Optional: a TMDB API key for posters, fanart, credits, streaming and trailers
 
 No API key is included. Each user needs their own keys.
 
@@ -27,14 +28,23 @@ The package contains:
 4. Optionally enter the **TMDB key**.
 5. Add at least one cinema:
    - **Label**: a short name, for example `Berlin`
-   - **Cinema name**: the cinema name used by Google, for example
-     `CinemaxX Berlin Potsdamer Platz`
-   - **SerpApi query**: usually `<cinema name> showtimes`
-   - **Location**: choose an English place from the list, for example
-     `Germany` or `Berlin, Germany`
+   - **Cinema name**: the cinema name used by the provider
+   - **Provider**: SerpApi, API Cinéma or Showtimes API
+   - **Provider query / ID**: SerpApi query (`<cinema> showtimes`), or an
+     optional API Cinéma slug / Showtimes API cinema ID
+   - **Location**: choose an English place from the list (SerpApi)
    - **Country (gl)**: `de`, `us`, `fr`, ...
    - **Language (hl)**: `de`, `en`, `fr`, ...
-6. Save and open the ShowTimes window from the MediaPortal menu.
+6. Use **Test cinema** to check the provider and cinema before saving.
+7. Save and open the ShowTimes window from the MediaPortal menu.
+
+## Providers
+
+- **SerpApi** – default, tested; one search per cinema returns several days.
+- **API Cinéma** – DE/FR/GB/US/AU/NL; needs an API Cinéma key.
+- **Showtimes API** – GB/IE/NL/BE/LU/US/CA; needs a Showtimes API token.
+
+Keys are stored per provider, protected with DPAPI.
 
 ## Cinema query
 
@@ -62,6 +72,8 @@ plugin retries once without the location parameter.
 - **F9 / MENU**: ShowTimes menu
   - Refresh
   - Select cinema
+  - Today only / From now / Favorites only
+  - Add/remove favorite
   - Play trailer (when TMDB has one)
   - Setup
   - Change view / Box office info on legacy skins
@@ -69,6 +81,11 @@ plugin retries once without the location parameter.
 
 The main labels and status texts follow the MediaPortal language (German or
 English).
+
+## Streaming info
+
+TMDB watch providers are shown in the detail pane when TMDB has data for the
+cinema country. The property is `#st_streaming`.
 
 ## Cache
 
@@ -84,10 +101,10 @@ opens. If a refresh fails, an older cached schedule is shown with a
 
 ## API keys
 
-Both keys are protected with Windows DPAPI for the current user and stored in
-`MediaPortal.xml` with a `dpapi:` prefix. Copying the configuration to another
-Windows user or machine invalidates the stored keys; re-enter them in the
-setup dialog.
+All provider keys and the TMDB key are protected with Windows DPAPI for the
+current user and stored in `MediaPortal.xml` with a `dpapi:` prefix or in the
+protected `providerKeys` map. Copying the configuration to another Windows user
+or machine invalidates the stored keys; re-enter them in the setup dialog.
 
 ## Skins
 
