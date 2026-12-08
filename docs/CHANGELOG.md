@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.1
+
+- Fanart.tv accepts personal keys (`client_key`) and project keys (`api_key`);
+  the client tries both.
+- Live Fanart.tv test with a real key: poster, backdrop and IMDb id resolved
+  for TMDB id 1300968.
+- URL-builder tests for both key styles.
+
 ## 1.4.0
 
 - Optional OMDb metadata fallback (title, year, rating, runtime, genres,

@@ -67,6 +67,12 @@ internal static class TestMetadataFallbacks
             "Fanart fills missing backdrop");
 
         Check(FanartClient.BestUrl(null) == string.Empty, "Fanart empty list");
+        Check(FanartClient.BuildUrl("tt123", "client_key", "abc")
+            == "https://webservice.fanart.tv/v3/movies/tt123?client_key=abc",
+            "Fanart personal-key URL");
+        Check(FanartClient.BuildUrl("tt123", "api_key", "abc")
+            == "https://webservice.fanart.tv/v3/movies/tt123?api_key=abc",
+            "Fanart project-key URL");
 
         Console.WriteLine(failures == 0 ? "PASS: MetadataFallbacks" : "FAIL: MetadataFallbacks");
         return failures == 0 ? 0 : 1;

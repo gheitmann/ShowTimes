@@ -26,8 +26,11 @@ namespace ShowTimes
                 LastError = "no id";
                 return false;
             }
-            string json = DownloadString(Endpoint + Uri.EscapeDataString(id)
-                + "?api_key=" + Uri.EscapeDataString(apiKey));
+            string json = DownloadString(BuildUrl(id, "api_key", apiKey));
+            if (json == null)
+            {
+                json = DownloadString(BuildUrl(id, "client_key", apiKey));
+            }
             if (json == null)
             {
                 return false;
@@ -78,6 +81,12 @@ namespace ShowTimes
                 LastError = "parse " + ex.GetType().Name;
             }
             return changed;
+        }
+
+        public static string BuildUrl(string id, string keyName, string apiKey)
+        {
+            return Endpoint + Uri.EscapeDataString(id ?? string.Empty)
+                + "?" + keyName + "=" + Uri.EscapeDataString(apiKey ?? string.Empty);
         }
 
         public static string BestUrl(JArray items)

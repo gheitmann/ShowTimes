@@ -93,7 +93,9 @@ TMDB is used first when a TMDB key is configured.
 - **OMDb** is used when TMDB has no key or returns no match. It supplies title,
   year, rating, runtime, genres, director, cast, plot and a poster.
 - **Fanart.tv** fills missing posters/backdrops and can supplement TMDB images.
-  It uses the IMDb id when available, otherwise the TMDB id.
+  It uses the IMDb id when available, otherwise the TMDB id. Personal keys
+  (`client_key`) and project keys (`api_key`) are both accepted; ShowTimes
+  tries both automatically.
 - OMDb does not provide trailers; without TMDB there is no trailer entry.
 - `#st_metadata_source` shows `TMDB`, `OMDb`, `OMDb+Fanart` or similar.
 

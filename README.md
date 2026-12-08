@@ -14,7 +14,7 @@ Each cinema can use a different provider. Every provider needs the user's own
 key; no shared key is included.
 
 Release:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v1.4.0>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v1.4.1>
 
 ## What it proves
 

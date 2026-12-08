@@ -176,9 +176,10 @@ repository and does not add anything to the Backdrop skin repository.
   Reaping trailer`, switched to window 4755 and showed YouTube trailer results.
 - Direct-URL classification, mode normalization and load-parameter building
   are covered by `Tests\run-trailer-test.ps1`.
-- OMDb/Fanart.tv fixtures: `Tests\run-metadata-test.ps1` 24 checks PASS
+- OMDb/Fanart.tv fixtures: `Tests\run-metadata-test.ps1` 26 checks PASS
   (fields, error response, direct image URLs, language preference, merge
-  rules). No live keys were available.
+  rules, both Fanart key styles). OMDb has no live key; Fanart.tv was tested
+  live.
 - Setup form with OMDb/Fanart key fields and trailer selector rendered.
 - User skin XML from the forum: the poster control used `id 0` with a comment
   `<!-- ID 55 -->`; the plugin cannot bind it that way. `id 55` is required.
@@ -247,8 +248,11 @@ repository and does not add anything to the Backdrop skin repository.
   3440x1440 and MediaPortal clamps windowed mode to about 1080p, so 4K and
   high-DPI scaling are covered by the 1920x1080 design checks and the
   3440x1440 fullscreen run, not by a native 4K run.
-- OMDb and Fanart.tv are fixture-tested but not live-tested; no keys were
-  available. OMDb has no trailer or localized text.
+- OMDb is fixture-tested but not live-tested; no key was available. OMDb has
+  no trailer or localized text.
+- Fanart.tv is fixture-tested and live-tested with a user key: TMDB id
+  1300968 returned 10 posters and 2 backgrounds; poster, backdrop and IMDb id
+  were applied. The key is not committed.
 - The TMDB test used a locally available key; no key is committed.
 - DPAPI is per Windows user; copying `MediaPortal.xml` to another user or
   machine invalidates the stored keys and requires re-entering them.
