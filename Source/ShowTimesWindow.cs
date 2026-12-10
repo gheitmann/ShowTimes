@@ -399,7 +399,10 @@ namespace ShowTimes
                 {
                     continue;
                 }
-                GUIListItem item = new GUIListItem((entry.Day.Day ?? string.Empty) + "  -  " + entry.Movie.Name);
+                string dayLabel = entry.Day.Day ?? string.Empty;
+                GUIListItem item = new GUIListItem(string.IsNullOrEmpty(dayLabel)
+                    ? entry.Movie.Name
+                    : dayLabel + ": " + entry.Movie.Name);
                 item.ItemId = i;
                 item.Label2 = string.Empty;
                 item.Label3 = string.Empty;
