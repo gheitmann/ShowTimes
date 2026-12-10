@@ -633,6 +633,10 @@ namespace ShowTimes
             ShowtimeMovie movie = entry.Movie;
 
             Set("st_movie_title", movie.Name);
+            // Fallbacks before TMDB answers, so the Trailers plugin always has a
+            // title and the schedule date.
+            Set("st_title", movie.Name);
+            Set("st_releasedate", entry.Day.Day);
             Set("st_moviedate", entry.Day.Day);
             Set("st_showtimes", movie.TimesText);
             Set("st_movie_link", movie.Link);
@@ -767,6 +771,13 @@ namespace ShowTimes
             Set("st_director", info.Director);
             Set("st_starring", info.Cast);
             Set("st_tmdb_id", info.Id.ToString(CultureInfo.InvariantCulture));
+            // Properties the Trailers plugin reads from ShowTimes
+            // (Trailers/PluginHandlers/ShowTimesHandler.cs).
+            Set("st_title", string.IsNullOrEmpty(info.Title) ? info.OriginalTitle : info.Title);
+            Set("st_releasedate", info.ReleaseDate);
+            Set("st_tmdb", info.Id.ToString(CultureInfo.InvariantCulture));
+            Set("st_imdb", info.ImdbId);
+            Set("st_poster", info.PosterFile);
             Set("st_trailer", info.TrailerUrl);
             Set("st_streaming", info.Streaming);
             currentTrailerUrl = info.TrailerUrl ?? string.Empty;
@@ -794,6 +805,11 @@ namespace ShowTimes
             Set("st_director", string.Empty);
             Set("st_starring", string.Empty);
             Set("st_tmdb_id", string.Empty);
+            Set("st_title", string.Empty);
+            Set("st_releasedate", string.Empty);
+            Set("st_tmdb", string.Empty);
+            Set("st_imdb", string.Empty);
+            Set("st_poster", string.Empty);
             Set("st_trailer", string.Empty);
             Set("st_streaming", string.Empty);
             Set("st_metadata_source", string.Empty);
@@ -960,12 +976,21 @@ namespace ShowTimes
 
         private void OpenTrailer()
         {
+            string mode = TrailerPlayback.Normalize(settings == null
+                ? TrailerPlayback.Browser : settings.TrailerPlayer);
+            if (mode == TrailerPlayback.Trailers)
+            {
+                if (TrailerPlayback.TryPlayWithTrailersPlugin(GetID))
+                {
+                    return;
+                }
+                ShowMessage(Localization.ShowTimes, Localization.TrailersMissing);
+                return;
+            }
             if (string.IsNullOrEmpty(currentTrailerUrl))
             {
                 return;
             }
-            string mode = TrailerPlayback.Normalize(settings == null
-                ? TrailerPlayback.Browser : settings.TrailerPlayer);
             if (mode == TrailerPlayback.OnlineVideos)
             {
                 if (TrailerPlayback.IsDirectVideoUrl(currentTrailerUrl))

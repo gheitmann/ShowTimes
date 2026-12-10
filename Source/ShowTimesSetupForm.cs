@@ -176,8 +176,10 @@ namespace ShowTimes
             trailerBox.DropDownStyle = ComboBoxStyle.DropDownList;
             trailerBox.Items.Add("Browser");
             trailerBox.Items.Add("OnlineVideos");
-            trailerBox.SelectedIndex =
-                TrailerPlayback.Normalize(this.settings.TrailerPlayer) == TrailerPlayback.OnlineVideos ? 1 : 0;
+            trailerBox.Items.Add("Trailers plugin");
+            string trailerMode = TrailerPlayback.Normalize(this.settings.TrailerPlayer);
+            trailerBox.SelectedIndex = trailerMode == TrailerPlayback.Trailers ? 2
+                : (trailerMode == TrailerPlayback.OnlineVideos ? 1 : 0);
             Controls.Add(trailerBox);
 
             GroupBox cinemasGroup = new GroupBox();
@@ -584,8 +586,9 @@ namespace ShowTimes
             settings.OmdbApiKey = omdbKeyBox.Text.Trim();
             settings.FanartApiKey = fanartKeyBox.Text.Trim();
             settings.RefreshMinutes = (int)refreshBox.Value;
-            settings.TrailerPlayer = trailerBox.SelectedIndex == 1
-                ? TrailerPlayback.OnlineVideos : TrailerPlayback.Browser;
+            settings.TrailerPlayer = trailerBox.SelectedIndex == 2
+                ? TrailerPlayback.Trailers
+                : (trailerBox.SelectedIndex == 1 ? TrailerPlayback.OnlineVideos : TrailerPlayback.Browser);
             settings.Cinemas = cinemas;
             settings.Save();
             DialogResult = DialogResult.OK;

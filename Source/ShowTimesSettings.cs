@@ -46,7 +46,8 @@ namespace ShowTimes
             Cinemas = new List<CinemaConfig>();
             ProviderKeys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             FavoriteMovies = new List<string>();
-            TrailerPlayer = TrailerPlayback.Browser;
+            TrailerPlayer = TrailerPlayback.IsTrailersInstalled()
+                ? TrailerPlayback.Trailers : TrailerPlayback.Browser;
         }
 
         public static ShowTimesSettings Load()

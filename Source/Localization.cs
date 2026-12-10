@@ -56,6 +56,7 @@ namespace ShowTimes
         public static string CachedData { get { return IsGerman ? "Cache-Daten; Aktualisierung fehlgeschlagen" : "Cached data; refresh failed"; } }
         public static string BoxOfficeUnavailable { get { return IsGerman ? "Box-Office-Daten sind in diesem Prototyp nicht verfügbar." : "Box office data is not available in this prototype."; } }
         public static string TrailerFailed { get { return IsGerman ? "Trailer konnte nicht geöffnet werden." : "Could not open the trailer."; } }
+        public static string TrailersMissing { get { return IsGerman ? "Das Trailers-Plugin ist nicht installiert. Trailer-Player im Setup umstellen." : "The Trailers plugin is not installed. Change the trailer player in the setup."; } }
         public static string Cinema { get { return IsGerman ? "Kino" : "Cinema"; } }
         public static string OnlineVideosMissing { get { return IsGerman ? "OnlineVideos ist nicht installiert; der Trailer wird im Browser ge\u00f6ffnet." : "OnlineVideos is not installed; opening the trailer in the browser."; } }
     }

@@ -1,0 +1,519 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<window>
+  <id>7111992</id>
+  <defaultcontrol>50</defaultcontrol>
+  <allowoverlay>yes</allowoverlay>
+  <define>#header.label:ShowTimes #scroll.wrap #selecteditem</define>
+  <define>#header.hover:hover_showtimes.png</define>
+  <controls>
+    <control>
+      <description>background image</description>
+      <type>image</type>
+      <id>1</id>
+      <width>1920</width>
+      <height>1080</height>
+      <texture>showtimes.jpg</texture>
+      <visible>string.equals(#skin.background,Standard)</visible>
+    </control>
+    <import>BasicHomeBackgrounds.xml</import>
+    <control>
+      <description>fanart</description>
+      <type>image</type>
+      <id>56</id>
+      <posX>0</posX>
+      <posY>0</posY>
+      <width>1920</width>
+      <height>1080</height>
+      <texture></texture>
+      <colorDiffuse>ffffffff</colorDiffuse>
+    </control>
+    <control>
+      <description>Title background image</description>
+      <type>image</type>
+      <id>0</id>
+      <posX>0</posX>
+      <posY>0</posY>
+      <width>1920</width>
+      <height>400</height>
+      <texture>overlay_top.png</texture>
+    </control>
+    <import>common.window.xml</import>
+    <import>common.time.xml</import>
+    
+    <control>
+      <description>header</description>
+      <type>label</type>
+      <id>51</id>
+      <posX>8000</posX>
+      <posY>26</posY>
+      <width>1760</width>
+      <height>50</height>
+      <font>font14</font>
+      <textcolor>ffffffff</textcolor>
+      <align>left</align>
+      <label>ShowTimes</label>
+    </control>
+    
+    <control>
+      <description>status provider</description>
+      <type>group</type>
+      <layout>StackLayout(7, horizontal, true)</layout>
+      <posX>80</posX>
+      <posY>104</posY>
+      <width>1700</width>
+      <align>left</align>
+      <visible>skin.hassetting(#skin.noclock)</visible>
+    <control>
+      <description>status</description>
+      <type>label</type>
+      <id>53</id>
+      <width>10</width>
+      <maxWidth>900</maxWidth>
+      <font>font10</font>
+      <textcolor>fff5deb3</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <align>left</align>
+      <label>#st_status</label>
+    </control>
+    <control>
+      <description>scroll wrap</description>
+      <type>label</type>
+      <id>0</id>
+      <width>10</width>
+      <maxWidth>900</maxWidth>
+      <font>font10</font>
+      <textcolor>fff5deb3</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <align>left</align>
+      <label>#scroll.wrap</label>
+    </control>
+    <control>
+      <description>provider info</description>
+      <type>label</type>
+      <id>58</id>
+      <width>10</width>
+      <maxWidth>900</maxWidth>
+      <width>640</width>
+      <height>30</height>
+      <font>font10</font>
+      <textcolor>fff5deb3</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <align>left</align>
+      <label>#st_provider</label>
+    </control>
+    </control>
+    
+    <control>
+      <description>status provider</description>
+      <type>group</type>
+      <layout>StackLayout(7, horizontal, true)</layout>
+      <posX>372</posX>
+      <posY>104</posY>
+      <width>1700</width>
+      <align>left</align>
+      <visible>!skin.hassetting(#skin.noclock)</visible>
+    <control>
+      <description>status</description>
+      <type>label</type>
+      <id>53</id>
+      <width>10</width>
+      <maxWidth>900</maxWidth>
+      <font>font10</font>
+      <textcolor>fff5deb3</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <align>left</align>
+      <label>#st_status</label>
+    </control>
+    <control>
+      <description>scroll wrap</description>
+      <type>label</type>
+      <id>0</id>
+      <width>10</width>
+      <maxWidth>900</maxWidth>
+      <font>font10</font>
+      <textcolor>fff5deb3</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <align>left</align>
+      <label>#scroll.wrap</label>
+    </control>
+    <control>
+      <description>provider info</description>
+      <type>label</type>
+      <id>58</id>
+      <width>10</width>
+      <maxWidth>900</maxWidth>
+      <width>640</width>
+      <height>30</height>
+      <font>font10</font>
+      <textcolor>fff5deb3</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <align>left</align>
+      <label>#st_provider</label>
+    </control>
+    </control>
+    
+    <control>
+      <description>next update api usahe</description>
+      <type>group</type>
+      <layout>StackLayout(7, horizontal, true)</layout>
+      <posX>80</posX>
+      <posY>134</posY>
+      <width>1700</width>
+      <align>left</align>
+      <visible>skin.hassetting(#skin.noclock)</visible>
+    <control>
+      <description>next update</description>
+      <type>label</type>
+      <id>54</id>
+      <width>10</width>
+      <maxWidth>900</maxWidth>
+      <font>font10</font>
+      <textcolor>fff5deb3</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <align>left</align>
+      <label>#ShowTimes.NextUpdateLabel: #showtimes_nextupdate</label>
+    </control>
+    <control>
+      <description>scroll wrap</description>
+      <type>label</type>
+      <id>0</id>
+      <width>10</width>
+      <maxWidth>900</maxWidth>
+      <font>font10</font>
+      <textcolor>fff5deb3</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <align>left</align>
+      <label>#scroll.wrap</label>
+    </control>
+    <control>
+      <description>api usage</description>
+      <type>label</type>
+      <id>59</id>
+      <posX>1200</posX>
+      <width>10</width>
+      <maxWidth>900</maxWidth>
+      <font>font10</font>
+      <textcolor>fff5deb3</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <align>left</align>
+      <label>#st_api_usage</label>
+    </control>
+    </control>
+    
+    <control>
+      <description>next update api usahe</description>
+      <type>group</type>
+      <layout>StackLayout(7, horizontal, true)</layout>
+      <posX>372</posX>
+      <posY>134</posY>
+      <width>1700</width>
+      <align>left</align>
+      <visible>!skin.hassetting(#skin.noclock)</visible>
+    <control>
+      <description>next update</description>
+      <type>label</type>
+      <id>54</id>
+      <width>10</width>
+      <maxWidth>900</maxWidth>
+      <font>font10</font>
+      <textcolor>fff5deb3</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <align>left</align>
+      <label>#ShowTimes.NextUpdateLabel: #showtimes_nextupdate</label>
+    </control>
+    <control>
+      <description>scroll wrap</description>
+      <type>label</type>
+      <id>0</id>
+      <width>10</width>
+      <maxWidth>900</maxWidth>
+      <font>font10</font>
+      <textcolor>fff5deb3</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <align>left</align>
+      <label>#scroll.wrap</label>
+    </control>
+    <control>
+      <description>api usage</description>
+      <type>label</type>
+      <id>59</id>
+      <posX>1200</posX>
+      <width>10</width>
+      <maxWidth>900</maxWidth>
+      <font>font10</font>
+      <textcolor>fff5deb3</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <align>left</align>
+      <label>#st_api_usage</label>
+    </control>
+    </control>
+    
+    <control>
+      <description>Panel schedule list</description>
+      <type>image</type>
+      <id>0</id>
+      <posX>60</posX>
+      <posY>170</posY>
+      <width>1100</width>
+      <height>530</height>
+      <texture>menubg_settings.png</texture>
+      <colordiffuse>aaffffff</colordiffuse>
+    </control>
+    
+    <control>
+      <description>schedule list</description>
+      <type>listcontrol</type>
+      <id>50</id>
+      <posX>100</posX>
+      <posY>195</posY>
+      <width>1000</width>
+      <height>540</height>
+      <textureHeight>40</textureHeight>
+      <font>CSG</font>
+      <font2>font10</font2>
+      <textXOff>2</textXOff>
+      <textYOff>0</textYOff>
+      <!--textXOff2>680</textXOff2>
+      <textYOff2>18</textYOff2>
+      <textalign2>right</textalign2-->
+      <itemWidth>0</itemWidth>
+      <itemHeight>0</itemHeight>
+      <textcolor>ffffffff</textcolor>
+      <textcolor2>ffd8963c</textcolor2>
+      <selectedColor>ffffffff</selectedColor>
+      <dimColor>80ffffff</dimColor>
+      <unfocusedAlpha>240</unfocusedAlpha>
+      <showScrollbar>yes</showScrollbar>
+      <scrollbarHeight>740</scrollbarHeight>
+      <scrollbarWidth>18</scrollbarWidth>
+      <onleft>2</onleft>
+      <onright>2</onright>
+    </control>
+    
+    <control>
+      <id>1</id>
+      <type>image</type>
+      <posX>1305</posX>
+      <posY>195</posY>
+      <width>365</width>
+      <height>520</height>
+      <texture mask="dvdcase_mask.png">missing_Coverart_video.png</texture>
+      <visible>!control.isvisible(55)</visible>
+    </control>
+    <control>
+      <description>poster overlay</description>
+      <id>1</id>
+      <type>image</type>
+      <posX>1308</posX>
+      <posY>195</posY>
+      <width>390</width>
+      <height>545</height>
+      <texture>DVDCase_shadow.png</texture>
+      <visible>control.hasthumb(55)</visible>
+    </control>
+    <control>
+      <description>poster</description>
+      <type>image</type>
+      <id>55</id>
+      <posX>1305</posX>
+      <posY>195</posY>
+      <width>365</width>
+      <height>520</height>
+      <texture mask="dvdcase_mask.png"></texture>
+      <colorkey>FFFF00FF</colorkey>
+      <keepaspectratio>no</keepaspectratio>
+    </control>
+    <control>
+    <description>poster frame</description>
+      <type>image</type>
+      <id>0</id>
+      <posX>1305</posX>
+      <posY>195</posY>
+      <width>365</width>
+      <height>521</height>
+      <texture>dvdcase.png</texture>
+      <visible>control.isvisible(55)</visible>
+    </control>
+    
+    <control>
+      <description>details background</description>
+      <id>1</id>
+      <type>image</type>
+      <posX>53</posX>
+      <posY>700</posY>
+      <width>1115</width>
+      <height>370</height>
+      <texture>latestmediabg.png</texture>
+      <colordiffuse>abffffff</colordiffuse>
+    </control>
+    <control>
+      <description>details</description>
+      <type>textboxscrollup</type>
+      <id>52</id>
+      <posX>83</posX>
+      <posY>730</posY>
+      <width>1060</width>
+      <height>300</height>
+      <font>font10</font>
+      <textcolor>lightgray</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <align>left</align>
+      <scrollStartDelaySec>10</scrollStartDelaySec>
+    </control>
+    
+    <!--  ************** ACTION MENU *****************  -->
+  <control>
+  <type>actiongroup</type>
+  <description>action menu</description>
+  <defaultcontrol>2</defaultcontrol>
+  <onexit>50</onexit>
+  <buttonX>0</buttonX>
+  <buttonY>70</buttonY>
+  <buttonwidth>140</buttonwidth>
+  <buttonheight>984</buttonheight>
+  <textureFocus>-</textureFocus>
+  <textureNoFocus>Action_nofocus.png</textureNoFocus>
+  <width>70</width>
+  <height>798</height>
+  <dimColor>90ffffff</dimColor>
+  <control>
+    <type>image</type>
+    <id>1</id>
+    <width>1920</width>
+    <height>1080</height>
+    <texture>white.png</texture>
+    <colordiffuse>aa0c3088</colordiffuse>
+    <visible>!Control.HasFocus(50)</visible>
+  </control>
+  <control>
+    <type>image</type>
+    <posX>-10</posX>
+    <posY>171</posY>
+    <width>440</width>
+    <height>330</height>
+    <texture>am-background2.png</texture>
+    <colorDiffuse>fffffffff</colorDiffuse>
+    <visible>!Control.HasFocus(50)+!topbar.focused</visible>
+    <animation effect="slide" time="70" start="-335,0" reversible="true">visiblechange</animation>
+  </control>
+  <control>
+    <type>group</type>
+    <description>group element</description>
+    <animation effect="slide" time="70" start="-335,0" reversible="true">visiblechange</animation>
+    <visible>!Control.HasFocus(50)+!topbar.focused</visible>
+    <layout>StackLayout(0, Vertical, true)</layout>
+    <posX>29</posX>
+    <posY>207</posY>
+      <control>
+      <description>refresh button</description>
+      <type>button</type>
+      <id>2</id>
+      <width>350</width>
+     <label>#ShowTimes.Refresh</label>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>ffcccccc</textcolorNoFocus>
+      <onright>50</onright>
+      <onleft>50</onleft>
+      <onup>124</onup>
+      <ondown>3</ondown>
+    </control>
+    <control>
+      <description>previous cinema button</description>
+      <type>button</type>
+      <id>3</id>
+      <posX>480</posX>
+      <label>#ShowTimes.PreviousCinema</label>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>ffcccccc</textcolorNoFocus>
+      <onright>50</onright>
+      <onleft>50</onleft>
+      <onup>2</onup>
+      <ondown>4</ondown>
+    </control>
+    <control>
+      <description>next cinema button</description>
+      <type>button</type>
+      <id>4</id>
+      <width>350</width>
+      <label>#ShowTimes.NextCinema</label>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>ffcccccc</textcolorNoFocus>
+      <onright>50</onright>
+      <onleft>50</onleft>
+      <onup>3</onup>
+      <ondown>1234</ondown>
+    </control>
+    <control>
+      <description>context menu button</description>
+      <type>button</type>
+      <id>1234</id>
+      <width>350</width>
+      <label>#(L(496))</label>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>ffcccccc</textcolorNoFocus>
+      <action>106</action>
+      <onright>50</onright>
+      <onleft>50</onleft>
+      <onup>4</onup>
+      <ondown>2</ondown>
+    </control>
+    </control>
+  </control>
+      
+    <control>
+      <description>legacy details placeholder</description>
+      <type>textboxscrollup</type>
+      <id>34</id>
+      <posX>0</posX>
+      <posY>0</posY>
+      <width>2</width>
+      <height>2</height>
+      <visible>no</visible>
+    </control>
+    <control>
+      <description>legacy poster placeholder</description>
+      <type>image</type>
+      <id>24</id>
+      <posX>0</posX>
+      <posY>0</posY>
+      <width>2</width>
+      <height>2</height>
+      <texture>-</texture>
+      <visible>no</visible>
+    </control>
+    <control>
+      <description>legacy showtimes placeholder</description>
+      <type>fadelabel</type>
+      <id>46</id>
+      <posX>-2000</posX>
+      <posY>0</posY>
+      <visible>no</visible>
+    </control>
+  </controls>
+</window>

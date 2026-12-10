@@ -62,12 +62,12 @@ Copy-Item (Join-Path $root "SKINNING.md") $stage
 Copy-Item (Join-Path $root "NOTICE.md") $stage
 Copy-Item (Join-Path $root "LICENSE") $stage
 Copy-Item (Join-Path $root "docs") $stage -Recurse
-$zip = Join-Path $Output "ShowTimes-1.5.2.zip"
+$zip = Join-Path $Output "ShowTimes-1.5.3-Prototype.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal
 Write-Host "Packaged $zip"
 
-$mpe1 = Join-Path $Output "ShowTimes-1.5.2.mpe1"
+$mpe1 = Join-Path $Output "ShowTimes-1.5.3.mpe1"
 python (Join-Path $root "tools\build_mpe1.py") --config (Join-Path $root "packaging\mpe1.json") --output $mpe1
 if ($LASTEXITCODE -ne 0) { throw "MPE1 build failed." }
 python (Join-Path $root "tools\verify_mpe1.py") $mpe1

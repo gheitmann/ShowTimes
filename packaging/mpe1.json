@@ -1,7 +1,12 @@
 {
   "name": "ShowTimes",
   "id": "7f3e2a1c-9b4d-4e6a-8c2f-5d1a3b7e9c40",
-  "version": [1, 5, 2, 0],
+  "version": [
+    1,
+    5,
+    3,
+    0
+  ],
   "author": "gheitmann",
   "homepage": "https://github.com/gheitmann/ShowTimes",
   "forum_page": "https://forum.team-mediaportal.com/",
@@ -49,6 +54,14 @@
       "type": "GenericSkinFile",
       "param": "DefaultWideHD,Backdrop,Apollo",
       "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080/ShowTimesGUI.xml",
+      "dest": "%Skin%\\PureVisionHD 1080\\ShowTimesGUI.xml"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080/ShowTimesGUI.xml",
+      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2025\\ShowTimesGUI.xml"
     }
   ]
 }
