@@ -20,6 +20,8 @@ internal static class TestTrailerPlayback
         Check(TrailerPlayback.Normalize("") == TrailerPlayback.Browser, "empty mode is browser");
         Check(TrailerPlayback.Normalize("OnlineVideos") == TrailerPlayback.OnlineVideos,
             "OnlineVideos mode normalized");
+        Check(TrailerPlayback.Normalize("trailers") == TrailerPlayback.Trailers,
+            "Trailers plugin mode normalized");
         Check(TrailerPlayback.Normalize("unknown") == TrailerPlayback.Browser,
             "unknown mode falls back to browser");
 

@@ -977,13 +977,44 @@ namespace ShowTimes
             }
         }
 
+        // The Trailers plugin adds its own play button to the source window and
+        // handles the click in GUIWindowManager.Receivers: any control id in
+        // 11899..11901 starts a trailer search for the current item. Sending that
+        // click is the supported way to hand a movie over to the plugin.
+        private bool TryPlayWithTrailersPlugin()
+        {
+            const int trailerButtonId = 11899;
+            try
+            {
+                if (!TrailerPlayback.IsTrailersInstalled())
+                {
+                    return false;
+                }
+                if (GUIWindowManager.GetWindow(TrailerPlayback.TrailersWindowId) == null)
+                {
+                    return false;
+                }
+                GUIMessage message = new GUIMessage(
+                    GUIMessage.MessageType.GUI_MSG_CLICKED, GetID, 0, trailerButtonId, 0, 0, null);
+                message.SenderControlId = trailerButtonId;
+                GUIGraphicsContext.SendMessage(message);
+                Log.Info("ShowTimes: handed the trailer to the Trailers plugin");
+                return true;
+            }
+            catch (Exception error)
+            {
+                Log.Info("ShowTimes: Trailers plugin call failed: {0}", error.GetType().Name);
+                return false;
+            }
+        }
+
         private void OpenTrailer()
         {
             string mode = TrailerPlayback.Normalize(settings == null
                 ? TrailerPlayback.Browser : settings.TrailerPlayer);
             if (mode == TrailerPlayback.Trailers)
             {
-                if (TrailerPlayback.TryPlayWithTrailersPlugin(GetID))
+                if (TryPlayWithTrailersPlugin())
                 {
                     return;
                 }
