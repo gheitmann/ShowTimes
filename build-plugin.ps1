@@ -25,6 +25,8 @@ $dll = Join-Path $Output "ShowTimes.dll"
     "/reference:$core" "/reference:$utils" "/reference:$commonUtils" "/reference:$dialogs" "/reference:$newtonsoft" `
     /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll `
     /reference:System.Windows.Forms.dll /reference:System.Xml.dll /reference:System.Security.dll `
+    "/resource:$root\Resources\PluginIcon.png,ShowTimes.PluginIcon.png" `
+    "/resource:$root\Resources\PluginIconDisabled.png,ShowTimes.PluginIconDisabled.png" `
     (Join-Path $source "ShowTimesModels.cs") `
     (Join-Path $source "TrailerPlayback.cs") `
     (Join-Path $source "KeyProtector.cs") `

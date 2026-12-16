@@ -5,10 +5,12 @@ using System.Threading;
 using System.Windows.Forms;
 using MediaPortal.Dialogs;
 using MediaPortal.GUI.Library;
+using MediaPortal.Configuration;
 using MediaPortal.Player;
 
 namespace ShowTimes
 {
+    [PluginIcons("ShowTimes.PluginIcon.png", "ShowTimes.PluginIconDisabled.png")]
     public class ShowTimesWindow : GUIWindow, ISetupForm
     {
         private const int WindowId = 7111992;
