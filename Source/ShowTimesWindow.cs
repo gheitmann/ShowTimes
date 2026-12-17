@@ -1285,7 +1285,7 @@ namespace ShowTimes
 
         public string Description()
         {
-            return "Cinema showtimes via SerpApi";
+            return "Cinema showtimes via SerpApi. This product uses the TMDB API but is not endorsed or certified by TMDB (https://www.themoviedb.org).";
         }
 
         public string Author()

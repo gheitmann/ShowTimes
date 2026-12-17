@@ -39,6 +39,11 @@ Release:
 - Optional: OMDb key for text metadata when TMDB is unavailable
 - Optional: Fanart.tv key for poster/backdrop fallback images
 
+## TMDB attribution
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+See <https://www.themoviedb.org>.
+
 ## Build
 
 ```powershell

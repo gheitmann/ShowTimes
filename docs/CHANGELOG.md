@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.8
+
+- TMDB attribution notice added to the plugin description (IPlugin.Description,
+  assembly description, MPE1 manifest and README).
+
 ## 1.5.2
 
 - Runtime provider switch verified: API Cinéma 54 entries, Showtimes API 15
