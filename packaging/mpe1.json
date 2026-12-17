@@ -18,10 +18,6 @@
       "dest": "%Plugins%\\Windows\\ShowTimes.dll"
     },
     {
-      "local": "Skins/DefaultWideHD/ShowTimesGUI.xml",
-      "dest": "%Skin%\\DefaultWideHD\\ShowTimesGUI.xml"
-    },
-    {
       "local": "Skins/Backdrop/ShowTimesGUI.xml",
       "dest": "%Skin%\\Backdrop\\ShowTimesGUI.xml"
     },
@@ -45,23 +41,15 @@
       "local": "Skins/Generic/ShowTimesGUI.xml",
       "dest": "%Skin%\\[DEFAULT]\\ShowTimesGUI.xml",
       "type": "GenericSkinFile",
-      "param": "DefaultWideHD,Backdrop,Apollo",
+      "param": "Backdrop,Apollo",
       "update": "NeverOverwrite"
     },
     {
       "local": "Skins/Generic/Media/ShowTimes_background.png",
       "dest": "%Skin%\\[DEFAULT]\\Media\\ShowTimes_background.png",
       "type": "GenericSkinFile",
-      "param": "DefaultWideHD,Backdrop,Apollo",
+      "param": "Backdrop,Apollo",
       "update": "NeverOverwrite"
-    },
-    {
-      "local": "Skins/PureVisionHD 1080/ShowTimesGUI.xml",
-      "dest": "%Skin%\\PureVisionHD 1080\\ShowTimesGUI.xml"
-    },
-    {
-      "local": "Skins/PureVisionHD 1080/ShowTimesGUI.xml",
-      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2025\\ShowTimesGUI.xml"
     }
   ]
 }
