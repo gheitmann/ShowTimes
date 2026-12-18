@@ -33,8 +33,6 @@ namespace ShowTimes
         public static string Refresh { get { return IsGerman ? "Aktualisieren" : "Refresh"; } }
         public static string SelectCinema { get { return IsGerman ? "Kino auswählen" : "Select cinema"; } }
         public static string ChangeView { get { return IsGerman ? "Ansicht wechseln" : "Change view"; } }
-        public static string BoxOfficeInfo { get { return IsGerman ? "Box-Office-Info" : "Box office info"; } }
-        public static string Setup { get { return IsGerman ? "Einstellungen" : "Setup"; } }
         public static string PlayTrailer { get { return IsGerman ? "Trailer abspielen" : "Play trailer"; } }
         public static string PreviousCinema { get { return IsGerman ? "Vorheriges Kino" : "Previous cinema"; } }
         public static string NextCinema { get { return IsGerman ? "Nächstes Kino" : "Next cinema"; } }
@@ -54,7 +52,6 @@ namespace ShowTimes
         public static string NoShowtimes { get { return IsGerman ? "Keine Vorstellungen gefunden für" : "No showtimes found for"; } }
         public static string MovieEntries { get { return IsGerman ? "Filmeinträge von" : "movie entries from"; } }
         public static string CachedData { get { return IsGerman ? "Cache-Daten; Aktualisierung fehlgeschlagen" : "Cached data; refresh failed"; } }
-        public static string BoxOfficeUnavailable { get { return IsGerman ? "Box-Office-Daten sind in diesem Prototyp nicht verfügbar." : "Box office data is not available in this prototype."; } }
         public static string TrailerFailed { get { return IsGerman ? "Trailer konnte nicht geöffnet werden." : "Could not open the trailer."; } }
         public static string TrailersMissing { get { return IsGerman ? "Das Trailers-Plugin ist nicht installiert. Trailer-Player im Setup umstellen." : "The Trailers plugin is not installed. Change the trailer player in the setup."; } }
         public static string Cinema { get { return IsGerman ? "Kino" : "Cinema"; } }

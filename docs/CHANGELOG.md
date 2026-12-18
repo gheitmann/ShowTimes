@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.11
+
+- Legacy list view: the plugin publishes `#facadeview.layout` at window load,
+  so the `facadeview.list` skin conditions work from the first frame and the
+  list background, poster and info labels are visible.
+- `#ShowTimes.View` carries the localized name of the current facade layout
+  for the Change view button; updated on every layout change.
+- `#st_userrating` is a culture-neutral integer 0-10 (rounded TMDB rating)
+  instead of the percent value, so the star imagelist fills correctly.
+- Context menu: removed Box office info and Settings (the WinForms setup
+  form does not work inside MediaPortal; settings stay in MediaPortal
+  Configuration). Unused box-office handler on legacy button 4 removed.
+
 ## 1.5.10
 
 - Legacy details view: the facade list is now hidden properly. The plugin

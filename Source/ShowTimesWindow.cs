@@ -158,6 +158,11 @@ namespace ShowTimes
             Set("st_rating", string.Empty);
             Set("st_extra", string.Empty);
             Set("showtimes_nextupdate", "--");
+            Set("ShowTimes.View", string.Empty);
+            if (IsLegacySkin)
+            {
+                PublishLegacyLayout();
+            }
 
             int removed = CacheMaintenance.Cleanup(ScheduleStore.DefaultFolder, "*.json", 30)
                 + CacheMaintenance.Cleanup(TmdbClient.ImageCacheFolder, "*.*", 30);
@@ -981,7 +986,14 @@ namespace ShowTimes
             Set("st_movie_year", info.Year);
             Set("st_movie_rating", info.VoteAverage > 0 ? info.VoteAverage.ToString("0.0", CultureInfo.InvariantCulture) : string.Empty);
             Set("st_rating", info.VoteAverage > 0 ? info.VoteAverage.ToString("0.0", CultureInfo.InvariantCulture) : string.Empty);
-            Set("st_userrating", info.VoteAverage > 0 ? (info.VoteAverage * 10).ToString("0", CultureInfo.InvariantCulture) : string.Empty);
+            // MediaPortal's imagelist percentage parses its tag with the
+            // thread culture and multiplies by 10, so the value has to be a
+            // culture-neutral integer 0-10 (as Moving Pictures exposes
+            // score.rounded). A decimal string such as 6.8 is read as 68 on
+            // a German system and fills all stars.
+            Set("st_userrating", info.VoteAverage > 0
+                ? ((int)(info.VoteAverage + 0.5)).ToString(CultureInfo.InvariantCulture)
+                : string.Empty);
             Set("st_plot", info.Overview);
             Set("st_runtime", info.Runtime > 0 ? info.Runtime.ToString(CultureInfo.InvariantCulture) + " min" : string.Empty);
             Set("st_genre", info.Genres);
@@ -1153,6 +1165,14 @@ namespace ShowTimes
                         continue;
                     }
                     legacySchedule.CurrentLayout = next;
+                    if (legacyDetails)
+                    {
+                        // The layout setter makes the new layout control
+                        // visible; keep it hidden while the details view is
+                        // open.
+                        GUIControl.HideControl(GetID, legacySchedule.GetID);
+                    }
+                    UpdateLegacyViewProperty();
                     Log.Info("ShowTimes: legacy facade layout {0}", next);
                     return;
                 }
@@ -1161,6 +1181,30 @@ namespace ShowTimes
             {
                 Log.Info("ShowTimes: could not change facade layout: {0}", ex.GetType().Name);
             }
+        }
+
+        private void PublishLegacyLayout()
+        {
+            if (legacySchedule == null)
+            {
+                return;
+            }
+            // GUIFacadeControl sets #facadeview.layout only from the
+            // CurrentLayout setter and the window init clears the property.
+            // Without it the skin conditions (facadeview.list, ...) stay
+            // false and the legacy list view keeps its background, poster
+            // and info labels hidden.
+            legacySchedule.CurrentLayout = legacySchedule.CurrentLayout;
+            UpdateLegacyViewProperty();
+        }
+
+        private void UpdateLegacyViewProperty()
+        {
+            if (legacySchedule == null)
+            {
+                return;
+            }
+            Set("ShowTimes.View", GUIFacadeControl.GetLayoutLocalizedName(legacySchedule.CurrentLayout));
         }
 
         private void ApplyLegacyDetails(bool show, bool moveFocus)
@@ -1419,9 +1463,7 @@ namespace ShowTimes
             if (IsLegacySkin)
             {
                 menu.Add(Localization.ChangeView);
-                menu.Add(Localization.BoxOfficeInfo);
             }
-            menu.Add(Localization.Setup);
             menu.DoModal(GetID);
 
             string selected = menu.SelectedLabelText;
@@ -1472,14 +1514,6 @@ namespace ShowTimes
             else if (selected == Localization.ChangeView)
             {
                 CycleLegacyLayout();
-            }
-            else if (selected == Localization.BoxOfficeInfo)
-            {
-                ShowMessage(Localization.ShowTimes, Localization.BoxOfficeUnavailable);
-            }
-            else if (selected == Localization.Setup)
-            {
-                ShowSetup();
             }
         }
 
@@ -1599,11 +1633,7 @@ namespace ShowTimes
             }
             if (controlId == 4)
             {
-                if (IsLegacySkin)
-                {
-                    ShowMessage(Localization.ShowTimes, Localization.BoxOfficeUnavailable);
-                }
-                else
+                if (!IsLegacySkin)
                 {
                     ChangeCinema(1);
                 }

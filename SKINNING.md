@@ -54,6 +54,7 @@ ShowTimes layout). Both accept the same item list.
 - `#st_extra` (cleared placeholder used by some old skins)
 - `#ShowTimes.Refresh`, `#ShowTimes.PreviousCinema`, `#ShowTimes.NextCinema`,
   `#ShowTimes.NextUpdateLabel` (localized UI labels)
+- `#ShowTimes.View` (localized current facade layout name on legacy skins)
 
 The poster and fanart properties contain local cached file paths, not remote
 URLs. `#st_trailer` is a YouTube watch URL. `#st_streaming` lists TMDB watch
@@ -75,7 +76,8 @@ the provider.
 - The Refresh button, F3 or the remote record action force a new search.
 - Channel up/down also switch cinemas.
 - F9/MENU opens the ShowTimes context menu: Refresh, Select cinema, Play
-  trailer, Setup and, on legacy skins, Change view and Box office info.
+  trailer and, on legacy skins, Change view. Plugin settings are in MediaPortal
+  Configuration (Plugins -> ShowTimes -> Setup), not in the in-client menu.
 - Remote Play opens the trailer when one is available.
 
 ## Notes
@@ -110,8 +112,13 @@ the provider.
   41 plays the trailer.
 - On legacy skins, button 2 cycles the facade layout (List, SmallIcons,
   LargeIcons, Filmstrip, CoverFlow; layouts the skin does not provide are
-  skipped), button 3 opens the cinema selector and button 4 shows a
-  box-office notice.
+  skipped), button 3 opens the cinema selector. `#ShowTimes.View` carries the
+  localized name of the current layout (for the button label), and the plugin
+  publishes `#facadeview.layout` at window load so `facadeview.list` and the
+  other layout conditions work from the first frame.
+- `#st_userrating` is an integer 0-10 (rounded TMDB rating), the value
+  MediaPortal's `imagelist` percentage expects (it multiplies by 10). The
+  one-decimal value is in `#st_rating`.
 
 ## Included layouts
 
