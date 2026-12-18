@@ -102,11 +102,16 @@ the provider.
 - Old facade skins get a compatibility path: control 50 may be a `facadeview`,
   control 24 for the poster and control 46 as a hidden showtimes marker. The
   old Summary/Details tabs work through their `Control.HasFocus` conditions.
-- On legacy skins, button 2 cycles the facade layout, button 3 opens the cinema
-  selector and button 4 shows a box-office notice.
-- On legacy skins, control 24 stays visible even when no poster is available.
-  Old layouts gate `#st_plot`, rating and the poster frame on
-  `Control.IsVisible(24)`; hiding it would remove the whole detail block.
+- Old skins use `Control.IsVisible(24)` as their details view switch, so
+  control 24, the poster border (23) and the detail buttons (40-43) stay
+  hidden until the details view is opened; the facade view is the start view.
+  OK on a facade item opens the details view, button 40 (`ShowTimes`) and Back
+  return to the facade. Buttons 42/43 step to the next/previous movie, button
+  41 plays the trailer.
+- On legacy skins, button 2 cycles the facade layout (List, SmallIcons,
+  LargeIcons, Filmstrip, CoverFlow; layouts the skin does not provide are
+  skipped), button 3 opens the cinema selector and button 4 shows a
+  box-office notice.
 
 ## Included layouts
 

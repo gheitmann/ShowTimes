@@ -23,7 +23,12 @@ namespace ShowTimes
         [SkinControl(56)] protected GUIImage fanartImage = null;
         [SkinControl(34)] protected GUITextScrollUpControl legacyDetailsText = null;
         [SkinControl(24)] protected GUIImage legacyPosterImage = null;
+        [SkinControl(23)] protected GUIImage legacyPosterBorder = null;
         [SkinControl(46)] protected GUIFadeLabel legacyShowtimesLabel = null;
+        [SkinControl(40)] protected GUIButtonControl legacyShowTimesButton = null;
+        [SkinControl(41)] protected GUIButtonControl legacyPlayTrailerButton = null;
+        [SkinControl(42)] protected GUIButtonControl legacyNextMovieButton = null;
+        [SkinControl(43)] protected GUIButtonControl legacyPreviousMovieButton = null;
         [SkinControl(2)] protected GUIButtonControl refreshButton = null;
         [SkinControl(3)] protected GUIButtonControl previousButton = null;
         [SkinControl(4)] protected GUIButtonControl nextButton = null;
@@ -63,6 +68,7 @@ namespace ShowTimes
         private string pendingUsage = string.Empty;
         private int metadataRequest;
         private int currentIndex = -1;
+        private bool legacyDetails;
         private volatile int pendingSelectionIndex = -1;
         private volatile bool buildingSchedule;
         private string currentTrailerUrl = string.Empty;
@@ -92,6 +98,13 @@ namespace ShowTimes
                 scheduleList != null, legacySchedule != null, detailsText != null, legacyDetailsText != null, legacyPosterImage != null);
             Log.Info("ShowTimes: keys serp={0} tmdb={1}",
                 !string.IsNullOrEmpty(settings.ApiKey), !string.IsNullOrEmpty(settings.TmdbApiKey));
+            legacyDetails = false;
+            if (IsLegacySkin)
+            {
+                // Old skins start in the facade view; the details view is
+                // opened with OK on a movie and closed again from there.
+                ApplyLegacyDetails(false, false);
+            }
             activeCinemaIndex = 0;
             entries = new List<MovieEntry>();
             currentIndex = -1;
@@ -610,12 +623,20 @@ namespace ShowTimes
             GUIImage image = ActivePoster;
             if (image != null)
             {
-                // Old facade skins gate the summary/rating controls on
-                // Control.IsVisible(24). Hiding the legacy poster would hide
-                // the whole detail block when TMDB has no image.
+                // Old facade skins use control 24 visibility as their details
+                // view switch: everything of the list view is gated on
+                // !Control.IsVisible(24). The file is kept here, the view
+                // state decides whether the control is visible.
                 bool legacy = posterImage == null && legacyPosterImage != null;
-                image.Visible = legacy || !string.IsNullOrEmpty(path);
                 image.SetFileName(string.IsNullOrEmpty(path) ? string.Empty : path);
+                if (legacy)
+                {
+                    image.Visible = legacyDetails;
+                }
+                else
+                {
+                    image.Visible = !string.IsNullOrEmpty(path);
+                }
             }
         }
 
@@ -924,22 +945,100 @@ namespace ShowTimes
             }
             try
             {
-                if (legacySchedule.CurrentLayout == GUIFacadeControl.Layout.List)
+                GUIFacadeControl.Layout[] layouts = new GUIFacadeControl.Layout[]
                 {
-                    legacySchedule.CurrentLayout = GUIFacadeControl.Layout.Filmstrip;
-                }
-                else if (legacySchedule.CurrentLayout == GUIFacadeControl.Layout.Filmstrip)
+                    GUIFacadeControl.Layout.List,
+                    GUIFacadeControl.Layout.SmallIcons,
+                    GUIFacadeControl.Layout.LargeIcons,
+                    GUIFacadeControl.Layout.Filmstrip,
+                    GUIFacadeControl.Layout.CoverFlow
+                };
+                GUIFacadeControl.Layout current = legacySchedule.CurrentLayout;
+                for (int step = 1; step <= layouts.Length; step++)
                 {
-                    legacySchedule.CurrentLayout = GUIFacadeControl.Layout.CoverFlow;
-                }
-                else
-                {
-                    legacySchedule.CurrentLayout = GUIFacadeControl.Layout.List;
+                    GUIFacadeControl.Layout next = layouts[(Array.IndexOf(layouts, current) + step) % layouts.Length];
+                    if (legacySchedule.IsNullLayout(next))
+                    {
+                        continue;
+                    }
+                    legacySchedule.CurrentLayout = next;
+                    Log.Info("ShowTimes: legacy facade layout {0}", next);
+                    return;
                 }
             }
             catch (Exception ex)
             {
                 Log.Info("ShowTimes: could not change facade layout: {0}", ex.GetType().Name);
+            }
+        }
+
+        private void ApplyLegacyDetails(bool show, bool moveFocus)
+        {
+            if (legacySchedule == null)
+            {
+                return;
+            }
+            legacyDetails = show;
+            if (legacyPosterBorder != null)
+            {
+                legacyPosterBorder.Visible = show;
+            }
+            if (legacyShowTimesButton != null)
+            {
+                legacyShowTimesButton.Visible = show;
+            }
+            if (legacyPlayTrailerButton != null)
+            {
+                legacyPlayTrailerButton.Visible = show;
+            }
+            if (legacyNextMovieButton != null)
+            {
+                legacyNextMovieButton.Visible = show;
+            }
+            if (legacyPreviousMovieButton != null)
+            {
+                legacyPreviousMovieButton.Visible = show;
+            }
+            if (legacyPosterImage != null)
+            {
+                legacyPosterImage.Visible = show;
+            }
+            legacySchedule.Visible = !show;
+            legacySchedule.Disabled = show;
+            if (moveFocus)
+            {
+                if (show && legacyPreviousMovieButton != null)
+                {
+                    GUIControl.FocusControl(GetID, legacyPreviousMovieButton.GetID);
+                }
+                else if (!show)
+                {
+                    GUIControl.FocusControl(GetID, legacySchedule.GetID);
+                }
+            }
+            Log.Info("ShowTimes: legacy details view {0}", show ? "on" : "off");
+        }
+
+        private void StepLegacySelection(int delta)
+        {
+            if (legacySchedule == null || legacySchedule.Count == 0)
+            {
+                return;
+            }
+            int index = legacySchedule.SelectedListItemIndex + delta;
+            if (index < 0)
+            {
+                index = legacySchedule.Count - 1;
+            }
+            if (index >= legacySchedule.Count)
+            {
+                index = 0;
+            }
+            legacySchedule.SelectedListItemIndex = index;
+            GUIListItem item = legacySchedule[index];
+            if (item != null)
+            {
+                pendingSelectionIndex = item.ItemId;
             }
         }
 
@@ -1204,6 +1303,11 @@ namespace ShowTimes
         {
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_PREVIOUS_MENU)
             {
+                if (IsLegacySkin && legacyDetails)
+                {
+                    ApplyLegacyDetails(false, true);
+                    return;
+                }
                 GUIWindowManager.ShowPreviousWindow();
                 return;
             }
@@ -1239,6 +1343,34 @@ namespace ShowTimes
 
         protected override void OnClicked(int controlId, GUIControl control, MediaPortal.GUI.Library.Action.ActionType actionType)
         {
+            if (IsLegacySkin)
+            {
+                if (controlId == 50 && !legacyDetails)
+                {
+                    ApplyLegacyDetails(true, true);
+                    return;
+                }
+                if (controlId == 40)
+                {
+                    ApplyLegacyDetails(false, true);
+                    return;
+                }
+                if (controlId == 41)
+                {
+                    OpenTrailer();
+                    return;
+                }
+                if (controlId == 42)
+                {
+                    StepLegacySelection(1);
+                    return;
+                }
+                if (controlId == 43)
+                {
+                    StepLegacySelection(-1);
+                    return;
+                }
+            }
             if (controlId == 2)
             {
                 if (IsLegacySkin)

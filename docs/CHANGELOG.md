@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5.9
+
+- Legacy facade skins start in the facade view again. Control 24 (poster) is
+  no longer forced visible: old skins use `Control.IsVisible(24)` as their
+  details view switch, so a permanently visible poster hid the facade view,
+  its backgrounds and the hidden side menu, and the facade layouts could not
+  be reached any more.
+- OK on a facade item opens the old details view (controls 23, 24 and 40-43
+  appear, the facade is hidden and focus moves to the detail buttons). Button
+  40 (`ShowTimes`) and Back return to the facade.
+- Buttons 42/43 step to the next/previous movie in the details view, button 41
+  plays the trailer.
+- Change view cycles List, SmallIcons, LargeIcons, Filmstrip and CoverFlow and
+  skips layouts the skin does not provide.
+
 ## 1.5.8
 
 - TMDB attribution notice added to the plugin description (IPlugin.Description,
