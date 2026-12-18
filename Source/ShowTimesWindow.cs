@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
@@ -47,6 +48,18 @@ namespace ShowTimes
             public TmdbMovieInfo Info;
         }
 
+        private sealed class PosterJob
+        {
+            public string Key;
+            public string Name;
+        }
+
+        private sealed class PosterResult
+        {
+            public string Key;
+            public string PosterFile;
+        }
+
         private ShowTimesSettings settings;
         private CinemaSchedule lastSchedule;
         private List<MovieEntry> entries;
@@ -69,6 +82,16 @@ namespace ShowTimes
         private int metadataRequest;
         private int currentIndex = -1;
         private bool legacyDetails;
+        // Legacy skins show the schedule in a facade; the layouts there need
+        // thumbnails on the list items (posters resolved in the background).
+        private readonly Dictionary<int, GUIListItem> entryItems = new Dictionary<int, GUIListItem>();
+        private readonly Dictionary<string, string> posterFiles = new Dictionary<string, string>();
+        private readonly HashSet<string> posterRequested = new HashSet<string>();
+        private readonly ConcurrentQueue<PosterResult> posterResults = new ConcurrentQueue<PosterResult>();
+        private volatile int posterGeneration;
+        private volatile int posterWorker;
+        private volatile int posterRestart;
+        private bool itemPostersChanged;
         private volatile int pendingSelectionIndex = -1;
         private volatile bool buildingSchedule;
         private string currentTrailerUrl = string.Empty;
@@ -185,6 +208,7 @@ namespace ShowTimes
             }
             metadataRequest++;
             scheduleRequest++;
+            posterGeneration++;
             base.OnPageDestroy(newWindowId);
         }
 
@@ -314,6 +338,11 @@ namespace ShowTimes
                     if (result.Info != null)
                     {
                         metadataCache[result.Key] = result.Info;
+                        if (!string.IsNullOrEmpty(result.Info.PosterFile))
+                        {
+                            posterFiles[result.Key] = result.Info.PosterFile;
+                            ApplyItemPoster(result.Key, result.Info.PosterFile);
+                        }
                     }
                     if (result.Request != metadataRequest || result.Index != currentIndex)
                     {
@@ -330,6 +359,32 @@ namespace ShowTimes
                         ApplyMetadata(result.Info);
                     }
                 }
+            }
+            PosterResult poster;
+            while (posterResults.TryDequeue(out poster))
+            {
+                if (poster == null || string.IsNullOrEmpty(poster.Key))
+                {
+                    continue;
+                }
+                posterFiles[poster.Key] = poster.PosterFile ?? string.Empty;
+                if (!string.IsNullOrEmpty(poster.PosterFile))
+                {
+                    ApplyItemPoster(poster.Key, poster.PosterFile);
+                }
+            }
+            if (itemPostersChanged)
+            {
+                itemPostersChanged = false;
+                if (legacySchedule != null)
+                {
+                    legacySchedule.RefreshCoverArt();
+                }
+            }
+            if (posterRestart != 0)
+            {
+                posterRestart = 0;
+                StartPosterPrefetch();
             }
         }
 
@@ -399,6 +454,7 @@ namespace ShowTimes
         {
             buildingSchedule = true;
             pendingSelectionIndex = -1;
+            entryItems.Clear();
             ClearSchedule();
             if (ActiveDetails != null)
             {
@@ -423,6 +479,13 @@ namespace ShowTimes
                 item.Label3 = string.Empty;
                 AddScheduleItem(item);
                 addedItems.Add(item);
+                entryItems[i] = item;
+                string key = MetadataKey(entry.Movie.Name);
+                string posterFile;
+                if (posterFiles.TryGetValue(key, out posterFile))
+                {
+                    SetItemPoster(item, posterFile);
+                }
                 if (firstEntry < 0)
                 {
                     firstEntry = i;
@@ -455,6 +518,7 @@ namespace ShowTimes
                 item.OnItemSelected += OnItemSelected;
             }
             buildingSchedule = false;
+            StartPosterPrefetch();
         }
 
         private bool MatchesFilter(MovieEntry entry)
@@ -638,6 +702,133 @@ namespace ShowTimes
                     image.Visible = !string.IsNullOrEmpty(path);
                 }
             }
+        }
+
+        private string MetadataKey(string movieName)
+        {
+            CinemaConfig cinema = settings == null ? null : settings.ActiveCinema(activeCinemaIndex);
+            string language = TmdbClient.LanguageCode(
+                cinema == null ? "us" : cinema.Gl,
+                cinema == null ? "en" : cinema.Hl);
+            string region = cinema == null ? string.Empty : cinema.Gl;
+            return (movieName ?? string.Empty) + "|" + language + "|" + region;
+        }
+
+        private void ApplyItemPoster(string key, string posterFile)
+        {
+            if (entries == null || string.IsNullOrEmpty(key) || string.IsNullOrEmpty(posterFile))
+            {
+                return;
+            }
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if (MetadataKey(entries[i].Movie.Name) != key)
+                {
+                    continue;
+                }
+                GUIListItem item;
+                if (entryItems.TryGetValue(i, out item))
+                {
+                    SetItemPoster(item, posterFile);
+                    itemPostersChanged = true;
+                }
+            }
+        }
+
+        private static void SetItemPoster(GUIListItem item, string posterFile)
+        {
+            if (item == null || string.IsNullOrEmpty(posterFile))
+            {
+                return;
+            }
+            // Thumbnail panel, filmstrip and coverflow draw the item thumbnail.
+            item.ThumbnailImage = posterFile;
+        }
+
+        // Old facade skins show thumbnails, filmstrip and coverflow layouts. The
+        // list items need poster images for those layouts, so resolve the TMDB
+        // posters of the listed movies one after the other in the background.
+        private void StartPosterPrefetch()
+        {
+            if (!IsLegacySkin || settings == null || entries == null || entries.Count == 0)
+            {
+                return;
+            }
+            string apiKey = settings.TmdbApiKey;
+            if (string.IsNullOrEmpty(apiKey))
+            {
+                return;
+            }
+            if (Interlocked.CompareExchange(ref posterWorker, 1, 0) != 0)
+            {
+                posterRestart = 1;
+                return;
+            }
+            CinemaConfig cinema = settings.ActiveCinema(activeCinemaIndex);
+            string language = TmdbClient.LanguageCode(
+                cinema == null ? "us" : cinema.Gl,
+                cinema == null ? "en" : cinema.Hl);
+            string region = cinema == null ? string.Empty : cinema.Gl;
+            List<PosterJob> jobs = new List<PosterJob>();
+            for (int i = 0; i < entries.Count; i++)
+            {
+                MovieEntry entry = entries[i];
+                if (!MatchesFilter(entry))
+                {
+                    continue;
+                }
+                string key = MetadataKey(entry.Movie.Name);
+                if (posterFiles.ContainsKey(key) || !posterRequested.Add(key))
+                {
+                    continue;
+                }
+                PosterJob job = new PosterJob();
+                job.Key = key;
+                job.Name = entry.Movie.Name;
+                jobs.Add(job);
+            }
+            if (jobs.Count == 0)
+            {
+                Interlocked.Exchange(ref posterWorker, 0);
+                return;
+            }
+            int generation = ++posterGeneration;
+            Log.Info("ShowTimes: legacy poster lookup for {0} movies", jobs.Count);
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                try
+                {
+                    foreach (PosterJob job in jobs)
+                    {
+                        if (generation != posterGeneration)
+                        {
+                            break;
+                        }
+                        TmdbClient client = new TmdbClient();
+                        TmdbMovieInfo info = client.Resolve(job.Name, language, apiKey, region);
+                        string poster = string.Empty;
+                        if (info != null)
+                        {
+                            poster = client.DownloadImage(client.PosterUrl(info),
+                                "poster-" + info.Id.ToString(CultureInfo.InvariantCulture));
+                        }
+                        PosterResult result = new PosterResult();
+                        result.Key = job.Key;
+                        result.PosterFile = poster ?? string.Empty;
+                        posterResults.Enqueue(result);
+                        Thread.Sleep(50);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Info("ShowTimes: poster lookup failed: {0}", ex.GetType().Name);
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref posterWorker, 0);
+                    posterRestart = 1;
+                }
+            });
         }
 
         private void OnItemSelected(GUIListItem item, GUIControl parent)
@@ -1005,6 +1196,17 @@ namespace ShowTimes
             }
             legacySchedule.Visible = !show;
             legacySchedule.Disabled = show;
+            // GUIFacadeControl renders its layout on its own, so the Visible flag
+            // alone only feeds the skin conditions. The hidden/visible message is
+            // forwarded to the active layout control, which hides the list.
+            if (show)
+            {
+                GUIControl.HideControl(GetID, legacySchedule.GetID);
+            }
+            else
+            {
+                GUIControl.ShowControl(GetID, legacySchedule.GetID);
+            }
             if (moveFocus)
             {
                 if (show && legacyPreviousMovieButton != null)

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.10
+
+- Legacy details view: the facade list is now hidden properly. The plugin
+  sends the hide/show message to the facade control, which forwards it to the
+  active layout; setting `Visible` alone only changed the skin conditions and
+  left the list visible over the details block.
+- Legacy thumbnail, filmstrip and coverflow layouts show the movie posters:
+  the plugin resolves the TMDB posters of the listed movies one after the other
+  in the background and sets them as the item thumbnail.
+
 ## 1.5.9
 
 - Legacy facade skins start in the facade view again. Control 24 (poster) is
