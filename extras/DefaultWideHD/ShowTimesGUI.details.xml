@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<!--version="1.0" encoding="utf-8"-->
+<!-- This file contains the details view -->
+<window>
+  <controls>
+    
+    <control>
+      <type>group</type>
+      <description>group element</description>
+      <posX>106</posX>
+      <posY>270</posY>
+      <visible>Control.IsVisible(24)</visible>
+      <layout>StackLayout(0, Vertical, true)</layout>
+      <control>
+        <description>ShowTimes</description>
+        <type>button</type>
+        <id>40</id>
+        <onright>40</onright>
+        <onleft>40</onleft>
+        <onup>97258</onup>
+        <ondown>42</ondown>
+        <label>4</label>
+        <visible>control.isvisible(24)</visible>
+      </control>
+      <control>
+        <description>Next</description>
+        <type>button</type>
+        <id>42</id>
+        <onright>42</onright>
+        <onleft>42</onleft>
+        <onup>40</onup>
+        <ondown>43</ondown>
+        <label>209</label>
+        <visible>control.isvisible(24)</visible>
+      </control>
+      <control>
+        <description>Previous</description>
+        <id>43</id>
+        <type>button</type>
+        <label>210</label>
+        <onright>43</onright>
+        <onleft>43</onleft>
+        <onup>42</onup>
+        <ondown>41</ondown>
+        <visible>control.isvisible(24)</visible>
+      </control>
+      <control>
+        <description>Play Trailer</description>
+        <type>button</type>
+        <id>41</id>
+        <onup>43</onup>
+        <ondown>97258</ondown>
+        <onright>41</onright>
+        <onleft>41</onleft>
+        <label>#Trailers.Translation.Trailers.Label</label>
+        <visible>control.isvisible(24)+plugin.isenabled(Trailers)</visible>
+      </control>
+      <control>
+        <description>Add to Trakt Movie/Show Watch List</description>
+        <type>button</type>
+        <id>97258</id>
+        <label>#Trakt.Translation.AddToWatchList.Label</label>
+        <onup>41</onup>
+        <ondown>40</ondown>
+        <onright>97258</onright>
+        <onleft>97258</onleft>
+        <visible>control.isvisible(24)+plugin.isenabled(Trakt)</visible>
+      </control>
+    </control>
+    
+    <!--            :: MAIN DETAILS ::            -->
+   <!--<control>
+      <description>Missing Cover Art</description>
+      <type>image</type>
+      <id>1</id>
+      <posX>585</posX>
+      <posY>270</posY>
+      <width>415</width>
+      <height>600</height>
+      <texture mask="videothumbmask.png">defaultVideoSeenBig.png</texture>
+      <visible>control.isvisible(24)+!control.hasthumb(61)</visible>
+    </control>-->
+   <control>
+      <description>Cover Art</description>
+      <type>image</type>
+      <id>61</id>
+      <posX>585</posX>
+      <posY>270</posY>
+      <width>415</width>
+      <height>600</height>
+      <texture mask="videothumbmask.png">#st_poster</texture>
+      <visible>control.isvisible(24)</visible>
+    </control>
+	
+	 <control>
+      <description>Theater - Showtimes</description>
+      <type>group</type>
+      <layout>StackLayout(7, Horizontal, true)</layout>
+      <posX>610</posX>
+      <posY>882</posY>
+      <width>1240</width>
+      <align>left</align>
+      <visible>Control.IsVisible(24)</visible>
+      <control>
+        <type>fadelabel</type>
+        <description>Theater</description>
+        <id>0</id>
+        <label>#st_theater:</label>
+        <width>10</width>
+        <maxWidth>190</maxWidth>
+        <textcolor>ff00bfff</textcolor>
+        <align>left</align>
+        <font>Label</font>
+      </control>
+      <control>
+        <type>fadelabel</type>
+        <description>Showtimes</description>
+        <id>0</id>
+        <label>  #st_showtimes</label>
+        <width>10</width>
+        <maxWidth>1030</maxWidth>
+        <align>left</align>
+        <font>Label</font>
+        <textcolor>lightgray</textcolor>
+      </control>
+    </control>
+    <control>
+      <id>0</id>
+      <type>label</type>
+      <label>#st_rating</label>
+      <posX>1370</posX>
+      <posY>245</posY>
+      <width>450</width>
+      <align>left</align>
+      <font>font11</font>
+      <textcolor>ffFFFFFF</textcolor>
+      <shadowAngle>45</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <visible>control.isvisible(24)</visible>
+    </control>
+    <control>
+      <description>10 star rating</description>
+      <type>imagelist</type>
+      <id>0</id>
+      <posX>1095</posX>
+      <posY>247</posY>
+      <width>453</width>
+      <height>55</height>
+      <textureWidth>25</textureWidth>
+      <textureHeight>25</textureHeight>
+      <subitems>
+        <subitem>starbad_small.png</subitem>
+        <subitem>star_small.png</subitem>
+      </subitems>
+      <orientation>horizontal</orientation>
+      <align>left</align>
+      <imagesToDraw>10</imagesToDraw>
+      <percentage>#st_userrating</percentage>
+      <visible>control.isvisible(24)</visible>
+    </control>
+    <!-- Details -->
+    <control>
+      <type>group</type>
+      <description>group element</description>
+      <visible>control.isvisible(24)</visible>
+      <animation effect="fade" time="300">visible</animation>
+      <animation effect="fade" time="300" delay="150">hidden</animation>
+    <control>
+      <description>Release date Label</description>
+      <type>label</type>
+      <id>1</id>
+      <posX>1095</posX>
+      <posY>280</posY>
+      <label>#(string.rtrim(L(172),': ')):</label> 
+      <font>font10</font>
+      <align>left</align>
+      <textcolor>ff00bfff</textcolor>
+    </control>
+    <control>
+      <description>Release date</description>
+      <type>label</type>
+      <label>#st_releasedate</label>
+      <id>0</id>
+      <posX>1095</posX>
+      <posY>309</posY>
+      <width>780</width>
+      <font>font12</font>
+      <textcolor>lightgray</textcolor>
+      <shadowAngle>45</shadowAngle>
+      <shadowDistance>3</shadowDistance>
+    </control>
+    <control>
+      <description>Runtime Label</description>
+      <id>0</id>
+      <type>label</type>
+      <label>#(string.rtrim(L(299),': ')):</label>
+      <posX>1095</posX>
+      <posY>346</posY> 
+      <font>font10</font>
+      <align>left</align>
+      <textcolor>ff00bfff</textcolor>
+    </control>
+    <control>
+      <description>Runtime</description>
+      <id>1002</id>
+      <type>label</type>
+      <label>#st_runtime</label>
+      <posX>1095</posX>
+      <posY>375</posY> 
+      <width>780</width>
+      <font>font12</font>
+      <textcolor>lightgray</textcolor>
+    </control>
+    <control>
+      <description>Director label</description>
+      <type>label</type>
+      <label>#(string.rtrim(L(199),': ')):</label> 
+      <id>0</id>
+      <posX>1095</posX>
+      <posY>412</posY>
+      <width>1260</width>
+      <font>font10</font>
+      <textcolor>ff00bfff</textcolor>
+    </control>
+    <control>
+      <description>Director</description>
+      <type>label</type>
+      <label>#st_director</label>
+      <id>0</id>
+      <posX>1095</posX>
+      <posY>441</posY>
+      <width>1260</width>
+      <font>font12</font>
+      <textcolor>ffFFFFFF</textcolor>
+    </control>
+    <control>
+      <description>Actors label</description>
+      <id>0</id>
+      <type>label</type>
+      <label>#(string.rtrim(L(206),': ')):</label>
+      <posX>1095</posX>
+      <posY>478</posY>
+      <font>font10</font>
+      <align>left</align>
+      <textcolor>ff00bfff</textcolor>
+    </control>
+    <control>
+      <description>Actors</description>
+      <id>0</id>
+      <type>textboxscrollup</type> 
+      <label>#st_starring</label>
+      <posX>1095</posX>
+      <posY>510</posY>
+      <font>font12</font>
+      <width>780</width>
+	  <height>85</height>
+	  <lineSpacing>0.9</lineSpacing>
+      <textcolor>lightgray</textcolor> 
+      <scrollStartDelaySec>5</scrollStartDelaySec>
+    </control>
+    <control>
+      <description>Genre Label</description>
+      <id>0</id>
+      <type>label</type>
+      <label>#(string.rtrim(L(725),': ')):</label>
+      <posX>1095</posX>
+      <posY>600</posY>
+      <font>font10</font>
+      <align>left</align>
+      <textcolor>ff00bfff</textcolor>
+    </control>
+    <control>
+      <description>Genres</description>
+      <id>0</id>
+      <type>fadelabel</type>
+      <label>#st_genre</label>
+      <posX>1095</posX>
+      <posY>629</posY>
+      <width>780</width>
+      <font>font12</font>
+      <textcolor>lightgray</textcolor>
+    </control>
+    <control>
+      <description>Separator Line</description>
+      <type>image</type>
+      <id>1</id>
+      <posX>1095</posX>
+      <posY>690</posY>
+      <width>750</width>
+      <height>1</height>
+      <texture>hbar1white.png</texture>
+      <colordiffuse>60ffffff</colordiffuse>
+    </control>
+    <control>
+      <description>Summary</description>
+      <type>textboxscrollup</type>
+      <id>0</id>
+      <posX>1095</posX>
+      <posY>705</posY>
+      <width>780</width>
+      <height>157</height>
+      <textcolor>lightgray</textcolor>
+      <font>font10</font>
+      <label>#st_plot</label>
+    </control>
+	<control>
+      <description>Separator Line</description>
+      <type>image</type>
+      <id>1</id>
+      <posX>1095</posX>
+      <posY>870</posY>
+      <width>750</width>
+      <height>1</height>
+      <texture>hbar1white.png</texture>
+      <colordiffuse>60ffffff</colordiffuse>
+    </control>
+    
+    </control>
+  </controls>
+</window>

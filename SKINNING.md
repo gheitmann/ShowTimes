@@ -110,6 +110,12 @@ the provider.
   OK on a facade item opens the details view, button 40 (`ShowTimes`) and Back
   return to the facade. Buttons 42/43 step to the next/previous movie, button
   41 plays the trailer.
+- Legacy marker controls (23, 24, 46, 47) must be direct children of
+  `<window><controls>`. MediaPortal only reads `control` and `import` children
+  at that level and ignores a nested `<controls>` element, so control 24 would
+  not exist and the details view would show only the buttons.
+- `extras/DefaultWideHD` contains the optional legacy facade layout for
+  DefaultWideHD. It is not part of the MPE1 package.
 - On legacy skins, button 2 cycles the facade layout (List, SmallIcons,
   LargeIcons, Filmstrip, CoverFlow; layouts the skin does not provide are
   skipped), button 3 opens the cinema selector. `#ShowTimes.View` carries the
