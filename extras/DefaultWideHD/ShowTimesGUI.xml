@@ -10,6 +10,7 @@
     <!-- ******************************************************************** -->
     <!-- ***********************  Legacy Dummies  **************************  -->
     <!-- ******************************************************************** -->
+	
     <!-- used for determining if in details view -->
     <control>
       <description>Movie Border</description>
@@ -42,6 +43,7 @@
       <posX>-150</posX>
       <posY>-150</posY>
     </control>
+ 
 	
 	<!-- ******************************************************************** -->
     <!-- ***********************  Background  ******************************* -->
@@ -94,6 +96,21 @@
     </control>
     
     <import>common.time.xml</import>
+	
+	<control>
+      <description>Itemcount </description>
+      <type>label</type>
+      <id>0</id>
+      <posX>1869</posX>
+      <posY>16</posY>
+      <label>#st_item_index/#st_showtime_count #(L(342))</label>
+      <align>right</align>
+      <font>RSS</font>
+      <textcolor>lightgray</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+    </control>
 	
     <control>
       <description>header</description>
@@ -188,21 +205,6 @@
       <posY>134</posY>
       <width>1700</width>
       <align>left</align>
-    <control>
-      <description>movie count</description>
-      <type>label</type>
-      <id>60</id>
-      <width>10</width>
-      <maxWidth>200</maxWidth>
-      <font>font10</font>
-      <textcolor>fff5deb3</textcolor>
-      <shadowAngle>10</shadowAngle>
-      <shadowDistance>2</shadowDistance>
-      <shadowColor>ff000000</shadowColor>
-      <align>left</align>
-      <label>#ShowTimes.MoviesLabel: #st_item_index/#st_showtime_count</label>
-	  <visible>!Control.IsVisible(24)</visible>
-    </control>
     <control>
       <description>next update</description>
       <type>label</type>
