@@ -85,6 +85,7 @@ namespace ShowTimes
         // Legacy skins show the schedule in a facade; the layouts there need
         // thumbnails on the list items (posters resolved in the background).
         private readonly Dictionary<int, GUIListItem> entryItems = new Dictionary<int, GUIListItem>();
+        private readonly Dictionary<int, int> itemPositions = new Dictionary<int, int>();
         private readonly Dictionary<string, string> posterFiles = new Dictionary<string, string>();
         private readonly HashSet<string> posterRequested = new HashSet<string>();
         private readonly ConcurrentQueue<PosterResult> posterResults = new ConcurrentQueue<PosterResult>();
@@ -148,6 +149,8 @@ namespace ShowTimes
             Set("st_streaming", string.Empty);
             Set("st_showtime_count", "0");
             Set("st_showtime_total", "0");
+            Set("st_item_index", string.Empty);
+            Set("st_item_count", "0");
             Set("st_movie_certification", string.Empty);
             Set("st_api_usage", string.Empty);
             Set("st_last_error", string.Empty);
@@ -434,6 +437,8 @@ namespace ShowTimes
                 buildingSchedule = false;
                 SetStatus(Localization.Error + ": " + schedule.Error);
                 Set("st_showtime_count", "0");
+                Set("st_item_index", string.Empty);
+                Set("st_item_count", "0");
                 Set("st_last_error", schedule.Error);
                 Set("showtimes_nextupdate", "--");
                 return;
@@ -464,6 +469,7 @@ namespace ShowTimes
             buildingSchedule = true;
             pendingSelectionIndex = -1;
             entryItems.Clear();
+            itemPositions.Clear();
             ClearSchedule();
             if (ActiveDetails != null)
             {
@@ -489,6 +495,7 @@ namespace ShowTimes
                 AddScheduleItem(item);
                 addedItems.Add(item);
                 entryItems[i] = item;
+                itemPositions[i] = addedItems.Count;
                 string key = MetadataKey(entry.Movie.Name);
                 string posterFile;
                 if (posterFiles.TryGetValue(key, out posterFile))
@@ -502,6 +509,8 @@ namespace ShowTimes
             }
 
             Set("st_showtime_count", addedItems.Count.ToString(CultureInfo.InvariantCulture));
+            Set("st_item_count", addedItems.Count.ToString(CultureInfo.InvariantCulture));
+            Set("st_item_index", string.Empty);
             Set("st_filter", FilterDescription());
             if (addedItems.Count == 0)
             {
@@ -857,6 +866,10 @@ namespace ShowTimes
             currentIndex = index;
             MovieEntry entry = entries[index];
             ShowtimeMovie movie = entry.Movie;
+            int position;
+            Set("st_item_index", itemPositions.TryGetValue(index, out position)
+                ? position.ToString(CultureInfo.InvariantCulture)
+                : string.Empty);
 
             Set("st_movie_title", movie.Name);
             // Fallbacks before TMDB answers, so the Trailers plugin always has a

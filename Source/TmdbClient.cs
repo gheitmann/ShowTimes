@@ -338,22 +338,71 @@ namespace ShowTimes
 
         private static string FindCertification(JToken results, string regionCode)
         {
+            if (results == null || string.IsNullOrEmpty(regionCode))
+            {
+                return string.Empty;
+            }
+            string code = regionCode.ToUpperInvariant();
+            // TMDB returns release_dates.results as an array of
+            // { iso_3166_1, release_dates[] }. The older object form is kept
+            // as a fallback for cached or fixture data.
+            JArray countries = results as JArray;
+            if (countries != null)
+            {
+                string fallback = string.Empty;
+                foreach (JObject country in countries)
+                {
+                    if (!string.Equals((string)country["iso_3166_1"], code, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+                    JArray releases = country["release_dates"] as JArray;
+                    if (releases == null)
+                    {
+                        continue;
+                    }
+                    foreach (JObject release in releases)
+                    {
+                        string certification = ((string)release["certification"] ?? string.Empty).Trim();
+                        if (certification.Length == 0)
+                        {
+                            continue;
+                        }
+                        int type = 0;
+                        JToken typeToken = release["type"];
+                        if (typeToken != null && typeToken.Type != JTokenType.Null)
+                        {
+                            int.TryParse(typeToken.ToString(), out type);
+                        }
+                        // Prefer the theatrical release (2 = limited, 3 = theatrical).
+                        if (type == 3 || type == 2)
+                        {
+                            return certification;
+                        }
+                        if (fallback.Length == 0)
+                        {
+                            fallback = certification;
+                        }
+                    }
+                }
+                return fallback;
+            }
             JObject resultsObject = results as JObject;
-            if (resultsObject == null || string.IsNullOrEmpty(regionCode))
+            if (resultsObject == null)
             {
                 return string.Empty;
             }
-            JObject country = resultsObject[regionCode.ToUpperInvariant()] as JObject;
-            if (country == null)
+            JObject legacyCountry = resultsObject[code] as JObject;
+            if (legacyCountry == null)
             {
                 return string.Empty;
             }
-            JArray releases = country["releases"] as JArray;
-            if (releases == null)
+            JArray legacyReleases = legacyCountry["releases"] as JArray;
+            if (legacyReleases == null)
             {
                 return string.Empty;
             }
-            foreach (JObject release in releases)
+            foreach (JObject release in legacyReleases)
             {
                 string certification = ((string)release["certification"] ?? string.Empty).Trim();
                 if (certification.Length > 0)

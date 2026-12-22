@@ -31,6 +31,7 @@ ShowTimes layout). Both accept the same item list.
 - `#st_showtimes`
 - `#st_movie_link`
 - `#st_showtime_count`
+- `#st_item_index`, `#st_item_count`
 - `#showtimes_nextupdate`
 - `#st_streaming`
 - `#st_filter`
@@ -129,7 +130,10 @@ the provider.
   one-decimal value is in `#st_rating`.
 - `#st_showtime_count` is the number of entries left in the list after the
   active filter; `#st_showtime_total` is the number of all entries in the
-  schedule. `extras/DefaultWideHD` shows the count in the header line.
+  schedule. `#st_item_index` is the 1-based position of the selected movie in
+  the filtered list, `#st_item_count` equals `#st_showtime_count`; together
+  they give a `1/10` counter per cinema list. `extras/DefaultWideHD` uses
+  `#st_item_index/#st_showtime_count` in the header line.
 - `#st_movie_certification` is the age rating of the selected movie for the
   cinema country: TMDB `release_dates` of the cinema's `gl` region (German
   numeric values are shown as `FSK n`), or OMDb `Rated` when the metadata came

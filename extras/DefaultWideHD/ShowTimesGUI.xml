@@ -200,7 +200,7 @@
       <shadowDistance>2</shadowDistance>
       <shadowColor>ff000000</shadowColor>
       <align>left</align>
-      <label>#ShowTimes.MoviesLabel: #st_showtime_count</label>
+      <label>#ShowTimes.MoviesLabel: #st_item_index/#st_showtime_count</label>
 	  <visible>!Control.IsVisible(24)</visible>
     </control>
     <control>

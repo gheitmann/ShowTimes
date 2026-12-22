@@ -45,6 +45,10 @@ internal static class TestTmdb
         Check(info != null && info.Certification == "FSK 12", "German FSK certification");
         TmdbMovieInfo usInfo = client.ParseDetails(detailsJson, new TmdbMovieInfo(), "US");
         Check(usInfo != null && usInfo.Certification == "PG-13", "US certification");
+        TmdbMovieInfo legacyInfo = client.ParseDetails(
+            "{\"release_dates\":{\"results\":{\"DE\":{\"releases\":[{\"certification\":\"16\"}]}}}}",
+            new TmdbMovieInfo(), "DE");
+        Check(legacyInfo != null && legacyInfo.Certification == "FSK 16", "legacy object certification");
 
         Check(TmdbClient.LanguageCode("DE", "de") == "de-DE", "de-DE language code");
         Check(TmdbClient.LanguageCode("US", "en") == "en-US", "en-US language code");

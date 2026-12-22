@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.13
+
+- Fixed `#st_movie_certification`: TMDB returns `release_dates.results` as an
+  array (`iso_3166_1` / `release_dates`), so the previous object lookup never
+  matched and the property stayed empty. The array form is parsed now, with
+  theatrical releases preferred; the old object shape is kept as a fallback.
+- Added `#st_item_index` (1-based position of the selected movie in the
+  filtered list) and `#st_item_count` (visible entry count, same value as
+  `#st_showtime_count`). `extras/DefaultWideHD` header shows `Filme: 1/10`.
+
 ## 1.5.12
 
 - `#st_movie_certification`: age rating of the selected movie for the cinema
