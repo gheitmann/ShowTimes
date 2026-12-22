@@ -190,6 +190,32 @@
       <shadowDistance>3</shadowDistance>
     </control>
     <control>
+      <description>Rated Label</description>
+      <type>label</type>
+      <id>1</id>
+      <posX>1420</posX>
+      <posY>280</posY>
+      <label>#ShowTimes.RatedLabel:</label>
+      <font>font10</font>
+      <align>left</align>
+      <textcolor>ff00bfff</textcolor>
+      <visible>!string.equals(#st_movie_certification,)</visible>
+    </control>
+    <control>
+      <description>Rated</description>
+      <type>label</type>
+      <id>0</id>
+      <posX>1420</posX>
+      <posY>309</posY>
+      <width>300</width>
+      <label>#st_movie_certification</label>
+      <font>font12</font>
+      <textcolor>lightgray</textcolor>
+      <shadowAngle>45</shadowAngle>
+      <shadowDistance>3</shadowDistance>
+      <visible>!string.equals(#st_movie_certification,)</visible>
+    </control>
+    <control>
       <description>Runtime Label</description>
       <id>0</id>
       <type>label</type>

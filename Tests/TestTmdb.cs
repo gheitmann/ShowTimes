@@ -42,6 +42,9 @@ internal static class TestTmdb
         Check(info != null && info.Genres == "Science Fiction, Abenteuer", "genres");
         Check(info != null && info.Director == "Regisseurin Test", "director");
         Check(info != null && info.Cast == "Schauspieler Eins, Schauspieler Zwei, Schauspieler Drei", "cast");
+        Check(info != null && info.Certification == "FSK 12", "German FSK certification");
+        TmdbMovieInfo usInfo = client.ParseDetails(detailsJson, new TmdbMovieInfo(), "US");
+        Check(usInfo != null && usInfo.Certification == "PG-13", "US certification");
 
         Check(TmdbClient.LanguageCode("DE", "de") == "de-DE", "de-DE language code");
         Check(TmdbClient.LanguageCode("US", "en") == "en-US", "en-US language code");

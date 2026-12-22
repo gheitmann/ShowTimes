@@ -45,6 +45,7 @@ ShowTimes layout). Both accept the same item list.
 - `#st_movie_overview`
 - `#st_movie_year`
 - `#st_movie_rating`
+- `#st_movie_certification`
 - `#st_tmdb_id`
 - `#st_trailer`
 - `#st_plot`
@@ -53,7 +54,8 @@ ShowTimes layout). Both accept the same item list.
   `#st_userrating`
 - `#st_extra` (cleared placeholder used by some old skins)
 - `#ShowTimes.Refresh`, `#ShowTimes.PreviousCinema`, `#ShowTimes.NextCinema`,
-  `#ShowTimes.NextUpdateLabel` (localized UI labels)
+  `#ShowTimes.NextUpdateLabel`, `#ShowTimes.MoviesLabel`, `#ShowTimes.RatedLabel`
+  (localized UI labels)
 - `#ShowTimes.View` (localized current facade layout name on legacy skins)
 
 The poster and fanart properties contain local cached file paths, not remote
@@ -125,6 +127,13 @@ the provider.
 - `#st_userrating` is an integer 0-10 (rounded TMDB rating), the value
   MediaPortal's `imagelist` percentage expects (it multiplies by 10). The
   one-decimal value is in `#st_rating`.
+- `#st_showtime_count` is the number of entries left in the list after the
+  active filter; `#st_showtime_total` is the number of all entries in the
+  schedule. `extras/DefaultWideHD` shows the count in the header line.
+- `#st_movie_certification` is the age rating of the selected movie for the
+  cinema country: TMDB `release_dates` of the cinema's `gl` region (German
+  numeric values are shown as `FSK n`), or OMDb `Rated` when the metadata came
+  from OMDb. The property is empty when no rating is available.
 
 ## Included layouts
 

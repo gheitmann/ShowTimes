@@ -280,6 +280,24 @@ namespace ShowTimes
                     }
                 }
 
+                JToken releaseDates = root["release_dates"];
+                if (releaseDates != null)
+                {
+                    string regionCode = string.IsNullOrEmpty(region) ? "US" : region.ToUpperInvariant();
+                    string certification = FindCertification(releaseDates["results"], regionCode);
+                    if (!string.IsNullOrEmpty(certification) &&
+                        string.Equals(regionCode, "DE", StringComparison.OrdinalIgnoreCase))
+                    {
+                        int numeric;
+                        if (int.TryParse(certification, System.Globalization.NumberStyles.Integer,
+                            System.Globalization.CultureInfo.InvariantCulture, out numeric))
+                        {
+                            certification = "FSK " + numeric.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        }
+                    }
+                    info.Certification = certification;
+                }
+
                 JToken videos = root["videos"];
                 JArray results = videos == null ? null : videos["results"] as JArray;
                 if (results != null)
@@ -310,12 +328,40 @@ namespace ShowTimes
             string url = ApiRoot + "/movie/" + info.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)
                 + "?api_key=" + Uri.EscapeDataString(apiKey)
                 + "&language=" + Uri.EscapeDataString(language)
-                + "&append_to_response=videos,credits,watch/providers";
+                + "&append_to_response=videos,credits,watch/providers,release_dates";
             string json = DownloadString(url);
             if (json != null)
             {
                 ParseDetails(json, info, region);
             }
+        }
+
+        private static string FindCertification(JToken results, string regionCode)
+        {
+            JObject resultsObject = results as JObject;
+            if (resultsObject == null || string.IsNullOrEmpty(regionCode))
+            {
+                return string.Empty;
+            }
+            JObject country = resultsObject[regionCode.ToUpperInvariant()] as JObject;
+            if (country == null)
+            {
+                return string.Empty;
+            }
+            JArray releases = country["releases"] as JArray;
+            if (releases == null)
+            {
+                return string.Empty;
+            }
+            foreach (JObject release in releases)
+            {
+                string certification = ((string)release["certification"] ?? string.Empty).Trim();
+                if (certification.Length > 0)
+                {
+                    return certification;
+                }
+            }
+            return string.Empty;
         }
 
         private static void AddProviders(JArray items, List<string> providers)

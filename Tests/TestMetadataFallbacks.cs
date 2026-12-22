@@ -28,6 +28,7 @@ internal static class TestMetadataFallbacks
         Check(info.Runtime == 145, "OMDb runtime");
         Check(info.VoteAverage > 7.5 && info.VoteAverage < 7.7, "OMDb rating");
         Check(info.Genres == "Action, Adventure, Sci-Fi", "OMDb genres");
+        Check(info.Certification == "PG-13", "OMDb rated");
         Check(info.Director == "Francis Lawrence", "OMDb director");
         Check(info.Cast.Contains("Jennifer Lawrence"), "OMDb cast");
         Check(info.ImdbId == "tt1234567", "OMDb imdb id");

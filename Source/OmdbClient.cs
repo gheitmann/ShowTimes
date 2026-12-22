@@ -54,6 +54,11 @@ namespace ShowTimes
                 info.Cast = (string)root["Actors"] ?? string.Empty;
                 info.ImdbId = (string)root["imdbID"] ?? string.Empty;
                 info.Runtime = RuntimeMinutes((string)root["Runtime"]);
+                string rated = (string)root["Rated"];
+                if (!string.IsNullOrEmpty(rated) && rated != "N/A")
+                {
+                    info.Certification = rated;
+                }
                 double rating;
                 if (double.TryParse((string)root["imdbRating"], NumberStyles.Float,
                     CultureInfo.InvariantCulture, out rating))

@@ -140,6 +140,7 @@ namespace ShowTimes
         public string Director { get; set; }
         public string Cast { get; set; }
         public string Streaming { get; set; }
+        public string Certification { get; set; }
         public string PosterFile { get; set; }
         public string BackdropFile { get; set; }
 
@@ -159,6 +160,7 @@ namespace ShowTimes
             Director = string.Empty;
             Cast = string.Empty;
             Streaming = string.Empty;
+            Certification = string.Empty;
             PosterFile = string.Empty;
             BackdropFile = string.Empty;
         }

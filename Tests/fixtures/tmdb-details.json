@@ -31,6 +31,21 @@
       }
     }
   },
+  "release_dates": {
+    "results": {
+      "DE": {
+        "releases": [
+          { "certification": "", "release_date": "2026-11-18T00:00:00.000Z", "type": 3 },
+          { "certification": "12", "release_date": "2026-11-19T00:00:00.000Z", "type": 3 }
+        ]
+      },
+      "US": {
+        "releases": [
+          { "certification": "PG-13", "release_date": "2026-11-20T00:00:00.000Z", "type": 3 }
+        ]
+      }
+    }
+  },
   "videos": {
     "results": [
       {

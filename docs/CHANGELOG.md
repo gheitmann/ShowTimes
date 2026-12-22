@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.12
+
+- `#st_movie_certification`: age rating of the selected movie for the cinema
+  country. TMDB `release_dates` is requested with the existing movie details
+  call; German numeric values are shown as `FSK n`. The OMDb fallback reads
+  the `Rated` field.
+- `#ShowTimes.MoviesLabel` and `#ShowTimes.RatedLabel`: localized labels for
+  skins. `#st_showtime_count` was already published and stays the visible
+  entry count; the window init now also resets it to `0`.
+- `extras/DefaultWideHD`: header line shows the entry count, details view
+  shows the age rating next to the release date when available.
+- Legacy details text lists the age rating after year and rating.
+
 ## 1.5.11
 
 - Legacy list view: the plugin publishes `#facadeview.layout` at window load,

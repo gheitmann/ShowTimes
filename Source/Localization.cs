@@ -48,6 +48,8 @@ namespace ShowTimes
         public static string RemoveFavorite { get { return IsGerman ? "Aus Favoriten entfernen" : "Remove from favorites"; } }
         public static string NoFilterMatches { get { return IsGerman ? "Keine Einträge für den aktuellen Filter." : "No entries match the current filter."; } }
         public static string Streaming { get { return IsGerman ? "Streaming" : "Streaming"; } }
+        public static string Rated { get { return IsGerman ? "Alterseinstufung" : "Rated"; } }
+        public static string Movies { get { return IsGerman ? "Filme" : "Movies"; } }
         public static string Error { get { return IsGerman ? "Fehler" : "Error"; } }
         public static string NoShowtimes { get { return IsGerman ? "Keine Vorstellungen gefunden für" : "No showtimes found for"; } }
         public static string MovieEntries { get { return IsGerman ? "Filmeinträge von" : "movie entries from"; } }
