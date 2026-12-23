@@ -193,23 +193,10 @@
       <align>left</align>
       <textcolor>ff00bfff</textcolor>
     </control>
-    <control>
-      <description>Release date</description>
-      <type>label</type>
-      <label>#st_releasedate</label>
-      <id>0</id>
-      <posX>3000</posX>
-      <posY>309</posY>
-      <width>780</width>
-      <font>font12</font>
-      <textcolor>lightgray</textcolor>
-      <shadowAngle>45</shadowAngle>
-      <shadowDistance>3</shadowDistance>
-    </control>
 	<control>
       <description>Release date</description>
       <type>label</type>
-      <label>#(iif(eq(#st_movie_releasedate,' '),'N/A','#st_movie_releasedate'))</label> 
+      <label>#(iif(eq(#st_movie_releasedate,''),'N/A','#st_movie_releasedate'))</label> 
       <id>0</id>
       <posX>1095</posX>
       <posY>309</posY>
@@ -232,9 +219,9 @@
     </control>
     <control>
       <description>Runtime</description>
-      <id>0</id> 1002
+      <id>0</id>
       <type>label</type>
-      <label> #(iif(eq(#st_runtime,' '),'N/A','#st_runtime'))</label>
+      <label> #(iif(eq(#st_runtime,''),'N/A','#st_runtime'))</label>
       <posX>1095</posX>
       <posY>375</posY> 
       <width>780</width>
@@ -256,7 +243,7 @@
       <description>Movie certification</description>
       <id>0</id>
       <type>label</type>
-      <label>#(iif(eq(#st_movie_certification,' '),'N/A','#st_movie_certification'))</label>  
+      <label>#(iif(eq(#st_movie_certification,''),'N/A','#st_movie_certification'))</label>  
       <posX>1395</posX>
       <posY>375</posY> 
       <width>780</width>
@@ -278,7 +265,7 @@
     <control>
       <description>Director</description>
       <type>label</type>
-      <label> #(iif(eq(#st_director,' '),'N/A','#st_director'))</label>
+      <label> #(iif(eq(#st_director,''),'N/A','#st_director'))</label>
       <id>0</id>
       <posX>1095</posX>
       <posY>441</posY>
@@ -301,7 +288,7 @@
       <description>Actors</description>
       <id>0</id>
       <type>textboxscrollup</type> 
-      <label>#(iif(eq(#st_starring,' '),'N/A','#st_starring'))</label>   
+      <label>#(iif(eq(#st_starring,''),'N/A','#st_starring'))</label>   
       <posX>1095</posX>
       <posY>510</posY>
       <font>font12</font>
@@ -326,7 +313,7 @@
       <description>Genres</description>
       <id>0</id>
       <type>fadelabel</type>
-      <label>#(iif(eq(#st_genre,' '),'N/A','#st_genre'))</label>
+      <label>#(iif(eq(#st_genre,''),'N/A','#st_genre'))</label>
       <posX>1095</posX>
       <posY>629</posY>
       <width>780</width>
@@ -405,7 +392,7 @@
     <control>
       <description>OriginalTitle</description>
       <type>label</type>
-      <label>#(iif(eq(#st_movie_originaltitle,' '),'N/A','#st_movie_originaltitle'))</label> 
+      <label>#(iif(eq(#st_movie_originaltitle,''),'N/A','#st_movie_originaltitle'))</label> 
       <id>0</id>
       <posX>1095</posX>
       <posY>309</posY>
@@ -430,7 +417,7 @@
       <description>Country</description>
       <id>0</id> 
       <type>label</type>
-      <label>#(iif(eq(#st_movie_country,' '),'N/A','#st_movie_country'))</label>  
+      <label>#(iif(eq(#st_movie_country,''),'N/A','#st_movie_country'))</label>  
       <posX>1095</posX>
       <posY>375</posY> 
       <width>780</width>
@@ -452,7 +439,7 @@
       <description>Movie certification</description>
       <id>0</id>
       <type>label</type>
-      <label>#(iif(eq(#st_movie_certification,' '),'N/A','#st_movie_certification'))</label>  
+      <label>#(iif(eq(#st_movie_certification,''),'N/A','#st_movie_certification'))</label>  
       <posX>1395</posX>
       <posY>375</posY> 
       <width>780</width>
@@ -474,7 +461,7 @@
     <control>
       <description>Language</description>
       <type>label</type>
-      <label>#(iif(eq(#st_movie_language,' '),'N/A','#st_movie_language'))</label>  
+      <label>#(iif(eq(#st_movie_language,''),'N/A','#st_movie_language'))</label>  
       <id>0</id>
       <posX>1095</posX>
       <posY>441</posY>
@@ -497,7 +484,7 @@
       <description>Writer</description>
       <id>0</id>
       <type>textboxscrollup</type> 
-      <label> #(iif(eq(#st_movie_writer,' '),'N/A','#st_movie_writer'))</label>  
+      <label> #(iif(eq(#st_movie_writer,''),'N/A','#st_movie_writer'))</label>  
       <posX>1095</posX>
       <posY>510</posY>
       <font>font12</font>
@@ -522,7 +509,7 @@
       <description>Studio</description>
       <id>0</id>
       <type>fadelabel</type>
-      <label>#(iif(eq(#st_movie_studio,' '),'N/A','#st_movie_studio'))</label>  
+      <label>#(iif(eq(#st_movie_studio,''),'N/A','#st_movie_studio'))</label>  
       <posX>1095</posX>
       <posY>629</posY>
       <width>780</width>
