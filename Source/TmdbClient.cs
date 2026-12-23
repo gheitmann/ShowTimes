@@ -255,16 +255,30 @@ namespace ShowTimes
                     JArray crew = credits["crew"] as JArray;
                     if (crew != null)
                     {
+                        List<string> writers = new List<string>();
                         foreach (JObject member in crew)
                         {
                             string job = (string)member["job"];
-                            string name = (string)member["name"];
-                            if (!string.IsNullOrEmpty(name) &&
-                                string.Equals(job, "Director", StringComparison.OrdinalIgnoreCase))
+                            string name = ((string)member["name"] ?? string.Empty).Trim();
+                            if (string.IsNullOrEmpty(name))
                             {
-                                info.Director = name;
-                                break;
+                                continue;
                             }
+                            if (string.Equals(job, "Director", StringComparison.OrdinalIgnoreCase))
+                            {
+                                if (string.IsNullOrEmpty(info.Director))
+                                {
+                                    info.Director = name;
+                                }
+                            }
+                            else if (IsWriterJob(job) && !writers.Contains(name) && writers.Count < 6)
+                            {
+                                writers.Add(name);
+                            }
+                        }
+                        if (writers.Count > 0)
+                        {
+                            info.Writer = string.Join(", ", writers.ToArray());
                         }
                     }
 
@@ -364,6 +378,14 @@ namespace ShowTimes
             {
                 ParseDetails(json, info, region);
             }
+        }
+
+        private static bool IsWriterJob(string job)
+        {
+            return string.Equals(job, "Writer", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(job, "Screenplay", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(job, "Story", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(job, "Author", StringComparison.OrdinalIgnoreCase);
         }
 
         private static string JoinNames(JArray items)

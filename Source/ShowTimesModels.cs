@@ -138,6 +138,7 @@ namespace ShowTimes
         public int Runtime { get; set; }
         public string Genres { get; set; }
         public string Director { get; set; }
+        public string Writer { get; set; }
         public string Cast { get; set; }
         public string Streaming { get; set; }
         public string Certification { get; set; }
@@ -161,6 +162,7 @@ namespace ShowTimes
             TrailerKey = string.Empty;
             Genres = string.Empty;
             Director = string.Empty;
+            Writer = string.Empty;
             Cast = string.Empty;
             Streaming = string.Empty;
             Certification = string.Empty;

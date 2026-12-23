@@ -142,6 +142,7 @@ namespace ShowTimes
             Set("ShowTimes.PreviousCinema", Localization.PreviousCinema);
             Set("ShowTimes.NextCinema", Localization.NextCinema);
             Set("ShowTimes.NextUpdateLabel", Localization.NextUpdate);
+            Set("ShowTimes.LastUpdateLabel", Localization.LastUpdate);
             Set("ShowTimes.MoviesLabel", Localization.Movies);
             Set("ShowTimes.RatedLabel", Localization.Rated);
             Set("st_filter", string.Empty);
@@ -156,6 +157,7 @@ namespace ShowTimes
             Set("st_movie_country", string.Empty);
             Set("st_movie_language", string.Empty);
             Set("st_movie_releasedate", string.Empty);
+            Set("st_movie_writer", string.Empty);
             Set("st_api_usage", string.Empty);
             Set("st_last_error", string.Empty);
             Set("st_provider", string.Empty);
@@ -169,6 +171,7 @@ namespace ShowTimes
             Set("st_rating", string.Empty);
             Set("st_extra", string.Empty);
             Set("showtimes_nextupdate", "--");
+            Set("showtimes_lastupdate", "--");
             Set("ShowTimes.View", string.Empty);
             if (IsLegacySkin)
             {
@@ -445,6 +448,7 @@ namespace ShowTimes
                 Set("st_item_count", "0");
                 Set("st_last_error", schedule.Error);
                 Set("showtimes_nextupdate", "--");
+                Set("showtimes_lastupdate", "--");
                 return;
             }
             Set("st_last_error", string.Empty);
@@ -465,6 +469,8 @@ namespace ShowTimes
             Set("st_showtime_total", entries.Count.ToString(CultureInfo.InvariantCulture));
             Set("st_theater", schedule.Cinema == null ? string.Empty : schedule.Cinema.Name);
             Set("showtimes_nextupdate", DateTime.Now.AddMinutes(settings.RefreshMinutes).ToString("dd.MM. HH:mm", CultureInfo.InvariantCulture));
+            DateTime fetchedAt = schedule.FetchedAt == DateTime.MinValue ? DateTime.Now : schedule.FetchedAt;
+            Set("showtimes_lastupdate", fetchedAt.ToString("g", CultureInfo.CurrentCulture));
             RebuildList();
         }
 
@@ -1010,7 +1016,8 @@ namespace ShowTimes
             Set("st_movie_studio", info.Studio ?? string.Empty);
             Set("st_movie_country", info.Country ?? string.Empty);
             Set("st_movie_language", info.Language ?? string.Empty);
-            Set("st_movie_releasedate", info.ReleaseDate ?? string.Empty);
+            Set("st_movie_releasedate", FormatLocalDate(info.ReleaseDate));
+            Set("st_movie_writer", info.Writer ?? string.Empty);
             Set("st_rating", info.VoteAverage > 0 ? info.VoteAverage.ToString("0.0", CultureInfo.InvariantCulture) : string.Empty);
             // MediaPortal's imagelist percentage parses its tag with the
             // thread culture and multiplies by 10, so the value has to be a
@@ -1057,6 +1064,7 @@ namespace ShowTimes
             Set("st_movie_country", string.Empty);
             Set("st_movie_language", string.Empty);
             Set("st_movie_releasedate", string.Empty);
+            Set("st_movie_writer", string.Empty);
             Set("st_rating", string.Empty);
             Set("st_userrating", string.Empty);
             Set("st_plot", string.Empty);
@@ -1142,6 +1150,21 @@ namespace ShowTimes
                 statusLabel.Label = text;
             }
             Set("st_status", text);
+        }
+
+        private static string FormatLocalDate(string isoDate)
+        {
+            if (string.IsNullOrEmpty(isoDate))
+            {
+                return string.Empty;
+            }
+            DateTime date;
+            if (DateTime.TryParseExact(isoDate, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out date))
+            {
+                return date.ToString("d", CultureInfo.CurrentCulture);
+            }
+            return isoDate;
         }
 
         private static void Set(string name, string value)

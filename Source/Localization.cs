@@ -37,6 +37,7 @@ namespace ShowTimes
         public static string PreviousCinema { get { return IsGerman ? "Vorheriges Kino" : "Previous cinema"; } }
         public static string NextCinema { get { return IsGerman ? "Nächstes Kino" : "Next cinema"; } }
         public static string NextUpdate { get { return IsGerman ? "Nächste Aktualisierung" : "Next update"; } }
+        public static string LastUpdate { get { return IsGerman ? "Letzte Aktualisierung" : "Last update"; } }
         public static string Loading { get { return IsGerman ? "Lade" : "Loading"; } }
         public static string NoCinemas { get { return IsGerman ? "Keine Kinos konfiguriert. MENU drücken oder das Plugin-Setup verwenden." : "No cinemas configured. Press MENU or use the plugin setup."; } }
         public static string MissingKey { get { return IsGerman ? "SerpApi-Key fehlt. MENU drücken oder das Plugin-Setup verwenden." : "SerpApi key is missing. Press MENU or use the plugin setup."; } }

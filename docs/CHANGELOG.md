@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.15
+
+- New property `#st_movie_writer`: writers from the TMDB credits (`Writer`,
+  `Screenplay`, `Story`, `Author`), comma separated and deduplicated up to six
+  names; the OMDb fallback reads the `Writer` field.
+- `#st_movie_releasedate` now uses the current culture's short date format
+  (for example `18.11.2026` on a German system) instead of `yyyy-MM-dd`.
+  `#st_releasedate` stays ISO for the Trailers plugin.
+- New property `#showtimes_lastupdate` (time of the last schedule update,
+  `--` while no schedule is loaded) and localized label
+  `#ShowTimes.LastUpdateLabel`.
+
 ## 1.5.14
 
 - New properties for the selected movie: `#st_movie_studio` (production

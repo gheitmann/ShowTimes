@@ -52,6 +52,7 @@ namespace ShowTimes
                 info.Overview = (string)root["Plot"] ?? string.Empty;
                 info.Genres = (string)root["Genre"] ?? string.Empty;
                 info.Director = (string)root["Director"] ?? string.Empty;
+                info.Writer = KnownValue((string)root["Writer"]);
                 info.Cast = (string)root["Actors"] ?? string.Empty;
                 info.ImdbId = (string)root["imdbID"] ?? string.Empty;
                 info.Runtime = RuntimeMinutes((string)root["Runtime"]);

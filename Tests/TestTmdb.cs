@@ -47,6 +47,11 @@ internal static class TestTmdb
         Check(info != null && info.Country == "Vereinigte Staaten", "production country");
         Check(info != null && info.Language == "English, Deutsch", "spoken languages");
         Check(info != null && info.ReleaseDate == "2026-11-18", "details release date");
+        Check(info != null && info.Writer == "Autor Test", "writer");
+        TmdbMovieInfo writerInfo = client.ParseDetails(
+            "{\"credits\":{\"crew\":[{\"job\":\"Screenplay\",\"name\":\"A\"},{\"job\":\"Writer\",\"name\":\"A\"},{\"job\":\"Story\",\"name\":\"B\"}]}}",
+            new TmdbMovieInfo());
+        Check(writerInfo != null && writerInfo.Writer == "A, B", "writer jobs deduplicated");
         TmdbMovieInfo languageFallback = client.ParseDetails(
             "{\"original_language\":\"fr\",\"spoken_languages\":[]}",
             new TmdbMovieInfo());

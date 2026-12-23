@@ -30,6 +30,7 @@ internal static class TestMetadataFallbacks
         Check(info.Genres == "Action, Adventure, Sci-Fi", "OMDb genres");
         Check(info.Certification == "PG-13", "OMDb rated");
         Check(info.Director == "Francis Lawrence", "OMDb director");
+        Check(info.Writer == "Suzanne Collins, Michael Arndt", "OMDb writer");
         Check(info.Cast.Contains("Jennifer Lawrence"), "OMDb cast");
         Check(info.ImdbId == "tt1234567", "OMDb imdb id");
         Check(info.PosterDirectUrl == "https://m.media-amazon.com/images/M/example-panem.jpg",

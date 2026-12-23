@@ -48,7 +48,10 @@ ShowTimes layout). Both accept the same item list.
 - `#st_movie_rating`
 - `#st_movie_certification`
 - `#st_movie_studio`, `#st_movie_country`, `#st_movie_language`,
-  `#st_movie_releasedate`
+  `#st_movie_releasedate` (formatted with the current culture, e.g. `18.11.2026`
+  on a German system), `#st_movie_writer`
+- `#showtimes_lastupdate` (time of the last schedule update; `--` while no
+  schedule is loaded), `#ShowTimes.LastUpdateLabel`
 - `#st_tmdb_id`
 - `#st_trailer`
 - `#st_plot`
