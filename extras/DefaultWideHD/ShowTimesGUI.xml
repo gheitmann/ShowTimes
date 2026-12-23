@@ -218,7 +218,7 @@
       <shadowColor>ff000000</shadowColor>
       <align>left</align>
       <label>#ShowTimes.NextUpdateLabel: #showtimes_nextupdate</label>
-	  <visible>!Control.IsVisible(24)</visible>
+	  <visible>!Control.IsVisible(24)+!string.equals(#showtimes_nextupdate,)</visible>
     </control>
     <control>
       <description>scroll wrap</description>
@@ -233,7 +233,7 @@
       <shadowColor>ff000000</shadowColor>
       <align>left</align>
       <label>#scroll.wrap</label>
-	  <visible>!Control.IsVisible(24)</visible>
+	  <visible>!Control.IsVisible(24)+!string.equals(#showtimes_nextupdate,)</visible>
     </control>
     <control>
       <description>api usage</description>

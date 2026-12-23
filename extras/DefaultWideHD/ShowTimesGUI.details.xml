@@ -3,6 +3,23 @@
 <!-- This file contains the details view -->
 <window>
   <controls>
+  
+    <control>
+      <description>status</description>
+      <type>label</type>
+      <id>1</id>
+      <posX>80</posX>
+      <posY>104</posY>
+      <width>1700</width>
+      <align>left</align>
+      <font>font10</font>
+	   <label>#ShowTimes.LastUpdateLabel: #showtimes_lastupdate</label>
+      <textcolor>fff5deb3</textcolor>
+      <shadowAngle>10</shadowAngle>
+      <shadowDistance>2</shadowDistance>
+      <shadowColor>ff000000</shadowColor>
+      <visible>Control.IsVisible(24)+!string.equals(#showtimes_lastupdate,)</visible>
+    </control>  
     
     <control>
       <type>group</type>
@@ -15,7 +32,7 @@
         <description>ShowTimes</description>
         <type>button</type>
         <id>40</id>
-        <onright>40</onright>
+        <onright>999</onright>
         <onleft>40</onleft>
         <onup>97258</onup>
         <ondown>42</ondown>
@@ -26,7 +43,7 @@
         <description>Next</description>
         <type>button</type>
         <id>42</id>
-        <onright>42</onright>
+        <onright>999</onright>
         <onleft>42</onleft>
         <onup>40</onup>
         <ondown>43</ondown>
@@ -38,7 +55,7 @@
         <id>43</id>
         <type>button</type>
         <label>210</label>
-        <onright>43</onright>
+        <onright>999</onright>
         <onleft>43</onleft>
         <onup>42</onup>
         <ondown>41</ondown>
@@ -50,7 +67,7 @@
         <id>41</id>
         <onup>43</onup>
         <ondown>97258</ondown>
-        <onright>41</onright>
+        <onright>999</onright>
         <onleft>41</onleft>
         <label>#Trailers.Translation.Trailers.Label</label>
         <visible>control.isvisible(24)+plugin.isenabled(Trailers)</visible>
@@ -62,7 +79,7 @@
         <label>#Trakt.Translation.AddToWatchList.Label</label>
         <onup>41</onup>
         <ondown>40</ondown>
-        <onright>97258</onright>
+        <onright>999</onright>
         <onleft>97258</onleft>
         <visible>control.isvisible(24)+plugin.isenabled(Trakt)</visible>
       </control>
@@ -162,7 +179,7 @@
     <control>
       <type>group</type>
       <description>group element</description>
-      <visible>control.isvisible(24)</visible>
+      <visible>control.isvisible(24)+!control.hasfocus(999)</visible>
       <animation effect="fade" time="300">visible</animation>
       <animation effect="fade" time="300" delay="150">hidden</animation>
     <control>
@@ -180,6 +197,19 @@
       <description>Release date</description>
       <type>label</type>
       <label>#st_releasedate</label>
+      <id>0</id>
+      <posX>3000</posX>
+      <posY>309</posY>
+      <width>780</width>
+      <font>font12</font>
+      <textcolor>lightgray</textcolor>
+      <shadowAngle>45</shadowAngle>
+      <shadowDistance>3</shadowDistance>
+    </control>
+	<control>
+      <description>Release date</description>
+      <type>label</type>
+      <label>#(iif(eq(#st_movie_releasedate,' '),'N/A','#st_movie_releasedate'))</label> 
       <id>0</id>
       <posX>1095</posX>
       <posY>309</posY>
@@ -202,14 +232,14 @@
     </control>
     <control>
       <description>Runtime</description>
-      <id>1002</id>
+      <id>0</id> 1002
       <type>label</type>
-      <label>#st_runtime</label>
+      <label> #(iif(eq(#st_runtime,' '),'N/A','#st_runtime'))</label>
       <posX>1095</posX>
       <posY>375</posY> 
       <width>780</width>
       <font>font12</font>
-      <textcolor>lightgray</textcolor>
+      <textcolor>lightgray</textcolor>  
     </control>
 	<control>
       <description>Movie certification label</description>
@@ -248,13 +278,13 @@
     <control>
       <description>Director</description>
       <type>label</type>
-      <label>#st_director</label>
+      <label> #(iif(eq(#st_director,' '),'N/A','#st_director'))</label>
       <id>0</id>
       <posX>1095</posX>
       <posY>441</posY>
       <width>1260</width>
       <font>font12</font>
-      <textcolor>ffFFFFFF</textcolor>
+      <textcolor>lightgray</textcolor>  
     </control>
     <control>
       <description>Actors label</description>
@@ -271,7 +301,7 @@
       <description>Actors</description>
       <id>0</id>
       <type>textboxscrollup</type> 
-      <label>#st_starring</label>
+      <label>#(iif(eq(#st_starring,' '),'N/A','#st_starring'))</label>   
       <posX>1095</posX>
       <posY>510</posY>
       <font>font12</font>
@@ -296,7 +326,203 @@
       <description>Genres</description>
       <id>0</id>
       <type>fadelabel</type>
-      <label>#st_genre</label>
+      <label>#(iif(eq(#st_genre,' '),'N/A','#st_genre'))</label>
+      <posX>1095</posX>
+      <posY>629</posY>
+      <width>780</width>
+      <font>font12</font>
+      <textcolor>lightgray</textcolor>  
+    </control>
+    <control>
+      <description>Separator Line</description>
+      <type>image</type>
+      <id>1</id>
+      <posX>1095</posX>
+      <posY>690</posY>
+      <width>750</width>
+      <height>1</height>
+      <texture>hbar1white.png</texture>
+      <colordiffuse>60ffffff</colordiffuse>
+    </control>
+    <control>
+      <description>Summary</description>
+      <type>textboxscrollup</type>
+      <id>0</id>
+      <posX>1095</posX>
+      <posY>705</posY>
+      <width>780</width>
+      <height>157</height>
+      <textcolor>lightgray</textcolor>
+      <font>font10</font>
+      <label>#st_plot</label>
+    </control>
+	<control>
+      <description>Separator Line</description>
+      <type>image</type>
+      <id>1</id>
+      <posX>1095</posX>
+      <posY>870</posY>
+      <width>750</width>
+      <height>1</height>
+      <texture>hbar1white.png</texture>
+      <colordiffuse>60ffffff</colordiffuse>
+    </control>
+    </control>
+	<!-- *******************************  Details second page *************************************** -->
+    <control>
+      <description>info button for second details page</description>
+      <type>button</type>
+      <id>999</id>
+      <posX>1782</posX>
+      <posY>70</posY>
+      <width>140</width>
+      <height>984</height>
+      <onright>40</onright>
+      <onleft>40</onleft>
+      <onup>40</onup>
+      <ondown>40</ondown>
+      <textureFocus>-</textureFocus>
+      <textureNoFocus>Action_nofocus_mirrored.png</textureNoFocus>
+      <visible allowhiddenfocus="true">control.isvisible(24)</visible>
+    </control>
+	<control>
+      <type>group</type>
+      <description>group element</description>
+      <visible>control.hasfocus(999)</visible>
+      <animation effect="fade" time="300">visible</animation>
+      <animation effect="fade" time="300" delay="150">hidden</animation>
+    <control>
+      <description>OriginalTitle Label</description>
+      <type>label</type>
+      <id>1</id>
+      <posX>1095</posX>
+      <posY>280</posY>
+      <label>#ShowTimes.OriginalTitleLabel:</label>  
+      <font>font10</font>
+      <align>left</align>
+      <textcolor>ff00bfff</textcolor>
+    </control>
+    <control>
+      <description>OriginalTitle</description>
+      <type>label</type>
+      <label>#(iif(eq(#st_movie_originaltitle,' '),'N/A','#st_movie_originaltitle'))</label> 
+      <id>0</id>
+      <posX>1095</posX>
+      <posY>309</posY>
+      <width>780</width>
+      <font>font12</font>
+      <textcolor>lightgray</textcolor>
+      <shadowAngle>45</shadowAngle>
+      <shadowDistance>3</shadowDistance>
+    </control>
+    <control>
+      <description>Country Label</description>
+      <id>0</id>
+      <type>label</type>
+      <label>#(string.rtrim(L(1276),': ')):</label>
+      <posX>1095</posX>
+      <posY>346</posY> 
+      <font>font10</font>
+      <align>left</align>
+      <textcolor>ff00bfff</textcolor>
+    </control>
+    <control>
+      <description>Country</description>
+      <id>0</id> 
+      <type>label</type>
+      <label>#(iif(eq(#st_movie_country,' '),'N/A','#st_movie_country'))</label>  
+      <posX>1095</posX>
+      <posY>375</posY> 
+      <width>780</width>
+      <font>font12</font>
+      <textcolor>lightgray</textcolor>
+    </control>
+	<!--<control>
+      <description>Movie certification label</description>
+      <id>0</id>
+      <type>label</type>
+      <label>#(string.rtrim(L(173),': ')):</label>
+      <posX>1395</posX>
+      <posY>346</posY> 
+      <font>font10</font>
+      <align>left</align>
+      <textcolor>ff00bfff</textcolor>
+    </control>
+	 <control>
+      <description>Movie certification</description>
+      <id>0</id>
+      <type>label</type>
+      <label>#(iif(eq(#st_movie_certification,' '),'N/A','#st_movie_certification'))</label>  
+      <posX>1395</posX>
+      <posY>375</posY> 
+      <width>780</width>
+      <font>font12</font>
+      <textcolor>lightgray</textcolor>
+	  <visible>!string.equals(#st_movie_certification,)</visible>
+    </control>-->
+    <control>
+      <description>Language label</description>
+      <type>label</type>
+      <label>#(string.rtrim(L(1275),': ')):</label> 
+      <id>0</id>
+      <posX>1095</posX>
+      <posY>412</posY>
+      <width>1260</width>
+      <font>font10</font>
+      <textcolor>ff00bfff</textcolor>
+    </control>
+    <control>
+      <description>Language</description>
+      <type>label</type>
+      <label>#(iif(eq(#st_movie_language,' '),'N/A','#st_movie_language'))</label>  
+      <id>0</id>
+      <posX>1095</posX>
+      <posY>441</posY>
+      <width>1260</width>
+      <font>font12</font>
+       <textcolor>lightgray</textcolor>
+    </control>
+    <control>
+      <description>Writer label</description>
+      <id>0</id>
+      <type>label</type>
+      <label>#(string.rtrim(L(200),': ')):</label>
+      <posX>1095</posX>
+      <posY>478</posY>
+      <font>font10</font>
+      <align>left</align>
+      <textcolor>ff00bfff</textcolor>
+    </control>
+    <control>
+      <description>Writer</description>
+      <id>0</id>
+      <type>textboxscrollup</type> 
+      <label> #(iif(eq(#st_movie_writer,' '),'N/A','#st_movie_writer'))</label>  
+      <posX>1095</posX>
+      <posY>510</posY>
+      <font>font12</font>
+      <width>780</width>
+	  <height>85</height>
+	  <lineSpacing>0.9</lineSpacing>
+      <textcolor>lightgray</textcolor> 
+      <scrollStartDelaySec>5</scrollStartDelaySec>
+    </control>
+    <control>
+      <description>Studio Label</description>
+      <id>0</id>
+      <type>label</type>
+      <label>#(string.rtrim(L(1274),': ')):</label>
+      <posX>1095</posX>
+      <posY>600</posY>
+      <font>font10</font>
+      <align>left</align>
+      <textcolor>ff00bfff</textcolor>
+    </control>
+    <control>
+      <description>Studio</description>
+      <id>0</id>
+      <type>fadelabel</type>
+      <label>#(iif(eq(#st_movie_studio,' '),'N/A','#st_movie_studio'))</label>  
       <posX>1095</posX>
       <posY>629</posY>
       <width>780</width>
@@ -337,7 +563,6 @@
       <texture>hbar1white.png</texture>
       <colordiffuse>60ffffff</colordiffuse>
     </control>
-    
     </control>
   </controls>
 </window>
