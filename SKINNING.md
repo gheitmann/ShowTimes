@@ -60,8 +60,8 @@ ShowTimes layout). Both accept the same item list.
   `#st_userrating`
 - `#st_extra` (cleared placeholder used by some old skins)
 - `#ShowTimes.Refresh`, `#ShowTimes.PreviousCinema`, `#ShowTimes.NextCinema`,
-  `#ShowTimes.NextUpdateLabel`, `#ShowTimes.MoviesLabel`, `#ShowTimes.RatedLabel`
-  (localized UI labels)
+  `#ShowTimes.NextUpdateLabel`, `#ShowTimes.MoviesLabel`, `#ShowTimes.RatedLabel`,
+  `#ShowTimes.OriginalTitleLabel` (localized UI labels)
 - `#ShowTimes.View` (localized current facade layout name on legacy skins)
 
 The poster and fanart properties contain local cached file paths, not remote
@@ -156,6 +156,18 @@ the provider.
   TMDB (`original_title`, also updated from the details call). The OMDb
   fallback uses its `Title`, because OMDb has no separate original title.
   Empty until metadata is loaded.
+- `#st_movie_writer` is the list of writers from the TMDB credits (`Writer`,
+  `Screenplay`, `Story`, `Author`), comma separated, at most six names. Each
+  name carries its credit job in parentheses, for example
+  `Suzanne Collins (Screenplay), Michael Arndt (Screenplay)`; a person listed
+  for several jobs appears once with the most specific job
+  (`Screenplay` before `Writer`, `Story`, `Author`). The OMDb fallback reads
+  the `Writer` field and has no job information. Empty until metadata is
+  loaded.
+- `#ShowTimes.OriginalTitleLabel` is the localized caption for the original
+  title row (`Originaltitel` in German, `Original title` in English and the
+  MediaPortal languages). Use it next to `#st_movie_originaltitle` so the
+  caption follows the MediaPortal language selection.
 
 ## Included layouts
 

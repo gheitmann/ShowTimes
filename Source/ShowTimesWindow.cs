@@ -145,6 +145,7 @@ namespace ShowTimes
             Set("ShowTimes.LastUpdateLabel", Localization.LastUpdate);
             Set("ShowTimes.MoviesLabel", Localization.Movies);
             Set("ShowTimes.RatedLabel", Localization.Rated);
+            Set("ShowTimes.OriginalTitleLabel", Localization.OriginalTitle);
             Set("st_filter", string.Empty);
             Set("st_movie_favorite", "false");
             Set("st_streaming", string.Empty);

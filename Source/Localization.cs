@@ -59,5 +59,92 @@ namespace ShowTimes
         public static string TrailersMissing { get { return IsGerman ? "Das Trailers-Plugin ist nicht installiert. Trailer-Player im Setup umstellen." : "The Trailers plugin is not installed. Change the trailer player in the setup."; } }
         public static string Cinema { get { return IsGerman ? "Kino" : "Cinema"; } }
         public static string OnlineVideosMissing { get { return IsGerman ? "OnlineVideos ist nicht installiert; der Trailer wird im Browser ge\u00f6ffnet." : "OnlineVideos is not installed; opening the trailer in the browser."; } }
+
+        private static readonly System.Collections.Generic.Dictionary<string, string> OriginalTitleLabels =
+            new System.Collections.Generic.Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "bg", "\u041e\u0440\u0438\u0433\u0438\u043d\u0430\u043b\u043d\u043e \u0437\u0430\u0433\u043b\u0430\u0432\u0438\u0435" },
+                { "ca", "T\u00edtol original" },
+                { "cs", "Origin\u00e1ln\u00ed n\u00e1zev" },
+                { "cy", "Teitl gwreiddiol" },
+                { "da", "Original titel" },
+                { "de", "Originaltitel" },
+                { "el", "\u0391\u03c1\u03c7\u03b9\u03ba\u03cc\u03c2 \u03c4\u03af\u03c4\u03bb\u03bf\u03c2" },
+                { "en", "Original title" },
+                { "es", "T\u00edtulo original" },
+                { "et", "Algne nimetus" },
+                { "eu", "Jatorrizko izenburua" },
+                { "fi", "Alkuper\u00e4inen nimi" },
+                { "fo", "Upprunaheiti" },
+                { "fr", "Titre original" },
+                { "he", "\u05db\u05d5\u05ea\u05e8\u05ea \u05de\u05e7\u05d5\u05e8\u05d9\u05ea" },
+                { "hr", "Izvorni naslov" },
+                { "hu", "Eredeti c\u00edm" },
+                { "id", "Judul asli" },
+                { "is", "Upphaflegur titill" },
+                { "it", "Titolo originale" },
+                { "ko", "\uc6d0\ubcf8 \uc81c\ubaa9" },
+                { "mk", "\u041e\u0440\u0438\u0433\u0438\u043d\u0430\u043b\u0435\u043d \u043d\u0430\u0441\u043b\u043e\u0432" },
+                { "nl", "Oorspronkelijke titel" },
+                { "no", "Original tittel" },
+                { "pl", "Tytu\u0142 oryginalny" },
+                { "pt", "T\u00edtulo original" },
+                { "ro", "Titlu original" },
+                { "ru", "\u041e\u0440\u0438\u0433\u0438\u043d\u0430\u043b\u044c\u043d\u043e\u0435 \u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435" },
+                { "sk", "P\u00f4vodn\u00fd n\u00e1zov" },
+                { "sl", "Izvirni naslov" },
+                { "sv", "Originaltitel" },
+                { "tr", "Orijinal ba\u015fl\u0131k" },
+                { "uk", "\u041e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u044c\u043d\u0438\u0439 \u0437\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a" },
+                { "zh", "\u539f\u6807\u9898" }
+            };
+
+        public static string OriginalTitle { get { return TranslateOriginalTitle(CurrentLanguageCode()); } }
+
+        public static string CurrentLanguageCode()
+        {
+            try
+            {
+                string language = GUILocalizeStrings.CurrentLanguage();
+                string culture = GUILocalizeStrings.GetCultureName(language);
+                if (!string.IsNullOrEmpty(culture))
+                {
+                    return culture;
+                }
+                if (!string.IsNullOrEmpty(language))
+                {
+                    return language;
+                }
+            }
+            catch
+            {
+            }
+            return System.Globalization.CultureInfo.CurrentUICulture.Name;
+        }
+
+        public static string TranslateOriginalTitle(string culture)
+        {
+            if (string.IsNullOrEmpty(culture))
+            {
+                return OriginalTitleLabels["en"];
+            }
+            string key = culture.Replace('_', '-').Trim();
+            string primary = key;
+            int dash = key.IndexOf('-');
+            if (dash > 0)
+            {
+                primary = key.Substring(0, dash);
+            }
+            string value;
+            if (OriginalTitleLabels.TryGetValue(key, out value))
+            {
+                return value;
+            }
+            if (OriginalTitleLabels.TryGetValue(primary, out value))
+            {
+                return value;
+            }
+            return OriginalTitleLabels["en"];
+        }
     }
 }

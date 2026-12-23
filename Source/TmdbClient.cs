@@ -262,6 +262,8 @@ namespace ShowTimes
                     if (crew != null)
                     {
                         List<string> writers = new List<string>();
+                        Dictionary<string, string> writerJobs =
+                            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                         foreach (JObject member in crew)
                         {
                             string job = (string)member["job"];
@@ -277,14 +279,41 @@ namespace ShowTimes
                                     info.Director = name;
                                 }
                             }
-                            else if (IsWriterJob(job) && !writers.Contains(name) && writers.Count < 6)
+                            else if (IsWriterJob(job))
                             {
-                                writers.Add(name);
+                                string trimmedJob = (job ?? string.Empty).Trim();
+                                string existingJob;
+                                if (!writerJobs.TryGetValue(name, out existingJob))
+                                {
+                                    if (writers.Count < 6)
+                                    {
+                                        writers.Add(name);
+                                        writerJobs[name] = trimmedJob;
+                                    }
+                                }
+                                else if (WriterJobRank(trimmedJob) < WriterJobRank(existingJob))
+                                {
+                                    writerJobs[name] = trimmedJob;
+                                }
                             }
                         }
                         if (writers.Count > 0)
                         {
-                            info.Writer = string.Join(", ", writers.ToArray());
+                            StringBuilder writerText = new StringBuilder();
+                            foreach (string writer in writers)
+                            {
+                                if (writerText.Length > 0)
+                                {
+                                    writerText.Append(", ");
+                                }
+                                writerText.Append(writer);
+                                string writerJob = writerJobs[writer];
+                                if (!string.IsNullOrEmpty(writerJob))
+                                {
+                                    writerText.Append(" (").Append(writerJob).Append(")");
+                                }
+                            }
+                            info.Writer = writerText.ToString();
                         }
                     }
 
@@ -392,6 +421,23 @@ namespace ShowTimes
                 || string.Equals(job, "Screenplay", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(job, "Story", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(job, "Author", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static int WriterJobRank(string job)
+        {
+            if (string.Equals(job, "Screenplay", StringComparison.OrdinalIgnoreCase))
+            {
+                return 0;
+            }
+            if (string.Equals(job, "Writer", StringComparison.OrdinalIgnoreCase))
+            {
+                return 1;
+            }
+            if (string.Equals(job, "Story", StringComparison.OrdinalIgnoreCase))
+            {
+                return 2;
+            }
+            return 3;
         }
 
         private static string JoinNames(JArray items)

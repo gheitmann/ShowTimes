@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.17
+
+- `#st_movie_writer` now includes the credit job in parentheses for each TMDB
+  writer, for example `Suzanne Collins (Screenplay), Michael Arndt
+  (Screenplay)`. A person listed for several jobs appears once with the most
+  specific job (`Screenplay` before `Writer`, `Story`, `Author`). The OMDb
+  fallback still returns plain names.
+- New localized label property `#ShowTimes.OriginalTitleLabel` for the
+  original title row, translated for the MediaPortal languages (for example
+  `Originaltitel` in German, `Original title` in English).
+
 ## 1.5.16
 
 - New property `#st_movie_originaltitle`: original title of the selected
