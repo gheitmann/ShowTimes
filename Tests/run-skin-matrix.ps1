@@ -4,7 +4,6 @@ param(
 
 $ErrorActionPreference = "Stop"
 $files = @(
-    "Skins\DefaultWideHD\ShowTimesGUI.xml",
     "Skins\Backdrop\ShowTimesGUI.xml",
     "Skins\Apollo\ShowTimesGUI.xml",
     "Skins\Generic\ShowTimesGUI.xml"
