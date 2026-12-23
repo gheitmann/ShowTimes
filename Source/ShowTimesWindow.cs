@@ -540,7 +540,7 @@ namespace ShowTimes
             }
 
             SetStatus(addedItems.Count + " " + Localization.MovieEntries + " " +
-                (lastSchedule == null || lastSchedule.Cinema == null ? "the cinema" : lastSchedule.Cinema.Name) + ".");
+                (lastSchedule == null || lastSchedule.Cinema == null ? "the cinema" : lastSchedule.Cinema.Name));
             SelectFirstScheduleItem();
             DisplayEntry(firstEntry);
             foreach (GUIListItem item in addedItems)

@@ -15,7 +15,7 @@ SCALE = 2
 W, H = 1920 * SCALE, 1080 * SCALE
 
 PROPS = {
-    "#st_status": "51 Filmeinträge von CinemaxX Berlin Potsdamer Platz.",
+    "#st_status": "51 Filmeinträge von CinemaxX Berlin Potsdamer Platz",
     "#st_provider": "SerpApi (Google Showtimes)",
     "#st_api_usage": "Free Plan: 231/250 searches left",
     "#st_theater": "Berlin - CinemaxX Berlin Potsdamer Platz",

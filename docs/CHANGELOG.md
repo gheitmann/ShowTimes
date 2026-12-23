@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.18
+
+- The status line no longer ends with a period: `12 Filmeinträge von Cineplex`
+  instead of `12 Filmeinträge von Cineplex.` (English: `12 movie entries from
+  Cineplex`).
+
 ## 1.5.17
 
 - `#st_movie_writer` now includes the credit job in parentheses for each TMDB
