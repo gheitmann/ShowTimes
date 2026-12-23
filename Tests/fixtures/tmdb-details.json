@@ -1,7 +1,20 @@
 {
   "id": 1300968,
   "title": "Die Tribute von Panem: Sunrise on the Reaping",
+  "release_date": "2026-11-18",
   "runtime": 142,
+  "original_language": "en",
+  "production_companies": [
+    { "name": "Beispiel Studios" },
+    { "name": "Zweite Film GmbH" }
+  ],
+  "production_countries": [
+    { "iso_3166_1": "US", "name": "Vereinigte Staaten" }
+  ],
+  "spoken_languages": [
+    { "iso_639_1": "en", "name": "English" },
+    { "iso_639_1": "de", "name": "Deutsch" }
+  ],
   "genres": [
     { "id": 878, "name": "Science Fiction" },
     { "id": 12, "name": "Abenteuer" }

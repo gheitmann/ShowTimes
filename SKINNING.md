@@ -47,6 +47,8 @@ ShowTimes layout). Both accept the same item list.
 - `#st_movie_year`
 - `#st_movie_rating`
 - `#st_movie_certification`
+- `#st_movie_studio`, `#st_movie_country`, `#st_movie_language`,
+  `#st_movie_releasedate`
 - `#st_tmdb_id`
 - `#st_trailer`
 - `#st_plot`
@@ -138,6 +140,15 @@ the provider.
   cinema country: TMDB `release_dates` of the cinema's `gl` region (German
   numeric values are shown as `FSK n`), or OMDb `Rated` when the metadata came
   from OMDb. The property is empty when no rating is available.
+- `#st_movie_studio`, `#st_movie_country`, `#st_movie_language` and
+  `#st_movie_releasedate` describe the selected movie: production companies,
+  production countries and spoken languages from TMDB (country and language
+  names follow the cinema language; an empty spoken-language list falls back to
+  `original_language`), and the release date as `yyyy-MM-dd`. The OMDb fallback
+  fills them from `Production`, `Country`, `Language` and `Released`. All four
+  are empty until metadata is loaded. Use `!string.equals(#st_movie_studio,)`
+  and similar for row visibility. `#st_releasedate` is unchanged and stays
+  compatible with the Trailers plugin.
 
 ## Included layouts
 

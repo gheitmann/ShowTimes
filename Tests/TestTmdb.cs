@@ -43,6 +43,20 @@ internal static class TestTmdb
         Check(info != null && info.Director == "Regisseurin Test", "director");
         Check(info != null && info.Cast == "Schauspieler Eins, Schauspieler Zwei, Schauspieler Drei", "cast");
         Check(info != null && info.Certification == "FSK 12", "German FSK certification");
+        Check(info != null && info.Studio == "Beispiel Studios, Zweite Film GmbH", "production companies");
+        Check(info != null && info.Country == "Vereinigte Staaten", "production country");
+        Check(info != null && info.Language == "English, Deutsch", "spoken languages");
+        Check(info != null && info.ReleaseDate == "2026-11-18", "details release date");
+        TmdbMovieInfo languageFallback = client.ParseDetails(
+            "{\"original_language\":\"fr\",\"spoken_languages\":[]}",
+            new TmdbMovieInfo());
+        Check(languageFallback != null && languageFallback.Language == "fr",
+            "original language fallback");
+        TmdbMovieInfo noProduction = client.ParseDetails(
+            "{\"production_companies\":[],\"production_countries\":[]}",
+            new TmdbMovieInfo());
+        Check(noProduction != null && noProduction.Studio == string.Empty &&
+            noProduction.Country == string.Empty, "empty production lists");
         TmdbMovieInfo usInfo = client.ParseDetails(detailsJson, new TmdbMovieInfo(), "US");
         Check(usInfo != null && usInfo.Certification == "PG-13", "US certification");
         TmdbMovieInfo legacyInfo = client.ParseDetails(

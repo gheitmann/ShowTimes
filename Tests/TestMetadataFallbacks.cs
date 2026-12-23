@@ -35,6 +35,10 @@ internal static class TestMetadataFallbacks
         Check(info.PosterDirectUrl == "https://m.media-amazon.com/images/M/example-panem.jpg",
             "OMDb poster direct URL");
         Check(info.Overview.Contains("50th Hunger Games"), "OMDb plot");
+        Check(info.ReleaseDate == "2026-11-20", "OMDb release date");
+        Check(info.Studio == "Lionsgate", "OMDb production");
+        Check(info.Country == "United States", "OMDb country");
+        Check(info.Language == "English", "OMDb language");
 
         OmdbClient missing = new OmdbClient();
         Check(missing.Parse("{\"Response\":\"False\",\"Error\":\"Movie not found!\"}") == null,

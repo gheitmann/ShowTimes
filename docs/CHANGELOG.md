@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.14
+
+- New properties for the selected movie: `#st_movie_studio` (production
+  companies, comma separated), `#st_movie_country` (production countries),
+  `#st_movie_language` (spoken languages, `original_language` when the list is
+  empty) and `#st_movie_releasedate` (release date, `yyyy-MM-dd`). Values come
+  from the existing TMDB details call; the OMDb fallback fills them from
+  `Production`, `Country`, `Language` and `Released`. All properties are empty
+  while no metadata is loaded.
+- OMDb fallback: `ReleaseDate` uses the `Released` field (`dd MMM yyyy` ->
+  `yyyy-MM-dd`) and falls back to the year when the date cannot be parsed.
+
 ## 1.5.13
 
 - Fixed `#st_movie_certification`: TMDB returns `release_dates.results` as an

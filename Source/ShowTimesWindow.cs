@@ -152,6 +152,10 @@ namespace ShowTimes
             Set("st_item_index", string.Empty);
             Set("st_item_count", "0");
             Set("st_movie_certification", string.Empty);
+            Set("st_movie_studio", string.Empty);
+            Set("st_movie_country", string.Empty);
+            Set("st_movie_language", string.Empty);
+            Set("st_movie_releasedate", string.Empty);
             Set("st_api_usage", string.Empty);
             Set("st_last_error", string.Empty);
             Set("st_provider", string.Empty);
@@ -1003,6 +1007,10 @@ namespace ShowTimes
             Set("st_movie_year", info.Year);
             Set("st_movie_rating", info.VoteAverage > 0 ? info.VoteAverage.ToString("0.0", CultureInfo.InvariantCulture) : string.Empty);
             Set("st_movie_certification", info.Certification ?? string.Empty);
+            Set("st_movie_studio", info.Studio ?? string.Empty);
+            Set("st_movie_country", info.Country ?? string.Empty);
+            Set("st_movie_language", info.Language ?? string.Empty);
+            Set("st_movie_releasedate", info.ReleaseDate ?? string.Empty);
             Set("st_rating", info.VoteAverage > 0 ? info.VoteAverage.ToString("0.0", CultureInfo.InvariantCulture) : string.Empty);
             // MediaPortal's imagelist percentage parses its tag with the
             // thread culture and multiplies by 10, so the value has to be a
@@ -1045,6 +1053,10 @@ namespace ShowTimes
             Set("st_movie_year", string.Empty);
             Set("st_movie_rating", string.Empty);
             Set("st_movie_certification", string.Empty);
+            Set("st_movie_studio", string.Empty);
+            Set("st_movie_country", string.Empty);
+            Set("st_movie_language", string.Empty);
+            Set("st_movie_releasedate", string.Empty);
             Set("st_rating", string.Empty);
             Set("st_userrating", string.Empty);
             Set("st_plot", string.Empty);

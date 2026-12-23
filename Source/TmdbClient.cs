@@ -199,6 +199,36 @@ namespace ShowTimes
                     info.Runtime = (int)runtime;
                 }
 
+                string releaseDate = (string)root["release_date"];
+                if (!string.IsNullOrEmpty(releaseDate))
+                {
+                    info.ReleaseDate = releaseDate;
+                }
+
+                string studio = JoinNames(root["production_companies"] as JArray);
+                if (studio.Length > 0)
+                {
+                    info.Studio = studio;
+                }
+                string country = JoinNames(root["production_countries"] as JArray);
+                if (country.Length > 0)
+                {
+                    info.Country = country;
+                }
+                string spoken = JoinNames(root["spoken_languages"] as JArray);
+                if (spoken.Length > 0)
+                {
+                    info.Language = spoken;
+                }
+                else
+                {
+                    string originalLanguage = (string)root["original_language"];
+                    if (!string.IsNullOrEmpty(originalLanguage))
+                    {
+                        info.Language = originalLanguage;
+                    }
+                }
+
                 JArray genres = root["genres"] as JArray;
                 if (genres != null)
                 {
@@ -334,6 +364,29 @@ namespace ShowTimes
             {
                 ParseDetails(json, info, region);
             }
+        }
+
+        private static string JoinNames(JArray items)
+        {
+            if (items == null)
+            {
+                return string.Empty;
+            }
+            StringBuilder text = new StringBuilder();
+            foreach (JObject item in items)
+            {
+                string name = ((string)item["name"] ?? string.Empty).Trim();
+                if (name.Length == 0)
+                {
+                    continue;
+                }
+                if (text.Length > 0)
+                {
+                    text.Append(", ");
+                }
+                text.Append(name);
+            }
+            return text.ToString();
         }
 
         private static string FindCertification(JToken results, string regionCode)

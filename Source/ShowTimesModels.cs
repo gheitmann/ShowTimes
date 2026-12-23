@@ -141,6 +141,9 @@ namespace ShowTimes
         public string Cast { get; set; }
         public string Streaming { get; set; }
         public string Certification { get; set; }
+        public string Studio { get; set; }
+        public string Country { get; set; }
+        public string Language { get; set; }
         public string PosterFile { get; set; }
         public string BackdropFile { get; set; }
 
@@ -161,6 +164,9 @@ namespace ShowTimes
             Cast = string.Empty;
             Streaming = string.Empty;
             Certification = string.Empty;
+            Studio = string.Empty;
+            Country = string.Empty;
+            Language = string.Empty;
             PosterFile = string.Empty;
             BackdropFile = string.Empty;
         }

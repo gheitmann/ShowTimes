@@ -47,13 +47,17 @@ namespace ShowTimes
                 TmdbMovieInfo info = new TmdbMovieInfo();
                 info.Title = (string)root["Title"] ?? string.Empty;
                 info.OriginalTitle = info.Title;
-                info.ReleaseDate = FirstYear((string)root["Year"]);
+                string released = ReleasedDate((string)root["Released"]);
+                info.ReleaseDate = released.Length > 0 ? released : FirstYear((string)root["Year"]);
                 info.Overview = (string)root["Plot"] ?? string.Empty;
                 info.Genres = (string)root["Genre"] ?? string.Empty;
                 info.Director = (string)root["Director"] ?? string.Empty;
                 info.Cast = (string)root["Actors"] ?? string.Empty;
                 info.ImdbId = (string)root["imdbID"] ?? string.Empty;
                 info.Runtime = RuntimeMinutes((string)root["Runtime"]);
+                info.Studio = KnownValue((string)root["Production"]);
+                info.Country = KnownValue((string)root["Country"]);
+                info.Language = KnownValue((string)root["Language"]);
                 string rated = (string)root["Rated"];
                 if (!string.IsNullOrEmpty(rated) && rated != "N/A")
                 {
@@ -77,6 +81,30 @@ namespace ShowTimes
                 LastError = "parse " + ex.GetType().Name;
                 return null;
             }
+        }
+
+        private static string KnownValue(string value)
+        {
+            if (string.IsNullOrEmpty(value) || value == "N/A")
+            {
+                return string.Empty;
+            }
+            return value;
+        }
+
+        private static string ReleasedDate(string value)
+        {
+            if (string.IsNullOrEmpty(value) || value == "N/A")
+            {
+                return string.Empty;
+            }
+            DateTime date;
+            if (DateTime.TryParseExact(value, "dd MMM yyyy", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out date))
+            {
+                return date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            }
+            return string.Empty;
         }
 
         private static string FirstYear(string value)
