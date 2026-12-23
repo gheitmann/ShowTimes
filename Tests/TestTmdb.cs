@@ -29,6 +29,7 @@ internal static class TestTmdb
         Check(info != null, "search fixture parses");
         Check(info != null && info.Id == 1300968, "search id");
         Check(info != null && info.Year == "2026", "release year");
+        Check(info != null && info.OriginalTitle == "The Hunger Games: Sunrise on the Reaping", "search original title");
         Check(info != null && !string.IsNullOrEmpty(info.PosterPath), "poster path");
         Check(info != null && !string.IsNullOrEmpty(info.BackdropPath), "backdrop path");
         Check(info != null && info.VoteAverage > 7.3, "vote average");
@@ -52,6 +53,10 @@ internal static class TestTmdb
             "{\"credits\":{\"crew\":[{\"job\":\"Screenplay\",\"name\":\"A\"},{\"job\":\"Writer\",\"name\":\"A\"},{\"job\":\"Story\",\"name\":\"B\"}]}}",
             new TmdbMovieInfo());
         Check(writerInfo != null && writerInfo.Writer == "A, B", "writer jobs deduplicated");
+        TmdbMovieInfo originalTitleInfo = client.ParseDetails(
+            "{\"original_title\":\"Original Title\"}", new TmdbMovieInfo());
+        Check(originalTitleInfo != null && originalTitleInfo.OriginalTitle == "Original Title",
+            "details original title");
         TmdbMovieInfo languageFallback = client.ParseDetails(
             "{\"original_language\":\"fr\",\"spoken_languages\":[]}",
             new TmdbMovieInfo());

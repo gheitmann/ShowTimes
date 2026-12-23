@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.16
+
+- New property `#st_movie_originaltitle`: original title of the selected
+  movie from TMDB (`original_title` from search and details). The OMDb
+  fallback uses its `Title`, because OMDb has no separate original title.
+  Empty while no metadata is loaded.
+
 ## 1.5.15
 
 - New property `#st_movie_writer`: writers from the TMDB credits (`Writer`,

@@ -193,6 +193,12 @@ namespace ShowTimes
                     info.ImdbId = imdbId;
                 }
 
+                string originalTitle = (string)root["original_title"];
+                if (!string.IsNullOrEmpty(originalTitle))
+                {
+                    info.OriginalTitle = originalTitle;
+                }
+
                 JToken runtime = root["runtime"];
                 if (runtime != null && runtime.Type != JTokenType.Null)
                 {

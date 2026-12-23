@@ -24,6 +24,7 @@ internal static class TestMetadataFallbacks
         TmdbMovieInfo info = omdb.Parse(omdbJson);
         Check(info != null, "OMDb response parses");
         Check(info.Title == "Die Tribute von Panem - Sunrise on the Reaping", "OMDb title");
+        Check(info.OriginalTitle == "Die Tribute von Panem - Sunrise on the Reaping", "OMDb original title fallback");
         Check(info.Year == "2026", "OMDb year");
         Check(info.Runtime == 145, "OMDb runtime");
         Check(info.VoteAverage > 7.5 && info.VoteAverage < 7.7, "OMDb rating");
