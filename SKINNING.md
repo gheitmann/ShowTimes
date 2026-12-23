@@ -22,6 +22,15 @@ Window ID: **7111992**
 Control 50 may be a `listcontrol` (new layout) or a `facadeview` (old
 ShowTimes layout). Both accept the same item list.
 
+## Installation strategy
+
+The MPE1 installs polished files for Backdrop, Titan and Apollo, per-skin
+layouts for all 26 selectable MediaPortal 1.39 skins (scaled from the generic
+layout to the skin reference resolution), and a generic fallback via
+`GenericSkinFile` into every other installed skin. Stock files on DefaultWideHD,
+LCARS, PureVisionHD 1080 and PureVisionHD 1080 XMAS 2026 are protected with
+`NeverOverwrite`; aMPed imports `aMPed.settings.xml`.
+
 ## Properties
 
 - `#st_theater`

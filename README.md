@@ -1,5 +1,7 @@
 # ShowTimes
 
+Per-skin layouts for all 26 selectable MediaPortal 1.39 skins are included.
+
 Clean-room MediaPortal 1 ShowTimes plugin using SerpApi Google Showtimes,
 API Cinéma or Showtimes API. It does not use the old Micropolis/Nephilim
 binaries or the retired MTSA executable.
