@@ -24,12 +24,10 @@ ShowTimes layout). Both accept the same item list.
 
 ## Installation strategy
 
-The MPE1 installs polished files for Backdrop, Titan and Apollo, per-skin
-layouts for all 26 selectable MediaPortal 1.39 skins (scaled from the generic
-layout to the skin reference resolution), and a generic fallback via
-`GenericSkinFile` into every other installed skin. Stock files on DefaultWideHD,
-LCARS, PureVisionHD 1080 and PureVisionHD 1080 XMAS 2026 are protected with
-`NeverOverwrite`; aMPed imports `aMPed.settings.xml`.
+The MPE1 ships only `%Plugins%\Windows\ShowTimes.dll`. The maintained
+MediaPortal 1.39 skins own their `ShowTimesGUI.xml` layouts (adopted 2026-12-25
+from the per-skin layouts ShowTimes 1.5.19 bundled). Catavolt's skins are not
+modified by this project; their existing layouts remain with their owners.
 
 ## Properties
 
