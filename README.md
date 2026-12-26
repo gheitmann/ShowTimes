@@ -158,3 +158,15 @@ repository; see `docs\SIGNING.md` and `docs\4K-VALIDATION.md`.
 
 The proof of concept is a clean-room implementation. No old ShowTimes or MTSA
 code or binaries are used.
+
+<!-- final-verification-screenshots -->
+## Screenshots
+
+Curated screenshots from the MediaPortal 1.39 end-to-end verification (ShowTimes, x64, seeded test data):
+
+| Skin | View | Screenshot |
+| --- | --- | --- |
+| Apollo | Main window | ![ShowTimes – Apollo – Main window](docs/screenshots/x64-Apollo-main-01.png) |
+| Apollo | Interaction state | ![ShowTimes – Apollo – Interaction state](docs/screenshots/x64-Apollo-interact-02.png) |
+| Ares | Main window | ![ShowTimes – Ares – Main window](docs/screenshots/x64-Ares-main-01.png) |
+| Ares | Interaction state | ![ShowTimes – Ares – Interaction state](docs/screenshots/x64-Ares-interact-02.png) |
