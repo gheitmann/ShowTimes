@@ -1,5 +1,9 @@
 # ShowTimes 1.5.20
 
+Applies to ShowTimes **1.5.20** (tag `v1.5.20`). The comparison baseline is
+1.5.19 (tag `v1.5.19`), which added the per-skin layouts to the plugin package
+and had no dedicated `docs/RELEASE-1.5.19.md` release-notes file.
+
 Skin-ownership migration release for MediaPortal 1.39 (x86 and x64).
 
 ## Changes compared with 1.5.19

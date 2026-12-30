@@ -121,11 +121,11 @@ isolated target.
 
 F9/MENU opens a ShowTimes menu with Refresh, Select cinema, filters, favorites,
 Play trailer, Setup and, on legacy skins, Change view / Box office info. The
-main labels and status texts are localized for German and English. The four
-bundled layouts (DefaultWideHD, Backdrop, Apollo and the generic fallback) are
-checked by `Tests\run-skin-matrix.ps1` against the 1920x1080 design. Apollo
-files are installed into the skin root and the Darkness/default/Fanart themes,
-so the theme override no longer forces the old facade layout. Old facade skins render the facade list, poster, genre,
+main labels and status texts are localized for German and English. Three
+reference layouts (Backdrop, Apollo and the generic fallback) in `Skins/` are
+checked by `Tests\run-skin-matrix.ps1` against the 1920x1080 design; they are
+design references, not bundled in the package (which ships only the plugin DLL).
+Old facade skins render the facade list, poster, genre,
 theater, showtimes, plot and rating; some old facade layouts still overlap.
 Schedules are cached in memory and under the user temp folder, so a restart
 does not spend another SerpApi search while the cache is fresh. If a refresh
