@@ -321,3 +321,6 @@
 
 - First MP1 window plugin with SerpApi Google Showtimes.
 - Setup dialog, schedule list, detail pane, cache and MPE1.
+
+## 1.5.20
+- Aligned AssemblyVersion with the 1.5.20 package version; fixed build-plugin.ps1 output naming and portable MPE1 sections template.

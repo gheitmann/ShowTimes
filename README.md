@@ -19,7 +19,7 @@ non-commercial. Keep the refresh interval at 12 hours or more with several
 cinemas on one free key.
 
 Release:
-<https://github.com/gheitmann/ShowTimes/releases/tag/v1.5.2>
+<https://github.com/gheitmann/ShowTimes/releases/tag/v1.5.20>
 
 ## What it proves
 
