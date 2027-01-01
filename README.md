@@ -1,5 +1,13 @@
 # ShowTimes
 
+## Original project
+
+- Original repository: https://www.team-mediaportal.com/extensions/plugins/movies/showtimes-plugin-suite-v3
+- Original author(s): Nephilim
+- Licence: No original code or binaries are used; this clean-room prototype is licensed under GNU GPL v3 (see LICENSE).
+- This repository is an unofficial MediaPortal 1.39 port maintained by the
+  Mediaportal-Plugin-Team. All credit for the original work remains with its authors.
+
 The maintained MediaPortal 1.39 skins own their ShowTimesGUI.xml layouts; the package ships only the plugin DLL.
 
 Clean-room MediaPortal 1 ShowTimes plugin using SerpApi Google Showtimes,
